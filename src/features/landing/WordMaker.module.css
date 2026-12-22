@@ -44,6 +44,8 @@
 
 .preview {
   display: grid;
+  /* Without this the row grows with the words, and they run over the letter choices. */
+  grid-template-rows: minmax(0, 1fr);
   place-items: center;
   height: clamp(200px, 27vw, 400px);
 }

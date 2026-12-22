@@ -56,7 +56,7 @@
   "wordMaker": {
     "title": "Xem chữ của bạn khi thêu lên",
     "label": "Chữ của bạn",
-    "default": "Con yêu mẹ",
+    "default": "Say đắm",
     "sample": "yêu",
     "preview": "“{words}” thêu chữ thập",
     "empty": "Gõ vài chữ ở ô phía trên để xem thử.",

@@ -56,7 +56,7 @@
   "wordMaker": {
     "title": "See your words in stitches",
     "label": "Your words",
-    "default": "I love you",
+    "default": "Darling",
     "sample": "love",
     "preview": "“{words}” in cross stitch",
     "empty": "Type a word above to see it here.",
