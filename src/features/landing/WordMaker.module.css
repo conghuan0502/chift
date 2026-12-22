@@ -1,0 +1,121 @@
+.section {
+  display: grid;
+  gap: clamp(28px, 3.4vw, 48px);
+  padding: clamp(56px, 5.5vw, 88px) var(--gutter);
+  background: var(--red);
+  color: #fff;
+  scroll-margin-top: 64px;
+}
+
+.section :focus-visible,
+.section label:has(:focus-visible) {
+  outline-color: #fff;
+}
+
+.top {
+  display: grid;
+  grid-template-columns: 1fr minmax(280px, 440px);
+  align-items: end;
+  gap: 32px;
+}
+
+.top h2 {
+  max-width: 8em;
+  font-size: clamp(40px, 5.6vw, 88px);
+}
+
+.field span {
+  display: block;
+  font-weight: 500;
+}
+
+.field input {
+  width: 100%;
+  padding: 6px 0 10px;
+  border: 0;
+  border-bottom: 2px solid #fff;
+  border-radius: 0;
+  background: none;
+  color: #fff;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 38px;
+  font-weight: 400;
+}
+
+.preview {
+  display: grid;
+  place-items: center;
+  height: clamp(200px, 27vw, 400px);
+}
+
+.preview svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.preview p {
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 26px;
+}
+
+.bottom {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 32px;
+}
+
+/* The choice cards are three or six across here instead of two. */
+.letters fieldset > div {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  color: var(--ink);
+}
+
+.letters legend,
+.letters legend span {
+  color: #fff;
+  justify-content: flex-start;
+}
+
+.sample {
+  width: 100%;
+  height: 46px;
+}
+
+.action {
+  display: grid;
+  justify-items: end;
+  gap: 10px;
+}
+
+.action p {
+  min-height: 1.5em;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 1100px) {
+  .letters fieldset > div {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .top,
+  .bottom {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .preview {
+    height: 44vw;
+  }
+
+  .letters fieldset > div {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .action {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+}

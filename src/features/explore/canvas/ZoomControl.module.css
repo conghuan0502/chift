@@ -1,0 +1,126 @@
+.zoom {
+  position: absolute;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  left: clamp(12px, 1.2vw, 20px);
+  display: flex;
+  align-items: center;
+  border: 1px solid #cfcac9;
+  border-radius: var(--radius);
+  background: #fff;
+}
+
+.zoom button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  transition: color 0.18s;
+}
+
+.zoom button:hover:not(:disabled) {
+  color: var(--red);
+}
+
+.zoom button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.zoom button svg {
+  width: 16px;
+  height: 16px;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.track {
+  position: relative;
+  /* On a phone it takes what the share button leaves. */
+  width: clamp(44px, 100vw - 278px, 118px);
+  height: 44px;
+  border-radius: var(--radius);
+}
+
+.track svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.track:has(:focus-visible) {
+  outline: 2px solid var(--red);
+  outline-offset: -2px;
+}
+
+/* The slider itself is only felt. The stitches show where it stands. */
+.track input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: grab;
+  touch-action: none;
+}
+
+.track input:active {
+  cursor: grabbing;
+}
+
+.holes,
+.leg {
+  fill: none;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+}
+
+.holes {
+  stroke: #ddd8d7;
+  transition: stroke 0.18s;
+}
+
+.track:hover .holes {
+  stroke: #bfb8b6;
+}
+
+.leg {
+  stroke: var(--red);
+}
+
+.needle {
+  transition: rotate 0.25s, translate 0.25s;
+}
+
+/* Drawn for a large stage. This small, its outline has to carry it. */
+.needle path:first-child {
+  stroke: #45484e;
+  stroke-width: 0.2;
+}
+
+/* Lifts off the cloth when people are about to take it. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .track:hover .needle {
+    translate: 1px -3px;
+    rotate: -10deg;
+  }
+}
+
+.percent {
+  min-width: 52px;
+  padding-right: 10px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+@media (max-width: 560px) {
+  .percent {
+    display: none;
+  }
+}

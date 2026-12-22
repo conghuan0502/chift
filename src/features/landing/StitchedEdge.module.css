@@ -1,0 +1,17 @@
+.edge {
+  --inset: 11px;
+  position: absolute;
+  inset: var(--inset);
+  width: calc(100% - 2 * var(--inset));
+  max-width: none;
+  height: calc(100% - 2 * var(--inset));
+  overflow: visible;
+  pointer-events: none;
+}
+
+.seam {
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 8 7;
+}

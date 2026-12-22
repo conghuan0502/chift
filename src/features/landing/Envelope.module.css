@@ -1,0 +1,94 @@
+.envelope {
+  position: relative;
+  display: block;
+  aspect-ratio: var(--ratio);
+}
+
+.envelope > *,
+.flap > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.inside {
+  border-radius: 2px;
+  background: linear-gradient(rgb(40 25 20 / 0.34), rgb(40 25 20 / 0.2) 40%) var(--paper);
+}
+
+/* The parts that move are painted once and then only slid around. */
+.card,
+.flap {
+  will-change: transform;
+}
+
+.envelope > .card {
+  inset: 3% auto auto 50%;
+  z-index: 2;
+  width: var(--card-width);
+  height: auto;
+  margin-left: calc(var(--card-width) / -2);
+  box-shadow: 0 1px 5px rgb(40 25 20 / 0.3);
+}
+
+.envelope > .pocket {
+  z-index: 3;
+}
+
+/* envelopeMotion puts it behind the card once it stands up. */
+.envelope > .flap {
+  z-index: 4;
+}
+
+.flapInside {
+  visibility: hidden;
+}
+
+/* The colour is laid over grey paper, which keeps its grain. */
+.paper {
+  isolation: isolate;
+}
+
+.paper rect {
+  mix-blend-mode: multiply;
+}
+
+.shade {
+  fill: rgb(40 25 20 / 0.13);
+}
+
+/* The pressed edge catches the light. */
+.edge {
+  fill: none;
+  stroke: #fff;
+  stroke-opacity: 0.85;
+  stroke-width: 1.1;
+}
+
+.fold {
+  fill: none;
+  stroke: #2b2724;
+  stroke-opacity: 0.4;
+  stroke-width: 0.4;
+}
+
+.text {
+  fill: #232122;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 6.4px;
+  text-transform: uppercase;
+}
+
+.envelope > .bit {
+  inset: 38% auto auto 50%;
+  z-index: 5;
+  width: 5%;
+  height: auto;
+  aspect-ratio: 1;
+  fill: none;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  visibility: hidden;
+}

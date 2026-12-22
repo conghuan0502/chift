@@ -1,0 +1,81 @@
+.section {
+  max-width: calc(940px + 2 * var(--gutter));
+  margin-inline: auto;
+  padding: 0 var(--gutter) var(--section);
+}
+
+.card {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 24px clamp(28px, 4vw, 52px);
+  padding: clamp(36px, 4.5vw, 56px) clamp(36px, 5vw, 60px);
+  border-radius: 24px;
+  background: var(--blue);
+  color: #fff;
+  box-shadow: 0 1px 2px rgb(40 25 20 / 0.16), 0 16px 32px rgb(40 25 20 / 0.14);
+}
+
+.edge {
+  color: var(--white-thread);
+}
+
+.card :focus-visible {
+  outline-color: #fff;
+}
+
+.portrait {
+  position: relative;
+  width: clamp(96px, 11vw, 148px);
+}
+
+.portrait img {
+  width: 100%;
+  height: auto;
+  border-radius: 50%;
+}
+
+.text {
+  display: grid;
+  gap: 14px;
+}
+
+.text h2 {
+  font-size: clamp(32px, 3.4vw, 48px);
+}
+
+.button {
+  position: relative;
+  gap: 12px;
+  min-height: 60px;
+  padding-inline: 28px;
+  border-radius: 12px;
+  font-size: 17px;
+  touch-action: manipulation;
+}
+
+.buttonEdge {
+  --inset: 6px;
+}
+
+.buttonHeart {
+  width: 22px;
+  overflow: visible;
+}
+
+@media (max-width: 760px) {
+  .card {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 26px 24px;
+    padding: 34px 28px 30px;
+  }
+
+  .text h2 {
+    font-size: 29px;
+  }
+
+  .button {
+    grid-column: 1 / -1;
+  }
+}

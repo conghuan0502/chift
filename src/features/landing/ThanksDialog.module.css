@@ -1,0 +1,112 @@
+.popup {
+  width: min(460px, 100vw - 32px);
+  border-radius: 24px;
+  background: var(--blue);
+  color: #fff;
+  text-align: center;
+}
+
+.popup > div {
+  justify-items: center;
+  gap: 18px;
+  padding: 44px 40px 26px;
+}
+
+.popup h2 {
+  font-size: 46px;
+}
+
+.popup::backdrop {
+  animation: dim 0.4s ease-out;
+}
+
+.popup :focus-visible {
+  outline-color: #fff;
+}
+
+.edge {
+  color: var(--white-thread);
+}
+
+.message {
+  max-width: 34ch;
+  font-size: 18px;
+}
+
+.press {
+  position: relative;
+  margin-top: 6px;
+}
+
+.thank {
+  min-height: 58px;
+  padding-inline: 34px;
+  border-radius: 12px;
+  font-size: 19px;
+}
+
+.thank[aria-disabled='true'],
+.thank[aria-disabled='true']:hover:not(:disabled) {
+  border-color: #fff;
+  background: none;
+  color: #fff;
+  cursor: default;
+}
+
+.crosses {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* Keeps its height while the number is on its way. */
+.count {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  min-height: 104px;
+}
+
+.number {
+  height: 64px;
+}
+
+.number svg {
+  height: 100%;
+  overflow: visible;
+}
+
+.problem {
+  font-weight: 500;
+}
+
+.close:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.18);
+}
+
+@keyframes dim {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 460px) {
+  .popup > div {
+    padding: 38px 28px 22px;
+  }
+
+  .popup h2 {
+    font-size: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .popup::backdrop {
+    animation: none;
+  }
+}

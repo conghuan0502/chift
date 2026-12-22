@@ -1,0 +1,287 @@
+'use client';
+
+import { useLocale, useTranslations } from 'next-intl';
+import { type CSSProperties, type MouseEvent, useEffect, useRef, useState } from 'react';
+import { Button, ButtonLink } from '@/components/Button';
+import { DownloadIcon, RedoIcon, UndoIcon } from '@/components/icons';
+import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { Wordmark } from '@/components/Wordmark';
+import { canAnimate, gsap, useGSAP } from '@/lib/gsap';
+import { findIdea } from '@/features/design/ideas';
+import { canRedo, canUndo, useDesign } from '@/features/design/store';
+import { useSavedDesign } from '@/features/design/useSavedDesign';
+import { useRouter } from '@/i18n/navigation';
+import { ALPHABET_IDS } from '@/features/stitch/alphabets';
+import { addPhotoFile, addWords, MAX_WORDS } from './actions';
+import { Canvas } from './Canvas';
+import { CheckDialog } from './CheckDialog';
+import { findProblems, type Problem } from './checks';
+import { CropDialog } from './crop/CropDialog';
+import { SaveDialog } from './SaveDialog';
+import { useFileDrop } from './useFileDrop';
+import { PhotoError, type PhotoErrorCode } from './upload';
+import { CardPanel } from './panels/CardPanel';
+import { PhotoPanel } from './panels/PhotoPanel';
+import { StitchPanel } from './panels/StitchPanel';
+import styles from './Studio.module.css';
+
+const TABS = ['card', 'photo', 'stitches'] as const;
+
+type TabId = (typeof TABS)[number];
+
+/** What a link from the landing page can ask for. */
+export interface StudioStart {
+  idea?: string;
+  words?: string;
+  alphabet?: string;
+}
+
+export function Studio({ start }: { start: StudioStart }) {
+  const t = useTranslations();
+  const locale = useLocale();
+  const router = useRouter();
+  const ready = useSavedDesign();
+  const started = useRef(false);
+  const svg = useRef<SVGSVGElement>(null);
+  const [tab, setTab] = useState<TabId>('card');
+  const [message, setMessage] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [problems, setProblems] = useState<Problem[]>([]);
+  const undoButton = useRef<HTMLButtonElement>(null);
+  const redoButton = useRef<HTMLButtonElement>(null);
+  const notice = useRef<HTMLDivElement>(null);
+  const [error, setError] = useState<PhotoErrorCode | null>(null);
+
+  const [opening, setOpening] = useState(false);
+  const [cropping, setCropping] = useState(false);
+  const picker = useRef<HTMLInputElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+
+  const photo = useDesign((s) => s.photo);
+  const undoable = useDesign(canUndo);
+  const redoable = useDesign(canRedo);
+  const inProgress = useDesign((s) => s.patterns.some(({ id }) => (s.sewn[id] ?? 0) > 0));
+  const isEmpty = useDesign((s) => s.patterns.length === 0);
+  const saved = useDesign((s) => s.saved);
+
+  useEffect(() => {
+    if (!ready || started.current) return;
+    started.current = true;
+    const idea = start.idea && findIdea(start.idea, locale);
+    if (idea) useDesign.getState().load(idea.design);
+    if (start.words) {
+      const alphabet = ALPHABET_IDS.find((id) => id === start.alphabet) ?? 'loveLetter';
+      // Words typed on the landing page replace the sample words, not someone's own.
+      const { patterns } = useDesign.getState();
+      if (patterns.every((p) => p.id.startsWith('words-'))) useDesign.setState({ patterns: [] });
+      void addWords(start.words.slice(0, MAX_WORDS), alphabet);
+    }
+    // The address is cleaned so a reload keeps later edits.
+    if (idea || start.words) router.replace('/studio', { scroll: false });
+  }, [ready, start, router, locale]);
+
+  useEffect(
+    () =>
+      useDesign.subscribe((state, before) => {
+        if (!state.selection || state.selection === before.selection) return;
+        setTab(state.selection === 'photo' ? 'photo' : 'stitches');
+      }),
+    [],
+  );
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      const inField = event.target instanceof HTMLElement && event.target.matches('textarea, input:not([type="radio"], [type="range"])');
+      // A dialog on top works on a draft of its own.
+      if (document.querySelector('dialog[open]')) return;
+      if (inField || !(event.ctrlKey || event.metaKey)) return;
+      const key = event.key.toLowerCase();
+      const direction = key === 'y' || (key === 'z' && event.shiftKey) ? 'redo' : key === 'z' ? 'undo' : null;
+      if (!direction) return;
+      event.preventDefault();
+      latestStep.current(direction);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  useEffect(() => {
+    if (!message) return;
+    const timer = setTimeout(() => setMessage(null), 4000);
+    return () => clearTimeout(timer);
+  }, [message]);
+
+  useGSAP(
+    () => {
+      if (message && canAnimate()) gsap.from(notice.current, { y: 14, autoAlpha: 0, duration: 0.3, clearProps: 'all' });
+    },
+    { dependencies: [message] },
+  );
+
+  const onFile = async (file: File) => {
+    setError(null);
+    setOpening(true);
+    try {
+      await addPhotoFile(file);
+    } catch (reason) {
+      setTab('photo');
+      setError(reason instanceof PhotoError ? reason.code : 'unknown');
+    } finally {
+      setOpening(false);
+    }
+  };
+
+  const dropping = useFileDrop((file) => ready && !opening && void onFile(file));
+  const pick = () => picker.current?.click();
+
+  // The tools of another tab slide in from the side that tab is on.
+  const shownTab = useRef(tab);
+  useGSAP(
+    () => {
+      const step = Math.sign(TABS.indexOf(tab) - TABS.indexOf(shownTab.current));
+      shownTab.current = tab;
+      if (!step || !panel.current || !canAnimate()) return;
+      gsap.from(panel.current.children, { x: step * 18, autoAlpha: 0, duration: 0.35, stagger: 0.03, clearProps: 'all' });
+    },
+    { dependencies: [tab] },
+  );
+
+  const step = (direction: 'undo' | 'redo') => {
+    const change = useDesign.getState()[direction]();
+    if (!change) return;
+    setMessage(t(`studio.${direction === 'undo' ? 'undone' : 'redone'}.${change}`));
+    const icon = (direction === 'undo' ? undoButton : redoButton).current?.querySelector('svg');
+    if (!icon || !canAnimate()) return;
+    const turn = direction === 'undo' ? -50 : 50;
+    gsap.fromTo(icon, { rotation: turn }, { rotation: 0, duration: 0.5, ease: 'back.out(2)', overwrite: true, clearProps: 'all' });
+  };
+  // The keyboard listener is added once and calls the latest version.
+  const latestStep = useRef(step);
+  useEffect(() => {
+    latestStep.current = step;
+  });
+
+  const onStart = async (event: MouseEvent) => {
+    // A new tab or window is the reader's own choice. Work in progress was checked when it was started.
+    if (event.ctrlKey || event.metaKey || event.shiftKey || (inProgress && !isEmpty)) return;
+    event.preventDefault();
+    if (isEmpty) {
+      useDesign.getState().select(null);
+      setTab('stitches');
+      setMessage(t('studio.needStitches'));
+      requestAnimationFrame(() => document.getElementById('new-words')?.focus());
+      return;
+    }
+    const found = await findProblems(useDesign.getState()).catch(() => []);
+    if (found.length) setProblems(found);
+    else router.push('/studio/guide');
+  };
+
+  const onFix = (problem: Problem) => {
+    if (problem.kind === 'sample') {
+      setTab('photo');
+      pick();
+      return;
+    }
+    setTab('stitches');
+    useDesign.getState().select(problem.pattern.id);
+  };
+
+  const changeTab = (id: TabId) => {
+    setTab(id);
+    const { selection, select } = useDesign.getState();
+    if (selection && (id === 'card' || (selection === 'photo') !== (id === 'photo'))) select(null);
+  };
+
+  return (
+    <div className={styles.studio}>
+      <h1 className="visually-hidden">{t('meta.studioTitle')}</h1>
+      <header className={styles.header}>
+        <div className={styles.home}>
+          <Wordmark />
+          {ready && saved && <p className={styles.saved}>{t('studio.autosaved')}</p>}
+        </div>
+        <div className={styles.actions}>
+          <LanguageSwitcher />
+          <Button ref={undoButton} look="plain" title={`${t('common.undo')} (Ctrl+Z)`} onClick={() => step('undo')} disabled={!undoable}>
+            <UndoIcon />
+            <span className={styles.label}>{t('common.undo')}</span>
+          </Button>
+          <Button ref={redoButton} look="plain" title={`${t('common.redo')} (Ctrl+Y)`} onClick={() => step('redo')} disabled={!redoable}>
+            <RedoIcon />
+            <span className={styles.label}>{t('common.redo')}</span>
+          </Button>
+          <Button look="plain" title={t('studio.save')} onClick={() => setSaving(true)} disabled={!ready}>
+            <DownloadIcon />
+            <span className={styles.label}>{t('studio.save')}</span>
+          </Button>
+          <ButtonLink href="/studio/guide" onClick={onStart}>
+            {t(ready && inProgress ? 'studio.continue' : 'studio.start')}
+          </ButtonLink>
+        </div>
+      </header>
+
+      {ready ? <Canvas svgRef={svg} dropping={dropping} offerPhoto={tab === 'photo'} onPick={pick} onCrop={() => setCropping(true)} /> : <div className={`${styles.loading} squared`} />}
+
+      <aside className={styles.side} aria-label={t('studio.tools')}>
+        <div role="tablist" aria-label={t('studio.tools')} className={styles.tabs} style={{ '--tab': TABS.indexOf(tab) } as CSSProperties}>
+          {TABS.map((id, index) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              id={`tab-${id}`}
+              aria-selected={tab === id}
+              aria-controls="tool-panel"
+              tabIndex={tab === id ? 0 : -1}
+              className={styles.tab}
+              onClick={() => changeTab(id)}
+              onKeyDown={(event) => {
+                const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+                if (!step) return;
+                const next = TABS[(index + step + TABS.length) % TABS.length];
+                changeTab(next);
+                document.getElementById(`tab-${next}`)?.focus();
+              }}
+            >
+              {t(`studio.tabs.${id}`)}
+            </button>
+          ))}
+        </div>
+        <div ref={panel} role="tabpanel" id="tool-panel" aria-labelledby={`tab-${tab}`} className={styles.panel}>
+          {!saved && (
+            <p className={styles.warning}>{t('studio.notSaved')}</p>
+          )}
+          {ready && tab === 'card' && <CardPanel />}
+          {ready && tab === 'photo' && (
+            <PhotoPanel
+              onPick={pick}
+              onCrop={() => setCropping(true)}
+              dropping={dropping}
+              opening={opening}
+              error={error && t(`photoErrors.${error}`)}
+            />
+          )}
+          {ready && tab === 'stitches' && <StitchPanel />}
+        </div>
+      </aside>
+      <input
+        ref={picker}
+        type="file"
+        accept="image/*"
+        hidden
+        onChange={(event) => {
+          const [file] = event.target.files ?? [];
+          if (file) void onFile(file);
+          event.target.value = '';
+        }}
+      />
+      {cropping && photo && <CropDialog photo={photo} onClose={() => setCropping(false)} />}
+      {saving && <SaveDialog svgRef={svg} onClose={() => setSaving(false)} />}
+      {problems.length > 0 && <CheckDialog problems={problems} onFix={onFix} onClose={() => setProblems([])} />}
+      <div ref={notice} className={styles.notice}>
+        <p role="status">{message}</p>
+      </div>
+    </div>
+  );
+}

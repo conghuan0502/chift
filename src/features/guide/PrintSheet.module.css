@@ -1,0 +1,23 @@
+.sheet {
+  display: none;
+}
+
+@media print {
+  .sheet {
+    position: absolute;
+    inset: 0 auto auto 0;
+    display: block;
+    background: #fff;
+  }
+
+  .sheet svg {
+    display: block;
+    max-width: none;
+    break-inside: avoid;
+  }
+
+  /* An attribute, because the build renames classes and would leave this rule hiding the sheet too. */
+  :global(body *:not(:has([data-print-sheet])):not([data-print-sheet]):not([data-print-sheet] *)) {
+    display: none !important;
+  }
+}

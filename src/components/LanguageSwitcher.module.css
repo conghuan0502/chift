@@ -1,0 +1,42 @@
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Same letters as the menu button next to it. Toolbars pad their links, which this one does not need. */
+.switch .language {
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  min-width: 30px;
+  min-height: 44px;
+  color: var(--ink-soft);
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 22px;
+  letter-spacing: 0;
+  line-height: 1;
+  text-decoration: none;
+  text-transform: capitalize;
+  transition: color 0.18s;
+}
+
+.switch .language:hover {
+  color: var(--ink);
+}
+
+/* Narrow toolbars leave the current language out. */
+.switch .language[aria-current] {
+  display: var(--current-language, inline-grid);
+  color: var(--ink);
+}
+
+@media (pointer: coarse) {
+  .switch {
+    gap: 0;
+  }
+
+  .switch .language {
+    min-width: 40px;
+  }
+}

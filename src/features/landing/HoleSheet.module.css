@@ -1,0 +1,58 @@
+.section {
+  display: grid;
+  gap: clamp(40px, 5vw, 72px);
+  padding: var(--section) var(--gutter) clamp(180px, 22vw, 320px);
+  overflow: hidden;
+}
+
+.text {
+  display: grid;
+  grid-template-columns: 7fr 4fr;
+  align-items: end;
+  gap: 24px;
+}
+
+.text h2 {
+  font-size: clamp(42px, 7vw, 112px);
+}
+
+.text p {
+  max-width: 400px;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 22px;
+  line-height: 1.45;
+}
+
+.desk {
+  position: relative;
+  width: min(100%, 860px);
+}
+
+.card {
+  filter: var(--card-shadow);
+}
+
+.sheet {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  filter: var(--card-shadow);
+}
+
+@media (max-width: 820px) {
+  .text {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 821px) {
+  .desk {
+    margin-left: 4vw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet {
+    transform: translate(34%, 26%) rotate(5deg);
+  }
+}

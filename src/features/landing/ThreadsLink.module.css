@@ -1,0 +1,31 @@
+.link {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  width: fit-content;
+  max-width: 100%;
+  text-decoration: none;
+}
+
+.lead {
+  font-size: 17px;
+}
+
+.name {
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: clamp(24px, 2.6vw, 34px);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.name svg {
+  width: 100%;
+  margin-top: 1px;
+  overflow: visible;
+  stroke: var(--white-thread);
+  stroke-width: 2.4;
+}
+
+:lang(vi) .name {
+  font-stretch: 75%;
+}

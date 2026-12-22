@@ -1,0 +1,54 @@
+.text {
+  color: var(--ink-soft);
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.picture {
+  display: grid;
+  place-items: center;
+  max-height: 44dvh;
+  width: 100%;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.picture img {
+  min-height: 0;
+  max-height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 2px rgb(40 25 20 / 0.3));
+}
+
+/* Keeps its line while empty, so the buttons do not jump. */
+.status {
+  min-height: 1.5em;
+  font-size: 15px;
+}
+
+.status[data-failed] {
+  color: var(--red-deep);
+}
+
+.problems {
+  border-top: 1px solid var(--line);
+}
+
+.problems li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.problems p {
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}

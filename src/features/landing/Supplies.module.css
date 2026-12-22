@@ -1,0 +1,52 @@
+.section {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.photo {
+  position: relative;
+  min-height: 560px;
+  background: #f1efee;
+}
+
+.photo img {
+  object-fit: cover;
+  object-position: 55% 50%;
+}
+
+.text {
+  align-self: center;
+  padding: clamp(64px, 8vw, 120px) var(--gutter);
+}
+
+.text h2 {
+  max-width: 9em;
+  font-size: clamp(36px, 4vw, 62px);
+}
+
+.text dl {
+  display: grid;
+  gap: 22px;
+  margin-top: 40px;
+}
+
+.text dt {
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 25px;
+}
+
+.text dd {
+  max-width: 44ch;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 820px) {
+  .section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .photo {
+    min-height: 0;
+    aspect-ratio: 4 / 3;
+  }
+}
