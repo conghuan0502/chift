@@ -246,11 +246,11 @@ const VIETNAMESE: Partial<Record<IdeaId, Pattern[]>> = {
     motif('heart', '321', { x: 126, y: 116, cell: 2 }),
   ],
   joke: [
-    words('sẵn sàng', 'postcard', 14, '321', { x: 12, y: 8, cell: 1.8 }),
+    words('chiến thôi', 'postcard', 14, '321', { x: 12, y: 8, cell: 1.8 }),
     words('(thứ hai)', 'postcard', 14, '321', { x: 42, y: 84, cell: 1.8 }),
   ],
   since: [
-    words('bạn từ', 'diner', 14, '335', { x: 20, y: 14, cell: 2 }),
+    words('thân từ', 'diner', 14, '335', { x: 20, y: 14, cell: 2 }),
     words('2019', 'diner', 14, '335', { x: 124, y: 100, cell: 2 }),
     motif('star', '743', { x: 172, y: 22, cell: 1.8 }),
     motif('sparkle', '3325', { x: 160, y: 14, cell: 1.8 }),
@@ -277,7 +277,7 @@ const VIETNAMESE: Partial<Record<IdeaId, Pattern[]>> = {
   ],
   morning: [
     words('sáng rồi,', 'postcard', 14, '740', { x: 12, y: 4, cell: 2 }),
-    words('bạn ơi', 'postcard', 14, '740', { x: 112, y: 108, cell: 2 }),
+    words('mình ơi', 'postcard', 14, '740', { x: 98, y: 108, cell: 1.8 }),
   ],
   blink: [
     words('đừng', 'loveLetter', 20, '3865', { x: 12, y: 6, cell: 1.8 }),
@@ -285,7 +285,7 @@ const VIETNAMESE: Partial<Record<IdeaId, Pattern[]>> = {
   ],
   growing: [
     words('vẫn', 'postcard', 14, '321', { x: 12, y: 4, cell: 2 }),
-    words('lớn lên', 'postcard', 14, '321', { x: 96, y: 106, cell: 2 }),
+    words('đang lớn', 'postcard', 14, '321', { x: 84, y: 108, cell: 1.7 }),
   ],
   playlist: [
     words('mở to', 'diner', 16, '321', { x: 10, y: 4, cell: 1.9 }),
