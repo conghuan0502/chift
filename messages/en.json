@@ -23,7 +23,7 @@
     "explore": "Explore",
     "stitch": "How to stitch",
     "questions": "Questions",
-    "credits": "The photo of sewing supplies is released under CC0."
+    "credits": "The photo of sewing supplies is free to use (CC0)."
   },
   "hero": {
     "title": "Stitch your words onto a photo",
@@ -32,9 +32,9 @@
     "words": "words",
     "onto": "onto a",
     "photo": "PHOTO",
-    "intro": "Choose a photo and type a few words. You get a pattern to print, and a guide for stitching it by hand at home.",
-    "pileLabel": "Ready-made cards",
-    "startFrom": "Start from this card: {title}"
+    "intro": "Choose a photo and type a few words. You’ll get a pattern to print, and a guide for stitching it by hand at home.",
+    "pileLabel": "Ready-made designs",
+    "startFrom": "Start with this design: {title}"
   },
   "envelope": {
     "line1": "Open slowly.",
@@ -49,7 +49,7 @@
   "layers": {
     "title": "How your card comes together",
     "card": { "name": "The card", "text": "Start with thick card, cut to size. Leave some of it showing around the photo." },
-    "photo": { "name": "The photo", "text": "Print it small and glue it on. Plan your words around any faces, so the thread does not cover them." },
+    "photo": { "name": "The photo", "text": "Print it small and glue it on. Place your words around any faces, so the thread doesn’t cover them." },
     "pattern": { "name": "The pattern", "text": "Your words become a sheet of dots. Tape it over the card, pierce every dot, then take it off." },
     "stitching": { "name": "The stitching", "text": "Sew from hole to hole, one small cross at a time, until you can read your words." }
   },
@@ -59,24 +59,24 @@
     "default": "I love you",
     "sample": "love",
     "preview": "“{words}” in cross stitch",
-    "empty": "Type a word above.",
+    "empty": "Type a word above to see it here.",
     "letters": "Letters",
     "stitches": "{count, plural, one {# stitch} other {# stitches}}",
     "cta": "Put this on a card"
   },
   "ideas": {
-    "title": "Start from a ready-made card",
+    "title": "Start with a ready-made design",
     "lead": "Pick one, then swap in your own photo and words.",
     "more": "See more designs",
     "items": {
       "thank-you": { "title": "A thank you for mum", "note": "Two words that run off the photo and onto the card." },
-      "initials": { "title": "Two initials", "note": "One big letter each, on opposite corners of your hands." },
+      "initials": { "title": "Two initials", "note": "One big letter each, on either side of a photo of your hands." },
       "trip": { "title": "The trip you took", "note": "The season and the year, stitched around your holiday photo." },
-      "joke": { "title": "An inside joke", "note": "Small letters leave room for a longer line. Brackets help the joke." },
+      "joke": { "title": "An inside joke", "note": "Small letters leave room for a longer line, and brackets help the joke." },
       "since": { "title": "Friends since", "note": "Add the year you met and a few small stars." },
       "sunday": { "title": "Slow Sundays", "note": "White thread shows up well on a dark card." },
       "love": { "title": "Love, always", "note": "White thread stands out on a bright card." },
-            "home": { "title": "Someone who feels like home", "note": "Rough paper suits a photo in colour." },
+            "home": { "title": "Someone who feels like home", "note": "A colour photo looks good on rough paper." },
       "birthday": { "title": "A birthday portrait", "note": "The words sit above and below, so the face stays clear." },
       "morning": { "title": "For the one you wake up next to", "note": "Orange thread picks up the light on the cup." },
       "blink": { "title": "A day that went too fast", "note": "For the pictures still on your camera." },
@@ -84,13 +84,13 @@
       "playlist": { "title": "For the friend who picks the music", "note": "Round, bold letters suit a loud message." },
       "wish": { "title": "From the coast", "note": "Orange thread shows up on both the card and the dark sea." },
       "here": { "title": "For a hard week", "note": "A few words in one colour are enough." },
-      "fell": { "title": "When you fell for them", "note": "A square card with the photo in the middle." },
+      "fell": { "title": "For the one you fell for", "note": "A square card with the photo in the middle." },
       "keep-going": { "title": "When it gets rough", "note": "Red thread on a black and white photo." }
     }
   },
   "explore": {
     "title": "Explore more cards",
-    "lead": "A few to get you started. The Explore page has all of them, and cards that people have made and shared.",
+    "lead": "Here are a few to get you started. The Explore page has all of them, and you can share your own there too.",
     "open": "Look closer: {title}",
     "card": "Card",
     "photo": "Photo",
@@ -103,14 +103,14 @@
     "next": "Next",
     "openPage": "Open the Explore page",
     "pageTitle": "Explore cards",
-    "drag": "Drag to look around. Open a card to see how it is made.",
+    "drag": "Drag to look around. Open a card to see how it’s made.",
     "canvas": "Cards to look through",
     "keys": "Use the arrow keys to go from card to card, and Enter to open one.",
     "zoom": "Zoom",
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
     "madeBy": "Made by {name}",
-    "madeBySomeone": "Made by one of you",
+    "madeBySomeone": "Made by someone like you",
     "share": "Share your card"
   },
   "shareCard": {
@@ -119,22 +119,22 @@
     "preview": "The picture you chose",
     "name": "Your name (optional)",
     "note": "Who was it for? (optional)",
-    "lead": "Your card will be shown on the Explore page. We look at every card first.",
+    "lead": "We look at every card before it goes on the Explore page.",
     "shownAs": "Shown as “{maker}”",
-    "terms": "Your picture, name and note will be public. Only send a picture you took, and ask anyone in it first.",
+    "terms": "Your picture, name and note will be public. Only send a picture you took, and check with anyone who’s in it first.",
     "send": "Send my card",
     "sending": "Sending…",
-    "sentTitle": "Thank you, we have it",
-    "sentText": "We will look at your card first. After that, everyone can find it on the Explore page.",
+    "sentTitle": "Thank you, we’ve got your card",
+    "sentText": "We’ll take a look at it first. Once it’s on the Explore page, everyone can see it.",
     "back": "Back to the cards",
-    "errors": {"noPicture": "Choose a picture of your card first.", "full": "We have a lot of cards to look at right now. Please try again in a few days.", "offline": "Your card was not sent. Check your connection and try again."}
+    "errors": {"noPicture": "Choose a picture of your card first.", "full": "We have a lot of cards to look at right now. Please try again in a few days.", "offline": "Your card wasn’t sent. Check your connection and try again."}
   },
   "oneStitch": {
     "title": "Every stitch is one small X",
     "move1": "Come up through the bottom left hole.",
-    "move2": "Go down through the top right one. That is the first slant.",
+    "move2": "Go down through the top right one. That’s the first diagonal.",
     "move3": "Come up at the bottom right and go down at the top left.",
-    "note": "In a row, sew all the first slants, then come back and cross them. The guide shows you every stitch in order."
+    "note": "In a row, sew all the first diagonals, then come back and cross them. The guide shows you every stitch in order."
   },
   "supplies": {
     "title": "What you need",
@@ -153,12 +153,12 @@
   },
   "questions": {
     "title": "Questions before you start",
-    "send": { "ask": "Will you send me anything?", "answer": "No. You design the card here, print the photo and the hole sheet yourself, and use your own card, needle and thread." },
-    "beginner": { "ask": "I have never stitched anything. Can I do this?", "answer": "Yes. Every stitch is the same small cross, and the guide shows them one by one. Two initials make a good first project, because they need fewer stitches than a whole sentence." },
-    "time": { "ask": "How long will it take me?", "answer": "That depends on the number of stitches, which you can see while you design. To make it quicker, lower the detail or pick the Plain letters. The guide remembers your place in this browser, so you can stop at any point." },
-    "privacy": { "ask": "What happens to my photo?", "answer": "It stays in your browser. We do not upload it or keep a copy, unless you choose to share a picture of your card on the Explore page. That also means your design is only on this device, and clearing your browser data deletes it." },
+    "send": { "ask": "Will you send me anything?", "answer": "No, you make it all yourself. Design the card here, print the photo and the hole sheet, and use your own card, needle and thread." },
+    "beginner": { "ask": "I’ve never stitched anything. Can I do this?", "answer": "Yes. Every stitch is the same small cross, and the guide shows them one by one. Two initials make a good first project, because they need fewer stitches than a whole sentence." },
+    "time": { "ask": "How long will it take me?", "answer": "It depends on how many stitches you have. You can see the number while you design. To make it quicker, lower the detail or pick the Plain letters. You can stop whenever you like, because the guide remembers your place in this browser." },
+    "privacy": { "ask": "What happens to my photo?", "answer": "It stays in your browser. We don’t upload it or keep a copy, unless you choose to share a picture of your card on the Explore page. Your design is only saved in this browser too, so clearing your browser data deletes it." },
     "needle": { "ask": "Will the needle ruin the photo?", "answer": "The holes are small and the thread covers them. Pierce slowly from the front, and keep the words away from faces." },
-    "accents": { "ask": "Can I use letters with accents?", "answer": "Yes. For Vietnamese, pick Ballroom, Love letter, Postcard or Diner, and raise the detail so the marks stay clear." }
+    "accents": { "ask": "Can I use letters with accents?", "answer": "Yes. For Vietnamese, use any letters except Arcade, Sampler and Plain, and raise the detail so the marks stay clear." }
   },
   "maker": {
     "title": "Hi, I made Chift",
@@ -171,7 +171,7 @@
     "thanked": "You're welcome, buddy",
     "people": "{count, plural, one {person has thanked me} other {people have thanked me}}",
     "first": "Nobody has pressed it yet. You could be the first.",
-    "failed": "Your thanks did not get through. Please try again."
+    "failed": "Your thanks didn’t get through. Please try again."
   },
   "closing": {
     "words": "for you",
@@ -181,13 +181,13 @@
     "autosaved": "Saved in this browser",
     "start": "Start stitching",
     "continue": "Keep stitching",
-    "needStitches": "Add some words or a shape first. Then you can start stitching.",
-    "undone": { "card": "Undid a change to the card.", "photo": "Undid a change to the photo.", "stitches": "Undid a change to the stitches.", "several": "Brought back the design from before." },
+    "needStitches": "Add some words or a shape first, then you can start stitching.",
+    "undone": { "card": "Undid a change to the card.", "photo": "Undid a change to the photo.", "stitches": "Undid a change to the stitches.", "several": "Brought back your earlier design." },
     "redone": { "card": "Redid the change to the card.", "photo": "Redid the change to the photo.", "stitches": "Redid the change to the stitches.", "several": "Redid the change to the design." },
     "tools": "Design tools",
     "save": "Save picture",
     "tabs": { "card": "Card", "photo": "Photo", "stitches": "Stitches" },
-    "notSaved": "This browser could not save your design, so it will be lost when you close the page. Try a smaller photo.",
+    "notSaved": "This browser couldn’t save your design, so you’ll lose it when you close the page. Try a smaller photo.",
     "canvasLabel": "Your card",
     "drop": "Drop your photo to put it on the card",
     "addPhoto": "Add a photo",
@@ -207,11 +207,11 @@
   },
   "saveDialog": {
     "title": "Save a picture",
-    "text": "Keep this picture or send it to someone. It is not for stitching: the guide has a hole sheet to print for that.",
+    "text": "Keep this picture or send it to someone. To stitch the card, print the hole sheet in the guide instead.",
     "preview": "Your finished card",
     "preparing": "Making your picture…",
     "downloaded": "Download started. The file is called {file}.",
-    "failed": "The picture could not be made.",
+    "failed": "We couldn’t make the picture.",
     "download": "Download picture",
     "share": "Share picture",
     "retry": "Try again",
@@ -219,9 +219,9 @@
   },
   "checkDialog": {
     "title": "Check your card first",
-    "text": "These are easier to change now than after you start stitching.",
-    "sample": "The photo on your card is still our sample.",
-    "noWords": "One of your texts is empty.",
+    "text": "These are easier to change now than once you’ve started stitching.",
+    "sample": "Your card still has our sample photo on it.",
+    "noWords": "Some of your words are still blank.",
     "offCard": "“{name}” hangs off the edge of the card.",
     "tight": "The holes for “{name}” are very close together, so the card may tear.",
     "choosePhoto": "Choose photo",
@@ -230,10 +230,10 @@
     "start": "Start stitching"
   },
   "photoErrors": {
-    "notImage": "That file is not a picture. Choose a JPG or PNG.",
-    "cannotOpen": "This browser cannot open that picture. Save it as a JPG and try again.",
-    "cannotResize": "This browser cannot resize the picture. Try another browser.",
-    "unknown": "The photo could not be opened. Try a JPG or PNG."
+    "notImage": "That file isn’t a picture. Choose a JPG or PNG.",
+    "cannotOpen": "This browser can’t open that picture. Save it as a JPG and try again.",
+    "cannotResize": "This browser can’t resize the picture. Try another browser.",
+    "unknown": "We couldn’t open the photo. Try a JPG or PNG."
   },
   "cardPanel": {
     "size": "Size",
@@ -249,7 +249,7 @@
   "photoPanel": {
     "change": "Change photo",
     "choose": "Choose your photo",
-    "privacy": "Your photo stays in this browser. We never upload it.",
+    "privacy": "Your photo stays in this browser. We don’t upload it.",
     "width": "Size on the card",
     "crop": "Crop",
     "crops": { "original": "Whole", "square": "Square", "portrait": "Tall", "landscape": "Wide", "free": "Free" },
@@ -296,22 +296,22 @@
     "downloadPhoto": "Download photo page",
     "downloadLines": "Download line page",
     "makingPage": "Making the page…",
-    "pageFailed": "The page could not be made. Try again.",
+    "pageFailed": "We couldn’t make the page. Try again.",
     "sheetSize": "Card size: {width} × {height} mm",
     "editDesign": "Edit design",
     "next": "Next: {title}",
     "done": "That was the last step. Write something on the back before you give it away.",
     "shareTitle": "Share your card on the Explore page",
-    "shareText": "Take a photo of your finished card and send it to us. We look at every card first. After that, everyone can see it on the Explore page.",
+    "shareText": "Take a photo of your finished card and send it to us. We look at every card before it goes on the Explore page.",
     "shareOnExplore": "Share on Explore page",
     "seeExplore": "See the Explore page",
     "anotherTitle": "Make another card",
-    "anotherText": "Start from one of these. It replaces this design in the studio, and Undo brings it back.",
-    "startFrom": "Start from “{title}”",
+    "anotherText": "Start with one of these. It replaces your design in the studio, but Undo brings it back.",
+    "startFrom": "Start with “{title}”",
     "backToGuide": "Back to the guide",
     "stageLabel": "Your card at this step: {title}",
-    "testLine": "This line should measure 50 mm. If it does not, print again at 100%.",
-    "nothing": "There is nothing to stitch here yet. Choose “Edit design” and add some words.",
+    "testLine": "This line should measure 50 mm. If it doesn’t, print again at 100%.",
+    "nothing": "There’s nothing to stitch here yet. Choose “Edit design” and add some words.",
     "allStitched": "All stitched",
     "row": "Row {row}, {count, plural, one {# stitch} other {# stitches}}",
     "leaveTail": "Take the needle to the back and leave a tail of about 3 cm.",
@@ -350,9 +350,9 @@
     "thread": "{name}, DMC {code}. Use two strands on small stitches, three on bigger ones."
   },
   "steps": {
-    "supplies": { "title": "Gather your things", "body": "This is the card you are going to make. Have these ready before you start.", "card": "Thick card", "cardNote": "{color}, at least {width} × {height} mm, 250 gsm or more", "photo": "Your photo", "photoMono": "Printed {width} × {height} mm in black and white", "photoColor": "Printed {width} × {height} mm in colour", "lines": "Lines", "linesNote": "{color}, printed or drawn with a fine pen", "thread": "Thread", "threadNote": "{name}, DMC {code}, about {metres} m", "sheet": "Hole sheet", "sheetNote": "One A4 page. You print it in a later step.", "tools": "Tools", "toolsNote": "Needle, pin, scissors, glue stick, tape, and a folded towel or some foam", "toolsNoPhoto": "Needle, pin, scissors, tape, and a folded towel or some foam" },
-    "lines": {"title": "Add the lines", "print": "Download the line page and print it straight onto your thick card, before you cut it. Choose 100% or “Actual size”.", "edge": "The thin grey edge on the page shows where to cut.", "fullPage": "This card fills the whole A4 page. Many printers leave a narrow blank edge around it.", "draw": "If your printer cannot take thick card or print this colour, use the page as a guide. Draw the lines with a ruler and a fine pen ({color})."},
-    "card": { "title": "Cut the card", "body": "Cut a piece of thick card to {width} × {height} mm. Look for 250 gsm or more, so the thread does not pull through it.", "bodyLines": "Cut the card to {width} × {height} mm. If you printed the line page on it, cut along the thin grey edge." },
+    "supplies": { "title": "Gather your things", "body": "This is the card you’re going to make. Have these ready before you start.", "card": "Thick card", "cardNote": "{color}, at least {width} × {height} mm, 250 gsm or more", "photo": "Your photo", "photoMono": "Printed {width} × {height} mm in black and white", "photoColor": "Printed {width} × {height} mm in colour", "lines": "Lines", "linesNote": "{color}, printed or drawn with a fine pen", "thread": "Thread", "threadNote": "{name}, DMC {code}, about {metres} m", "sheet": "Hole sheet", "sheetNote": "One A4 page. You’ll print it in a later step.", "tools": "Tools", "toolsNote": "Needle, pin, scissors, glue stick, tape, and a folded towel or some foam", "toolsNoPhoto": "Needle, pin, scissors, tape, and a folded towel or some foam" },
+    "lines": {"title": "Add the lines", "print": "Download the line page and print it straight onto your thick card, before you cut it. Choose 100% or “Actual size”.", "edge": "The thin grey edge on the page shows where to cut.", "fullPage": "This card fills the whole A4 page. Many printers leave a narrow blank edge around it.", "draw": "If your printer can’t take thick card or print this colour, use the page as a guide. Draw the lines with a ruler and a fine pen ({color})."},
+    "card": { "title": "Cut the card", "body": "Cut a piece of thick card to {width} × {height} mm. Look for 250 gsm or more, so the thread doesn’t pull through it.", "bodyLines": "Cut the card to {width} × {height} mm. If you printed the line page on it, cut along the thin grey edge." },
     "photo": {
       "title": "Stick down the photo",
       "print": "Print your photo {width} × {height} mm and cut it out.",
@@ -369,14 +369,14 @@
     "holes": {
       "title": "Pierce the holes",
       "print": "Print the hole sheet on A4 paper, or download it as a PDF to print later. Choose 100% or “Actual size”, then check that the test line measures 50 mm.",
-      "pierce": "Tape it over your card. Put a folded towel or some foam underneath, then push a pin through every dot. Take the sheet off when you are done."
+      "pierce": "Tape it over your card. Put a folded towel or some foam underneath, then push a pin through every dot. Take the sheet off when you’re done."
     },
     "sewMotif": "Stitch the {name}",
     "sewWords": "Stitch “{name}”",
     "finish": {
       "title": "Finish the back",
       "tuck": "Slide each loose end under a few stitches on the back and trim it. A piece of tape keeps it all in place.",
-      "frame": "If you want to frame it, pick a frame with some depth, so the glass does not press on the thread."
+      "frame": "If you want to frame it, pick a frame with some depth, so the glass doesn’t press on the thread."
     }
   },
   "names": {
@@ -386,7 +386,7 @@
     "lines": {"none": "None", "poster": "Poster grid", "large": "Large", "medium": "Medium", "small": "Small", "graph": "Graph", "double": "Double", "ruled": "Ruled"},
     "lineColors": {"blue": "Blue", "black": "Black", "grey": "Grey", "red": "Red", "green": "Green", "white": "White"},
     "threads": { "815": "Garnet", "498": "Dark red", "321": "Red", "666": "Bright red", "351": "Coral", "335": "Rose", "3805": "Cyclamen pink", "3326": "Light rose", "818": "Baby pink", "718": "Plum", "550": "Violet", "333": "Blue violet", "209": "Lavender", "211": "Light lavender", "336": "Navy", "798": "Delft blue", "996": "Electric blue", "3325": "Baby blue", "3810": "Turquoise", "943": "Aquamarine", "500": "Dark blue green", "3346": "Hunter green", "702": "Kelly green", "704": "Chartreuse", "3078": "Pale yellow", "743": "Yellow", "444": "Lemon", "729": "Old gold", "740": "Tangerine", "436": "Tan", "433": "Brown", "801": "Coffee brown", "310": "Black", "317": "Pewter grey", "415": "Pearl grey", "3865": "Winter white" },
-    "motifs": { "twinkle": "Twinkle", "northStar": "North star", "dancingStar": "Dancing star", "shootingStar": "Shooting star", "greatStar": "Starburst", "starArch": "Arch of stars", "stardust": "Stardust", "blossom": "Cherry blossom", "blossomBranch": "Blossom branch", "petals": "Falling petals", "vineCorner": "Vine corner", "vineScroll": "Vine scroll", "vineSprig": "Vine sprig", "frostStar": "Frost star", "frostSmall": "Small snowflake", "heart": "Heart", "openHeart": "Open heart", "infinity": "Infinity", "envelope": "Envelope", "key": "Key", "crown": "Crown", "star": "Star", "sparkle": "Sparkle", "sun": "Sun", "moon": "Moon", "cloud": "Cloud", "snowflake": "Snowflake", "flower": "Flower", "tulip": "Tulip", "leaf": "Leaf", "tree": "Fir tree", "cherries": "Cherries", "mushroom": "Mushroom", "butterfly": "Butterfly", "cat": "Cat", "paw": "Paw", "house": "House", "cup": "Cup of coffee", "note": "Music note", "bow": "Bow", "gift": "Gift", "cake": "Birthday cake", "balloon": "Balloon" },
+    "motifs": { "twinkle": "Twinkle", "northStar": "North star", "dancingStar": "Dancing star", "shootingStar": "Shooting star", "greatStar": "Starburst", "starArch": "Arch of stars", "stardust": "Stardust", "blossom": "Cherry blossom", "blossomBranch": "Blossom branch", "petals": "Falling petals", "vineCorner": "Vine corner", "vineScroll": "Vine scroll", "vineSprig": "Vine sprig", "frostStar": "Frost star", "frostSmall": "Small snowflake", "heart": "Heart", "openHeart": "Open heart", "infinity": "Infinity sign", "envelope": "Envelope", "key": "Key", "crown": "Crown", "star": "Star", "sparkle": "Sparkle", "sun": "Sun", "moon": "Moon", "cloud": "Cloud", "snowflake": "Snowflake", "flower": "Flower", "tulip": "Tulip", "leaf": "Leaf", "tree": "Fir tree", "cherries": "Cherries", "mushroom": "Mushroom", "butterfly": "Butterfly", "cat": "Cat", "paw": "Paw", "house": "House", "cup": "Cup of coffee", "note": "Music note", "bow": "Bow", "gift": "Gift", "cake": "Birthday cake", "balloon": "Balloon" },
     "alphabets": {
       "cafe": { "name": "Café sign", "note": "Rounded and lively" },
       "bookshop": { "name": "Bookshop", "note": "Tall letters with serifs" },

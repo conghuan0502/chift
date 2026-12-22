@@ -18,7 +18,7 @@ import { boundsOf, isInside, resizeFromCenter, tidyAngle } from '../geometry';
 import styles from './panels.module.css';
 
 /** The first word, short enough to stay readable in a small preview. */
-const sampleOf = (text: string) => text.trim().split(/\s+/)[0]?.slice(0, 7) || 'Love';
+const sampleOf = (text: string) => text.trim().split(/\s+/)[0]?.slice(0, 7);
 
 export function PatternEditor({ pattern }: { pattern: Pattern }) {
   const t = useTranslations();
@@ -96,7 +96,7 @@ export function PatternEditor({ pattern }: { pattern: Pattern }) {
               preview: (
                 <ChartPreview
                   className={styles.sample}
-                  spec={{ kind: 'text', text: sampleOf(spec.text), alphabet: id, height: initialHeight(id) }}
+                  spec={{ kind: 'text', text: sampleOf(spec.text) || t('wordMaker.sample'), alphabet: id, height: initialHeight(id) }}
                   color={sampleColor(thread)}
                 />
               ),
