@@ -10,8 +10,8 @@ export interface StitchArtProps {
   color: string;
   /** Half stitches to show. Everything when left out. */
   progress?: number;
-  /** Sew the design in when it first appears: on load, when scrolled to, or fast as an answer to the pointer. */
-  reveal?: 'load' | 'scroll' | 'quick';
+  /** Sew the design in when it first appears: on load, when scrolled to, or fast as an answer to the pointer. "wait" keeps it empty until it is changed to one of those. */
+  reveal?: 'load' | 'scroll' | 'quick' | 'wait';
 }
 
 /** Thread drawn in stitch units. Wrap it in a scaled group to place it. */
@@ -47,6 +47,7 @@ export const StitchArt = memo(function StitchArt({ chart, color, progress, revea
       };
       const sewn = { count: 0 };
       draw(0);
+      if (reveal === 'wait') return () => draw(Infinity);
       gsap.to(sewn, {
         count: paths.total,
         duration: reveal === 'quick' ? gsap.utils.clamp(0.4, 1.3, paths.total / 500) : gsap.utils.clamp(0.5, 3.2, paths.total / 260),

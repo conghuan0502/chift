@@ -6,6 +6,7 @@ import { ButtonLink } from '@/components/Button';
 import { CardArt } from '@/features/design/CardArt';
 import { cardSize } from '@/features/design/cards';
 import { type ExploreId, exploreIdeasFor } from '@/features/design/ideas';
+import { StitchedEdge } from '@/features/landing/StitchedEdge';
 import styles from './Explore.module.css';
 import { ExploreDialog } from './ExploreDialog';
 import { useDealMotion } from './useDealMotion';
@@ -20,7 +21,9 @@ export function Explore() {
   const ideas = SHOWN.flatMap((id) => all.filter((idea) => idea.id === id));
   const [opened, setOpened] = useState<string | null>(null);
   const root = useRef<HTMLElement>(null);
-  useDealMotion(root);
+  /** Cards that have reached their place, counted from the last one. */
+  const [landed, setLanded] = useState(0);
+  useDealMotion(root, setLanded);
 
   return (
     <section ref={root} id="explore" className={styles.section} aria-labelledby="explore-title">
@@ -28,14 +31,15 @@ export function Explore() {
         <h2 id="explore-title">{t('explore.title')}</h2>
         <div className={styles.lead}>
           <p>{t('explore.lead')}</p>
-          <ButtonLink href="/explore" look="light">
+          <ButtonLink data-cta href="/explore" className={styles.cta}>
+            <StitchedEdge radius={3} className={styles.seam} />
             {t('explore.openPage')}
           </ButtonLink>
         </div>
       </div>
 
       <ul data-wall className={styles.wall}>
-        {ideas.map(({ id, design }) => {
+        {ideas.map(({ id, design }, i) => {
           const { width, height } = cardSize(design.card);
           const title = t(`ideas.items.${id}.title`);
           return (
@@ -50,11 +54,8 @@ export function Explore() {
               >
                 <span data-deal className={styles.dealt}>
                   <span data-flip-id={id} className={styles.face}>
-                    <CardArt design={design} label="" reveal="scroll" />
+                    <CardArt design={design} label="" reveal={i >= ideas.length - landed ? 'load' : 'wait'} />
                   </span>
-                </span>
-                <span data-title className={styles.title}>
-                  {title}
                 </span>
               </button>
             </li>
