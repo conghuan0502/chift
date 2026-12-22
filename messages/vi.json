@@ -26,12 +26,12 @@
     "credits": "Ảnh dụng cụ may được dùng miễn phí theo giấy phép CC0."
   },
   "hero": {
-    "title": "Thêu lời yêu lên ảnh",
-    "stitch": "Thêu",
-    "your": "LỜI",
-    "words": "yêu",
-    "onto": "lên",
-    "photo": "ẢNH",
+    "title": "Gửi tình vào trong tranh",
+    "stitch": "Gửi",
+    "your": "TÌNH",
+    "words": "vào",
+    "onto": "trong",
+    "photo": "TRANH",
     "intro": "Chọn một tấm ảnh và gõ vài chữ. Bạn sẽ có mẫu thêu để in, kèm hướng dẫn để tự tay thêu tại nhà.",
     "pileLabel": "Mẫu có sẵn",
     "startFrom": "Bắt đầu từ mẫu này: {title}"
