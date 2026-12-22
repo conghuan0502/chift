@@ -1,0 +1,106 @@
+.header {
+  --edge: clamp(12px, 1.2vw, 20px);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+  padding-inline: var(--edge);
+  background: var(--page);
+}
+
+.end {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  text-decoration: none;
+}
+
+/* A small sewn label with a double edge. */
+.mark {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 42px;
+  border: 3px double currentColor;
+  border-radius: 8px;
+}
+
+.heart {
+  width: 16px;
+  height: 14px;
+}
+
+.name {
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 30px;
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+
+.toggle {
+  min-height: 44px;
+  /* Room for the focus outline, while the word stays on the edge. */
+  margin-inline: -10px;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 25px;
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+
+.toggle:focus-visible {
+  outline-offset: -4px;
+  border-radius: 8px;
+}
+
+/* Lies over the page, so opening it moves nothing. */
+.panel {
+  position: absolute;
+  inset: 100% 0 auto;
+  max-height: calc(100dvh - 64px);
+  padding: 0 var(--edge) 28px;
+  overflow-y: auto;
+  background: var(--page);
+  visibility: hidden;
+}
+
+.panel ul {
+  display: grid;
+  justify-items: end;
+}
+
+.panel a {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 24px;
+  letter-spacing: -0.02em;
+  line-height: 30px;
+  text-decoration: none;
+  transition: color 0.18s;
+}
+
+.panel a:hover,
+.panel a:focus-visible {
+  color: var(--ink);
+}
+
+.panel a:focus-visible {
+  outline-offset: -1px;
+}
+
+@media (pointer: coarse) {
+  .panel a {
+    line-height: 44px;
+  }
+}

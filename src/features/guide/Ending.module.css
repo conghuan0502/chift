@@ -1,0 +1,67 @@
+.section {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  width: 100%;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.section h3 {
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.section > p {
+  max-width: 44ch;
+}
+
+/* Tall enough for a thumb. */
+.section > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 500;
+  text-underline-offset: 4px;
+}
+
+.section > a:hover {
+  color: var(--red);
+}
+
+.ideas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  width: 100%;
+  margin-top: 6px;
+}
+
+.idea {
+  display: grid;
+  place-items: center;
+  height: 124px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #f7f5f4;
+  transition: border-color 0.18s;
+}
+
+.idea svg {
+  width: 100%;
+  height: 102px;
+  filter: drop-shadow(0 1px 2px rgb(40 25 20 / 0.3));
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.idea:hover,
+.idea:focus-visible {
+  border-color: var(--ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .idea:is(:hover, :focus-visible) svg {
+    transform: translateY(-3px) rotate(-2.5deg);
+  }
+}

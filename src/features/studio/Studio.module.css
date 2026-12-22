@@ -1,0 +1,206 @@
+.studio {
+  display: grid;
+  grid-template: 'header header' auto 'side canvas' minmax(0, 1fr) / 384px minmax(0, 1fr);
+  height: 100dvh;
+}
+
+.header {
+  grid-area: header;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.actions > :last-child {
+  margin-left: 8px;
+}
+
+.actions svg {
+  flex: none;
+}
+
+.home {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-width: 0;
+}
+
+.saved {
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.loading {
+  grid-area: canvas;
+  min-height: 0;
+}
+
+.side {
+  grid-area: side;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+  border-right: 1px solid var(--line);
+  background: #fff;
+}
+
+.tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 0 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.tab {
+  min-height: 52px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+.tab:hover {
+  color: var(--ink);
+}
+
+/* One line that slides to the open tab. */
+.tabs::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 20px;
+  width: calc((100% - 40px) / 3);
+  height: 2px;
+  background: var(--ink);
+  translate: calc(var(--tab) * 100%);
+  transition: translate 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tabs::after {
+    transition: none;
+  }
+}
+
+.tab[aria-selected='true'] {
+  color: var(--ink);
+}
+
+.panel {
+  display: grid;
+  align-content: start;
+  gap: 26px;
+  padding: 24px 20px 48px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.panel > * {
+  min-width: 0;
+}
+
+.warning {
+  padding: 12px;
+  border-radius: var(--radius);
+  background: #fdeef1;
+  color: var(--red-deep);
+  font-size: 14px;
+}
+
+/* Over the bottom of the canvas. It stays in the page while empty, so screen readers hear each message. */
+.notice {
+  grid-area: canvas;
+  z-index: 2;
+  place-self: end center;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 24px);
+  margin-bottom: 20px;
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: #fff;
+  font-size: 15px;
+}
+
+.notice p:not(:empty) {
+  padding: 10px 18px;
+}
+
+@media (max-width: 860px) {
+  .notice {
+    margin-bottom: 12px;
+  }
+
+  .studio {
+    grid-template: 'header' auto 'canvas' 44dvh 'side' minmax(0, 1fr) / minmax(0, 1fr);
+  }
+
+  .header {
+    padding: 6px 14px;
+  }
+
+  .side {
+    border-top: 1px solid var(--line);
+    border-right: 0;
+  }
+
+  .actions {
+    gap: 0;
+  }
+
+  /* The buttons keep their names for screen readers. */
+  .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .actions button {
+    position: relative;
+    min-width: 44px;
+    padding-inline: 0;
+  }
+
+  .saved {
+    display: none;
+  }
+
+  .actions a {
+    padding-inline: 13px;
+  }
+}
+
+@media (max-width: 460px) {
+  .header {
+    gap: 4px;
+  }
+
+  .actions {
+    --current-language: none;
+  }
+
+  .actions button {
+    min-width: 40px;
+  }
+
+  .actions > :last-child {
+    margin-left: 2px;
+    padding-inline: 10px;
+    font-size: 14px;
+  }
+}

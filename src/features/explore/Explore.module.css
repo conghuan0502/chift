@@ -1,0 +1,111 @@
+/* A green table, so white, dark and coloured cards all stand out on it. */
+.section {
+  display: grid;
+  gap: clamp(28px, 3vw, 44px);
+  padding: clamp(72px, 8vw, 128px) var(--gutter);
+  background: #476b3b;
+  color: #fff;
+  /* The pile starts turned, and may reach past the edge on a phone. */
+  overflow: clip;
+  scroll-margin-top: 64px;
+}
+
+.section > * {
+  min-width: 0;
+}
+
+.top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 330px);
+  align-items: end;
+  gap: 20px 48px;
+}
+
+.top h2 {
+  max-width: 8em;
+  font-size: clamp(44px, 7vw, 112px);
+}
+
+.lead {
+  display: grid;
+  justify-items: start;
+  gap: 20px;
+}
+
+.lead p {
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 23px;
+  line-height: 1.4;
+}
+
+.section :focus-visible {
+  outline-color: #fff;
+}
+
+/* Rows of equal height that fill the width. Cards keep their shape because each one
+   grows by its own ratio. */
+.wall {
+  --row: 130px;
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(24px, 2.6vw, 40px) clamp(16px, 2vw, 30px);
+}
+
+.place {
+  flex: var(--ratio) 1 calc(var(--ratio) * var(--row));
+  min-width: 0;
+}
+
+.card {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+
+.card:focus-visible {
+  outline-offset: 6px;
+}
+
+.dealt {
+  display: block;
+}
+
+.face {
+  display: block;
+  filter: drop-shadow(0 1px 1px rgb(12 24 8 / 0.3)) drop-shadow(0 10px 16px rgb(12 24 8 / 0.28));
+  transition: translate 0.25s, rotate 0.25s;
+}
+
+.title {
+  display: block;
+  margin-top: 12px;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 20px;
+  line-height: 1.2;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .card:hover .face {
+    translate: 0 -6px;
+    rotate: -1deg;
+  }
+}
+
+@media (max-width: 820px) {
+  .top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .top h2 {
+    font-size: 13vw;
+  }
+
+  .title {
+    font-size: 18px;
+  }
+}

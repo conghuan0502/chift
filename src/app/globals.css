@@ -1,0 +1,142 @@
+:root {
+  /* Licensed, so it is not served from here: Apple devices have it, others show Arial. */
+  --font-sans: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --ink: #171516;
+  --ink-soft: #625d5f;
+  --line: #e3e0df;
+  --grid-line: #f0eeed;
+  --page: #ffffff;
+  --red: #b51a2b;
+  --red-deep: #96121f;
+  --pink: #f4bccb;
+  /* The electric blue card, and the white thread that shows up on it. */
+  --blue: #061cfb;
+  --white-thread: #f7f5ee;
+  --radius: 6px;
+  --gutter: clamp(20px, 5vw, 72px);
+  --section: clamp(96px, 13vw, 200px);
+  --card-shadow: drop-shadow(0 1px 1px rgb(40 25 20 / 0.16)) drop-shadow(0 14px 22px rgb(40 25 20 / 0.16));
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--font-serif), Georgia, serif;
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+ul,
+ol,
+dl,
+dd,
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  list-style: none;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 3px;
+}
+
+/* Squared paper, the surface patterns are planned on. */
+.squared {
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* A row of cross stitches under a word. Sewn in from the left when the word is current or pointed at. */
+.sewn {
+  position: relative;
+}
+
+.sewn::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 var(--sewn-bottom, 4px);
+  height: 7px;
+  background: var(--sewn, var(--red));
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7'%3E%3Cpath d='M1.2 1.2l4.6 4.6M5.8 1.2L1.2 5.8' stroke='%23000' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 7px 7px round no-repeat;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.35s steps(5);
+}
+
+.sewn:is([aria-current='true'], [aria-pressed='true'], :hover, :focus-visible)::after {
+  clip-path: inset(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sewn::after {
+    transition: none;
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Vietnamese stacks marks above and below letters, and its serif needs narrowing. */
+:lang(vi) :is(h1, h2, h3) {
+  font-stretch: 75%;
+  line-height: 1.2;
+}

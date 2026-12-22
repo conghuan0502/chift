@@ -1,0 +1,38 @@
+import type { Locale } from 'next-intl';
+import { setRequestLocale } from 'next-intl/server';
+import { Explore } from '@/features/explore/Explore';
+import { Closing } from '@/features/landing/Closing';
+import { Hero } from '@/features/landing/Hero';
+import { HoleSheet } from '@/features/landing/HoleSheet';
+import { Ideas } from '@/features/landing/Ideas';
+import { Layers } from '@/features/landing/Layers';
+import { Maker } from '@/features/landing/Maker';
+import { OneStitch } from '@/features/landing/OneStitch';
+import { Questions } from '@/features/landing/Questions';
+import { SiteFooter } from '@/features/landing/SiteFooter';
+import { SiteHeader } from '@/features/landing/SiteHeader';
+import { Supplies } from '@/features/landing/Supplies';
+import { WordMaker } from '@/features/landing/WordMaker';
+
+export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
+  setRequestLocale((await params).locale as Locale);
+  return (
+    <>
+      <SiteHeader />
+      <main>
+        <Hero />
+        <Layers />
+        <WordMaker />
+        <Ideas />
+        <OneStitch />
+        <Supplies />
+        <HoleSheet />
+        <Explore />
+        <Questions />
+        <Maker />
+        <Closing />
+      </main>
+      <SiteFooter />
+    </>
+  );
+}

@@ -1,0 +1,250 @@
+.dialog {
+  width: min(1120px, 100vw - 48px);
+  max-width: none;
+  height: min(740px, 100dvh - 48px);
+  max-height: none;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: #fff;
+  color: var(--ink);
+  overflow: hidden;
+}
+
+.dialog::backdrop {
+  background: rgb(23 21 22 / 0.6);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 384px;
+  height: 100%;
+}
+
+/* Dark, so the edges of a pale photo stay visible. */
+.table {
+  min-width: 0;
+  min-height: 0;
+  padding: 36px;
+  background: #262324;
+}
+
+.stage {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  container-type: size;
+}
+
+/* As large as fits, whatever its shape. */
+.photo {
+  position: relative;
+  width: min(100cqw, 100cqh * var(--shape));
+  aspect-ratio: var(--shape);
+  user-select: none;
+}
+
+.photo img {
+  width: 100%;
+  height: 100%;
+}
+
+.photo img[data-mono] {
+  filter: grayscale(1);
+}
+
+.shade {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.shade div {
+  position: absolute;
+  box-shadow: 0 0 0 200vmax rgb(23 21 22 / 0.66);
+}
+
+.frame {
+  position: absolute;
+  outline: 1.5px solid #fff;
+  cursor: move;
+  touch-action: none;
+}
+
+.frame:focus-visible {
+  outline: 3px solid var(--pink);
+  outline-offset: 0;
+}
+
+/* Thirds, shown while the frame is being placed. */
+.frame::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(#fff, #fff) 33.33% 0 / 1px 100%,
+    linear-gradient(#fff, #fff) 66.67% 0 / 1px 100%,
+    linear-gradient(#fff, #fff) 0 33.33% / 100% 1px,
+    linear-gradient(#fff, #fff) 0 66.67% / 100% 1px;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transition: opacity 0.18s;
+  pointer-events: none;
+}
+
+.frame:is(:hover, :active, :focus-visible)::before {
+  opacity: 0.45;
+}
+
+.handle {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  translate: -50% -50%;
+  touch-action: none;
+}
+
+.handle::before {
+  content: '';
+  width: 13px;
+  height: 13px;
+  border: 1.5px solid var(--ink);
+  background: #fff;
+}
+
+.handle[data-edge='x']::before {
+  width: 26px;
+  height: 7px;
+}
+
+.handle[data-edge='y']::before {
+  width: 7px;
+  height: 26px;
+}
+
+.tools {
+  display: grid;
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  gap: 24px;
+  min-height: 0;
+  padding: 28px 24px 24px;
+}
+
+.title {
+  font-size: 34px;
+}
+
+.help {
+  margin-top: 8px;
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+
+.preview {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  gap: 14px;
+  min-height: 0;
+}
+
+.card {
+  width: 100%;
+  height: 100%;
+  filter: var(--card-shadow);
+}
+
+.preview p {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.preview span {
+  color: var(--ink-soft);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+@media (pointer: coarse) {
+  .handle {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (max-width: 860px) {
+  .dialog {
+    width: 100vw;
+    height: 100dvh;
+    border-radius: 0;
+  }
+
+  .layout {
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  }
+
+  .table {
+    padding: 28px;
+  }
+
+  .tools {
+    grid-template-rows: none;
+    gap: 16px;
+    padding: 18px 20px 16px;
+  }
+
+  .title {
+    font-size: 28px;
+  }
+
+  .card {
+    display: none;
+  }
+
+  .preview {
+    grid-template-rows: auto;
+  }
+}
+
+/* A phone on its side. */
+@media (max-height: 620px) {
+  .tools {
+    grid-template-rows: none;
+    align-content: start;
+    gap: 16px;
+    overflow-y: auto;
+  }
+
+  .preview {
+    grid-template-rows: auto;
+  }
+
+  .card {
+    display: none;
+  }
+}
+
+@media (max-height: 620px) and (max-width: 860px) and (orientation: landscape) {
+  .layout {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr) 340px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame::before {
+    transition: none;
+  }
+}

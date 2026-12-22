@@ -1,0 +1,73 @@
+.section {
+  display: grid;
+  grid-template-columns: 5fr 6fr;
+  align-items: center;
+  gap: 32px;
+  padding: clamp(72px, 9vw, 140px) var(--gutter);
+  background: var(--pink);
+  overflow: hidden;
+  scroll-margin-top: 64px;
+}
+
+.text h2 {
+  max-width: 9em;
+  font-size: clamp(40px, 5.2vw, 84px);
+}
+
+.text ol {
+  display: grid;
+  gap: 14px;
+  max-width: 440px;
+  margin: 40px 0 32px;
+  padding-left: 1.1em;
+  list-style: decimal;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 24px;
+  line-height: 1.35;
+}
+
+.note {
+  max-width: 420px;
+}
+
+.drawing {
+  width: 100%;
+  max-height: 84dvh;
+  overflow: visible;
+}
+
+.drawing path[data-slant] {
+  stroke-dasharray: 1;
+}
+
+.edge {
+  stroke: #8f1420;
+  stroke-width: 2.1;
+}
+
+.strand {
+  stroke: #cb2030;
+  stroke-width: 1.75;
+}
+
+.shine {
+  stroke: #e2606b;
+  stroke-width: 0.2;
+  translate: 0.2px -0.35px;
+}
+
+@media (max-width: 820px) {
+  .section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .text ol {
+    margin-block: 26px;
+    font-size: 20px;
+  }
+
+  .drawing {
+    max-width: 420px;
+    margin-inline: auto;
+  }
+}

@@ -1,0 +1,125 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+import { useEffect } from 'react';
+import { Button } from '@/components/Button';
+import { Choice, Range } from '@/components/fields';
+import type { Translator } from '@/i18n/translator';
+import type { Pattern } from '@/features/design/types';
+import { threadOf } from '@/features/stitch/threads';
+import { type Chart, useChart } from '@/features/stitch/useChart';
+import styles from './Guide.module.css';
+import type { StageView } from './GuideStage';
+import { currentRun, type Speed, usePlayer } from './usePlayer';
+
+interface SewControlsProps {
+  pattern: Pattern;
+  onFrame: (position: number) => void;
+  onCount: (count: number, total: number) => void;
+  view: StageView;
+  onView: (view: StageView) => void;
+}
+
+function instruction(chart: Chart, index: number, turned: boolean, t: Translator) {
+  const { runs } = chart.sequence;
+  const { row, col, length } = runs[index];
+  const before = runs[index - 1];
+  const jump = before ? Math.hypot(before.row - row, before.col - col) : 0;
+  const move = !before ? `${turned ? `${t('guide.turnCard')} ` : ''}${t('guide.start')} ` : jump > 6 ? `${t('guide.moveAcross')} ` : '';
+  const how = length === 1 ? t('guide.single') : t('guide.run', { count: length });
+  return move + how;
+}
+
+export function SewControls(props: SewControlsProps) {
+  const t = useTranslations('guide');
+  const chart = useChart(props.pattern.spec);
+  if (!chart) return <p>{t('nothing')}</p>;
+  return <Controls {...props} chart={chart} />;
+}
+
+function Controls({ pattern, chart, onFrame, onCount, view, onView }: SewControlsProps & { chart: Chart }) {
+  const t = useTranslations();
+  const player = usePlayer(pattern.id, chart, onFrame);
+  const { count, total, playing, speed, setSpeed, toggle, goToRun, step } = player;
+  const { runs } = chart.sequence;
+  const finished = count >= total;
+  const index = currentRun(chart, count);
+  const thread = threadOf(pattern.thread);
+  // A row is sewn as diagonals to the right, then as the ones that cross them.
+  const { start, length } = runs[index];
+  const crossing = count - start >= length;
+
+  useEffect(() => onCount(count, total), [count, total, onCount]);
+
+  return (
+    <>
+      <div className={styles.instruction}>
+        <p className={styles.run}>
+          {finished ? t('guide.allStitched') : t('guide.row', { row: runs[index].row + 1, count: runs[index].length })}
+        </p>
+        <p>{finished ? t('guide.leaveTail') : instruction(chart, index, Boolean(pattern.angle), t)}</p>
+      </div>
+
+      <div className={styles.player}>
+        <Button onClick={() => goToRun(finished ? runs.length - 1 : index - 1)} disabled={count === 0}>
+          {t('guide.previousRow')}
+        </Button>
+        <Button look="solid" onClick={toggle}>
+          {playing ? t('guide.pause') : finished ? t('guide.replay') : t('guide.play')}
+        </Button>
+        <Button onClick={() => goToRun(index + 1)} disabled={finished}>
+          {t('guide.nextRow')}
+        </Button>
+      </div>
+
+      <Range
+        label={t('guide.progress')}
+        display={t('guide.progressValue', { done: Math.floor(count / 2), total: total / 2 })}
+        min={0}
+        max={runs.length}
+        step={1}
+        value={finished ? runs.length : index}
+        onChange={goToRun}
+      />
+      <div className={`${styles.player} ${styles.moves}`}>
+        <Button onClick={() => step(-1)} disabled={count === 0}>
+          {t('guide.previousStitch')}
+        </Button>
+        <p>
+          {!finished &&
+            t(crossing ? 'guide.crossing' : 'guide.diagonal', { step: count - start - (crossing ? length : 0) + 1, total: length })}
+        </p>
+        <Button onClick={() => step(1)} disabled={finished}>
+          {t('guide.nextStitch')}
+        </Button>
+      </div>
+
+      <div className={styles.options}>
+        <Choice<StageView>
+          legend={t('guide.view')}
+          value={view}
+          options={[
+            { value: 'close', label: t('guide.close') },
+            { value: 'card', label: t('guide.whole') },
+          ]}
+          onChange={onView}
+        />
+        <p className={styles.hint}>{t('guide.zoomHint')}</p>
+        <Choice<Speed>
+          legend={t('guide.speed')}
+          value={speed}
+          options={[
+            { value: 'slow', label: t('guide.slow') },
+            { value: 'normal', label: t('guide.normal') },
+            { value: 'fast', label: t('guide.fast') },
+          ]}
+          onChange={setSpeed}
+        />
+      </div>
+      <p className={styles.thread}>
+        <span style={{ background: thread.hex }} />
+        {t('guide.thread', { name: t(`names.threads.${thread.code}`), code: thread.code })}
+      </p>
+    </>
+  );
+}

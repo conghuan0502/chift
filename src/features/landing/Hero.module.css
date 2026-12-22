@@ -1,0 +1,360 @@
+/* Everything is sized in --u, so type and cards keep their overlaps on any screen. */
+.hero {
+  --u: min(1vw, 1.68dvh);
+  --mm: calc(var(--u) * 0.108);
+  position: relative;
+  display: grid;
+  grid-template:
+    'top intro' auto
+    'pile pile' auto
+    'bottom bottom' auto / auto auto;
+  justify-content: center;
+  align-content: center;
+  column-gap: calc(var(--u) * 5);
+  min-height: min(calc(100dvh - 64px), calc(var(--u) * 62));
+  padding-block: calc(var(--u) * 1.5);
+  overflow: hidden;
+}
+
+.thread {
+  position: absolute;
+  inset: 30% 0 auto;
+  width: 100%;
+  height: 42%;
+}
+
+.thread path {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 3px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Type */
+
+.top,
+.bottom {
+  position: relative;
+  display: flex;
+  white-space: nowrap;
+  cursor: default;
+}
+
+.top {
+  grid-area: top;
+  align-items: center;
+  gap: calc(var(--u) * 1.4);
+  line-height: 1;
+}
+
+.letter,
+.letter > span {
+  display: inline-block;
+}
+
+.stitch,
+.onto {
+  font-family: var(--font-serif), Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+.stitch {
+  font-size: calc(var(--u) * 15);
+}
+
+.your {
+  color: #476b3b;
+  font-family: var(--font-elegant), Georgia, serif;
+  font-size: calc(var(--u) * 12);
+  font-style: italic;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+}
+
+.flower {
+  width: calc(var(--u) * 6);
+  height: calc(var(--u) * 6);
+}
+
+.bottom {
+  grid-area: bottom;
+  z-index: 3;
+  align-items: baseline;
+  justify-content: center;
+  gap: calc(var(--u) * 2.2);
+  margin-top: calc(var(--u) * -3.6);
+  line-height: 0.9;
+  pointer-events: none;
+}
+
+.bottom > * {
+  pointer-events: auto;
+}
+
+.words {
+  align-self: end;
+  width: calc(var(--u) * 26);
+  height: calc(var(--u) * 12);
+}
+
+.onto {
+  font-size: calc(var(--u) * 9.4);
+}
+
+.photo {
+  position: relative;
+  color: #061cfb;
+  font-family: var(--font-wide), var(--font-sans);
+  font-size: calc(var(--u) * 9);
+  font-stretch: 125%;
+  font-weight: 800;
+  /* Letters stand apart for their entrance, so the fill must not kern either. */
+  font-kerning: none;
+  letter-spacing: -0.045em;
+}
+
+.photoFill {
+  --x: 50%;
+  --y: 50%;
+  --r: 0px;
+  position: absolute;
+  inset: 0;
+  background: url('/photos/blossom.webp') center 78% / cover;
+  background-clip: text;
+  color: transparent;
+  clip-path: circle(var(--r) at var(--x) var(--y));
+  pointer-events: none;
+}
+
+.intro {
+  position: relative;
+  /* Stays reachable when a card comes forward. */
+  z-index: 3;
+  grid-area: intro;
+  align-self: center;
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  max-width: max(250px, calc(var(--u) * 20));
+}
+
+.intro p {
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: clamp(18px, calc(var(--u) * 1.5), 23px);
+  line-height: 1.4;
+}
+
+/* Cards */
+
+.pile {
+  position: relative;
+  z-index: 2;
+  grid-area: pile;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  /* Room for the flaps and cards that stick out. */
+  padding-top: calc(var(--u) * 5);
+}
+
+.place {
+  position: relative;
+  z-index: var(--layer);
+  flex: none;
+  width: calc(var(--mm) * var(--w));
+  height: calc(var(--mm) * var(--h));
+  translate: 0 calc(var(--mm) * var(--drop));
+}
+
+.place + .place {
+  margin-left: calc(var(--mm) * -56);
+}
+
+.place:hover,
+.place:focus-within {
+  z-index: 9;
+}
+
+.place[data-active] {
+  z-index: 10;
+}
+
+.place a {
+  display: block;
+  height: 100%;
+  outline: none;
+}
+
+.face {
+  display: block;
+  rotate: var(--tilt);
+  border-radius: 2px;
+  box-shadow: 0 1px 2px rgb(40 25 20 / 0.2), 0 14px 26px rgb(40 25 20 / 0.2);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.place a:focus-visible .face {
+  outline: 3px solid var(--red);
+  outline-offset: 4px;
+}
+
+/* Stitched shapes */
+
+.motifs {
+  position: absolute;
+  inset: 0;
+  left: 50%;
+  z-index: 3;
+  width: calc(var(--u) * 100);
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+.motifs > * {
+  position: absolute;
+  pointer-events: auto;
+}
+
+.bow {
+  top: 29%;
+  left: 3%;
+  width: calc(var(--u) * 5.4);
+  height: calc(var(--u) * 4.2);
+  rotate: -8deg;
+}
+
+.star {
+  top: 66%;
+  left: 3.5%;
+  width: calc(var(--u) * 3.6);
+  height: calc(var(--u) * 3.6);
+}
+
+.cherries {
+  bottom: calc(var(--u) * 0.6);
+  left: 45%;
+  width: calc(var(--u) * 3.6);
+  height: calc(var(--u) * 3.6);
+  rotate: 6deg;
+}
+
+.sparkle {
+  top: 27%;
+  right: 4%;
+  width: calc(var(--u) * 2);
+  height: calc(var(--u) * 2);
+}
+
+@media (max-width: 820px) {
+  .hero {
+    --u: 1vw;
+    --mm: calc(var(--u) * 0.24);
+    grid-template: 'top' auto 'pile' auto 'bottom' auto 'intro' auto / 100%;
+    min-height: 0;
+    padding-block: 20px 56px;
+  }
+
+  .top {
+    flex-wrap: wrap;
+    gap: 0 calc(var(--u) * 3);
+    padding-inline: var(--gutter);
+    line-height: 0.88;
+  }
+
+  .stitch {
+    font-size: calc(var(--u) * 31);
+  }
+
+  .flower {
+    width: calc(var(--u) * 14);
+    height: calc(var(--u) * 14);
+  }
+
+  .your {
+    margin-left: calc(var(--u) * 22);
+    font-size: calc(var(--u) * 24);
+  }
+
+  /* A strip to swipe. Padding leaves room for the tilted corners and shadows. */
+  .pile {
+    justify-content: flex-start;
+    /* The extra room on top is for the open envelope. */
+    margin: calc(var(--u) * -9) 0 0;
+    padding: calc(20px + var(--u) * 27) 28px 34px;
+    overflow: auto hidden;
+    scrollbar-width: none;
+  }
+
+  .bottom {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 0 calc(var(--u) * 4);
+    margin-top: calc(var(--u) * -10);
+    padding-inline: var(--gutter);
+  }
+
+  .words {
+    width: calc(var(--u) * 50);
+    height: calc(var(--u) * 23);
+  }
+
+  .onto {
+    font-size: calc(var(--u) * 16);
+  }
+
+  .photo {
+    margin-top: calc(var(--u) * 3);
+    font-size: calc(var(--u) * 19);
+  }
+
+  .intro {
+    max-width: none;
+    margin-top: 16px;
+    padding-inline: var(--gutter);
+  }
+
+  .intro p {
+    font-size: 20px;
+  }
+
+  .thread {
+    inset: 22% 0 auto;
+    height: 36%;
+  }
+
+  .bow,
+  .star,
+  .sparkle {
+    display: none;
+  }
+
+  .cherries {
+    right: 8%;
+    bottom: 48px;
+    left: auto;
+    width: 52px;
+    height: 52px;
+  }
+}
+
+/* A card that sticks out still counts as its envelope. */
+.place:not([data-rest='0'], [data-rest='0.17']) a::before,
+.place[data-active] a::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--mm) * -50) 5% 0;
+}
+
+.place[data-active] a::before {
+  top: calc(var(--mm) * -84);
+}
+
+/* Vietnamese words run wider here, and the flower belongs on the first line. */
+@media (max-width: 820px) {
+  :global(:lang(vi)) .stitch {
+    font-stretch: 75%;
+  }
+}

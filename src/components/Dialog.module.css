@@ -1,0 +1,33 @@
+.dialog {
+  width: min(480px, 100vw - 32px);
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: #fff;
+  color: var(--ink);
+}
+
+.dialog::backdrop {
+  background: rgb(23 21 22 / 0.6);
+}
+
+.content {
+  display: grid;
+  gap: 16px;
+  padding: 28px;
+}
+
+.content h2 {
+  font-size: 34px;
+}
+
+@media (max-width: 460px) {
+  .content {
+    padding: 22px 18px 18px;
+  }
+
+  .content h2 {
+    font-size: 29px;
+  }
+}

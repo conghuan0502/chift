@@ -1,0 +1,85 @@
+.frame {
+  position: relative;
+  min-height: 0;
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  background-color: var(--page);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.stage[data-dragging],
+.stage[data-dragging] .place {
+  cursor: grabbing;
+}
+
+/* A point in the middle of the window. Places are laid out around it. */
+.world {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+}
+
+/* The cards are dealt out once the script is there, so they do not show in place first. */
+@media (scripting: enabled) {
+  .stage:not([data-ready]) .world {
+    visibility: hidden;
+  }
+}
+
+.place {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.box {
+  display: grid;
+  place-items: center;
+  width: 218px;
+  height: 218px;
+}
+
+.face {
+  display: block;
+  box-shadow: 0 1px 2px rgb(40 25 20 / 0.2), 0 8px 18px rgb(40 25 20 / 0.12);
+  transition: translate 0.25s, box-shadow 0.25s;
+}
+
+.face img,
+.face svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.place:focus-visible {
+  outline-offset: -14px;
+}
+
+@media (hover: hover) {
+  .stage:not([data-dragging]) .place:hover .face {
+    translate: 0 -6px;
+    box-shadow: 0 2px 3px rgb(40 25 20 / 0.2), 0 18px 28px rgb(40 25 20 / 0.2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .face {
+    transition: none;
+  }
+}
+
