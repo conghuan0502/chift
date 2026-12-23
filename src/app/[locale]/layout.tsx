@@ -4,7 +4,8 @@ import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { routing } from '@/i18n/routing';
-import { serif, serifVietnamese } from '../fonts';
+import { PreloadSerif } from '../fonts/PreloadSerif';
+import '../fonts/serif.css';
 import '../globals.css';
 
 export const generateStaticParams = () => routing.locales.map((locale) => ({ locale }));
@@ -26,8 +27,9 @@ export default async function RootLayout({ children, params }: { children: React
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   return (
-    <html lang={locale} className={(locale === 'vi' ? serifVietnamese : serif).variable}>
+    <html lang={locale}>
       <body>
+        <PreloadSerif locale={locale} />
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
       </body>
     </html>

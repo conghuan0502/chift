@@ -1,7 +1,10 @@
 'use client';
 
 import type { RefObject } from 'react';
-import { gsap, MOTION_OK, MotionPathPlugin, ScrollTrigger, SplitText, useGSAP } from '@/lib/gsap';
+import { gsap, MOTION_OK, useGSAP } from '@/lib/gsap';
+import { MotionPathPlugin } from '@/lib/gsapPlugins/motionPath';
+import { ScrollTrigger } from '@/lib/gsapPlugins/scrollTrigger';
+import { SplitText } from '@/lib/gsapPlugins/splitText';
 import { tiltOnHover } from './tiltOnHover';
 
 /** How far down the screen the needle works. */
@@ -58,12 +61,11 @@ function centerIn(element: HTMLElement, root: HTMLElement) {
 }
 
 /** Eases by height instead of length, which keeps the needle level with the reader. */
-function easeByHeight(path: SVGPathElement, height: number) {
+function easeByHeight(route: ReturnType<typeof MotionPathPlugin.arrayToRawPath>, height: number) {
   const steps = 240;
-  const length = path.getTotalLength();
   const depths: number[] = [];
   for (let i = 0; i <= steps; i++) {
-    depths.push(Math.max(depths[i - 1] ?? 0, path.getPointAtLength((length * i) / steps).y / height));
+    depths.push(Math.max(depths[i - 1] ?? 0, (MotionPathPlugin.getPositionOnPath(route, i / steps) as gsap.Point2D).y / height));
   }
   return (progress: number) => {
     if (progress >= 1) return 1;
@@ -105,12 +107,13 @@ function sewThread(section: HTMLElement, cards: HTMLElement[]) {
     ...routeThrough(cards, section),
     { x: width * 0.72, y: height + 100 },
   ];
-  path.setAttribute('d', MotionPathPlugin.rawPathToString(MotionPathPlugin.arrayToRawPath(points, { curviness: 1.25 })));
+  const route = MotionPathPlugin.arrayToRawPath(points, { curviness: 1.25 });
+  path.setAttribute('d', MotionPathPlugin.rawPathToString(route));
 
   gsap.set(needle, { svgOrigin: '0 0', scale: width > PHONE ? 1 : 0.6, autoAlpha: 1 });
   gsap
     .timeline({
-      defaults: { duration: 1, ease: easeByHeight(path, height) },
+      defaults: { duration: 1, ease: easeByHeight(route, height) },
       scrollTrigger: {
         trigger: section,
         start: `top ${NEEDLE_LINE * 100}%`,
@@ -137,10 +140,11 @@ export function useIdeasMotion(root: RefObject<HTMLElement | null>) {
         dealCards(cards);
 
         // The thread follows the layout, so it is laid out again when that changes.
-        let thread = gsap.context(() => sewThread(section, cards));
+        // It takes a while to work out, so not before the section comes near.
+        let thread: gsap.Context | null = null;
         let size = `${section.offsetWidth}x${section.offsetHeight}`;
         const relay = gsap.delayedCall(0.2, () => {
-          thread.revert();
+          thread?.revert();
           thread = gsap.context(() => sewThread(section, cards));
           ScrollTrigger.refresh();
         });
@@ -149,12 +153,23 @@ export function useIdeasMotion(root: RefObject<HTMLElement | null>) {
           const next = `${section.offsetWidth}x${section.offsetHeight}`;
           if (next === size) return;
           size = next;
-          relay.restart(true);
+          if (thread) relay.restart(true);
         });
         observer.observe(section);
+        const near = new IntersectionObserver(
+          ([entry]) => {
+            if (!entry.isIntersecting) return;
+            near.disconnect();
+            thread = gsap.context(() => sewThread(section, cards));
+          },
+          { rootMargin: '100%' },
+        );
+        near.observe(section);
         return () => {
           observer.disconnect();
-          thread.revert();
+          near.disconnect();
+          relay.kill();
+          thread?.revert();
         };
       });
       mm.add(`${MOTION_OK} and (hover: hover)`, () => tiltOnHover(cards));

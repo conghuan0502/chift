@@ -10,6 +10,7 @@ import { countStitches } from '@/features/stitch/grid';
 import { StitchArt } from '@/features/stitch/StitchArt';
 import type { ChartSpec } from '@/features/stitch/types';
 import { useChart } from '@/features/stitch/useChart';
+import '@/lib/gsapPlugins/scrollTrigger';
 import styles from './WordMaker.module.css';
 
 const MAX_LENGTH = 24;

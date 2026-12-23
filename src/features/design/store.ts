@@ -1,7 +1,7 @@
 'use client';
 
 import { create } from 'zustand';
-import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
+import { persist, type PersistStorage, type StorageValue } from 'zustand/middleware';
 import { useShallow } from 'zustand/react/shallow';
 import { IDEAS } from './ideas';
 import type { CardSettings, Design, Pattern, Photo, Selection } from './types';
@@ -59,22 +59,51 @@ const keepSelection = (selection: Selection, { photo, patterns }: Design): Selec
 export const canUndo = (state: DesignState) => state.past.some((design) => !isSame(design, state));
 export const canRedo = (state: DesignState) => state.future.length > 0 && state.futureFrom !== null && isSame(state.futureFrom, state);
 
-/** Local storage that reports a full disk instead of breaking the page. */
-const safeStorage: StateStorage = {
-  getItem: (key) => localStorage.getItem(key),
-  removeItem: (key) => localStorage.removeItem(key),
+type SavedDesign = Pick<DesignState, 'card' | 'photo' | 'patterns' | 'sewn'>;
+
+/** Milliseconds without a change before the design is stored. A drag changes it many times a second. */
+const SAVE_AFTER = 300;
+
+let unsaved: { key: string; value: StorageValue<SavedDesign> } | null = null;
+let timer: ReturnType<typeof setTimeout> | undefined;
+
+/** Stores the latest design, and reports a full disk instead of breaking the page. */
+function saveNow() {
+  clearTimeout(timer);
+  if (!unsaved) return;
+  const { key, value } = unsaved;
+  unsaved = null;
+  let saved = true;
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    saved = false;
+  }
+  if (useDesign.getState().saved !== saved) useDesign.setState({ saved });
+}
+
+const patientStorage: PersistStorage<SavedDesign> = {
+  getItem(key) {
+    saveNow();
+    const text = localStorage.getItem(key);
+    return text ? (JSON.parse(text) as StorageValue<SavedDesign>) : null;
+  },
+  removeItem(key) {
+    unsaved = null;
+    localStorage.removeItem(key);
+  },
   setItem(key, value) {
-    let saved = true;
-    try {
-      localStorage.setItem(key, value);
-    } catch {
-      saved = false;
-    }
-    queueMicrotask(() => {
-      if (useDesign.getState().saved !== saved) useDesign.setState({ saved });
-    });
+    unsaved = { key, value };
+    clearTimeout(timer);
+    timer = setTimeout(saveNow, SAVE_AFTER);
   },
 };
+
+// The page can be closed or put away before the time is up.
+if (typeof window !== 'undefined') {
+  window.addEventListener('pagehide', saveNow);
+  document.addEventListener('visibilitychange', () => document.hidden && saveNow());
+}
 
 export const useDesign = create<DesignState>()(
   persist(
@@ -164,7 +193,7 @@ export const useDesign = create<DesignState>()(
     {
       name: 'chift-design',
       version: 1,
-      storage: createJSONStorage(() => safeStorage),
+      storage: patientStorage,
       partialize: ({ card, photo, patterns, sewn }) => ({ card, photo, patterns, sewn }),
       // The server cannot see saved work, so it is read after the first render.
       skipHydration: true,

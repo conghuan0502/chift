@@ -9,6 +9,7 @@ import type { Pattern } from '@/features/design/types';
 import { HolesArt } from '@/features/stitch/HolesArt';
 import { useChart } from '@/features/stitch/useChart';
 import { gsap, MOTION_OK, useGSAP } from '@/lib/gsap';
+import '@/lib/gsapPlugins/scrollTrigger';
 import styles from './HoleSheet.module.css';
 
 const { design } = IDEAS[1];

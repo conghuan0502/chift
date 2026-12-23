@@ -121,7 +121,6 @@
   --r: 0px;
   position: absolute;
   inset: 0;
-  background: url('/photos/blossom.webp') center 78% / cover;
   background-clip: text;
   color: transparent;
   clip-path: circle(var(--r) at var(--x) var(--y));
@@ -144,6 +143,15 @@
   font-family: var(--font-serif), Georgia, serif;
   font-size: clamp(18px, calc(var(--u) * 1.5), 23px);
   line-height: 1.4;
+}
+
+/* Only a pointer opens it, so phones do not load the photo. */
+@media (hover: hover) {
+  .photoFill {
+    background-image: url('/photos/blossom.webp');
+    background-position: center 78%;
+    background-size: cover;
+  }
 }
 
 /* Cards */
@@ -252,9 +260,10 @@
   .hero {
     --u: 1vw;
     --mm: calc(var(--u) * 0.24);
-    grid-template: 'top' auto 'pile' auto 'bottom' auto 'intro' auto / 100%;
+    /* The whole title and the button come first, so both are on the first screen. */
+    grid-template: 'top' auto 'bottom' auto 'intro' auto 'pile' auto / 100%;
     min-height: 0;
-    padding-block: 20px 56px;
+    padding-block: 20px 24px;
   }
 
   .top {
@@ -292,7 +301,7 @@
     flex-wrap: wrap;
     justify-content: flex-start;
     gap: 0 calc(var(--u) * 4);
-    margin-top: calc(var(--u) * -10);
+    margin-top: calc(var(--u) * 1);
     padding-inline: var(--gutter);
   }
 
@@ -320,9 +329,11 @@
     font-size: 20px;
   }
 
+  /* Behind the envelopes. */
   .thread {
-    inset: 22% 0 auto;
-    height: 36%;
+    grid-area: pile;
+    inset: 18% 0 auto;
+    height: 70%;
   }
 
   .bow,
@@ -354,7 +365,11 @@
 
 /* Vietnamese words run wider here, and the flower belongs on the first line. */
 @media (max-width: 820px) {
-  :global(:lang(vi)) .stitch {
+  :global(:lang(vi)) :is(.stitch, .onto) {
     font-stretch: 75%;
+  }
+
+  :global(:lang(vi)) .words {
+    width: calc(var(--u) * 44);
   }
 }

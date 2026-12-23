@@ -8,9 +8,12 @@ import { canAnimate, gsap, useGSAP } from '@/lib/gsap';
 import { type ExploreItem, isShared, pictureOf } from '../items';
 import { useItemTitle } from '../useItemTitle';
 import styles from './CardCanvas.module.css';
-import { CELL, indexAt, shiftFor } from './lattice';
+import { CELL, indexAt, shiftFor, ZOOM } from './lattice';
 import { placeStyle, useCanvas } from './useCanvas';
 import { ZoomControl } from './ZoomControl';
+
+/** Spare cards around the window have their photo before they are dragged in. */
+const SIZING = { eager: true, zoom: ZOOM.max };
 
 interface PlaceProps {
   item: ExploreItem;
@@ -43,7 +46,7 @@ const Place = memo(function Place({ item, column, row, current, onOpen }: PlaceP
       <span className={styles.box}>
         {/* The longest side is the same for every card. */}
         <span data-flip-id={item.id} className={styles.face} style={{ width: `${Math.min(1, ratio) * 100}%`, aspectRatio: ratio }}>
-          {shared ? <img src={pictureOf(item)} alt="" draggable={false} /> : <CardArt design={item.design} label="" />}
+          {shared ? <img src={pictureOf(item)} alt="" draggable={false} /> : <CardArt design={item.design} label="" sizing={SIZING} />}
         </span>
       </span>
     </button>

@@ -1,12 +1,43 @@
 'use client';
 
-import type { RefObject } from 'react';
-import { gsap, MOTION_OK, useGSAP } from '@/lib/gsap';
+import { type RefObject, useRef, useSyncExternalStore } from 'react';
+import { canAnimate, gsap, MOTION_OK, useGSAP } from '@/lib/gsap';
+import '@/lib/gsapPlugins/scrollTrigger';
 import { openOnHover, restEnvelopes } from './envelopeMotion';
 import { tiltOnHover } from './tiltOnHover';
 
 const PHONE = '(max-width: 820px)';
 const DESKTOP = '(min-width: 821px)';
+
+/** Seconds the page can be in view and still be dealt out without looking like it starts over. */
+const FRESH = 0.5;
+
+const never = () => () => {};
+
+/** True when the server drew this page and people have been looking at it for a while, as on a slow phone. */
+function useSeenBefore() {
+  const isMounted = useSyncExternalStore(never, () => true, () => false);
+  const fromServer = useRef(!isMounted);
+  return () => {
+    const paint = performance.getEntriesByName('first-contentful-paint')[0];
+    return fromServer.current && paint !== undefined && performance.now() - paint.startTime > FRESH * 1000;
+  };
+}
+
+/** Brings the middle of the strip into view, gently when people already see it. */
+function centrePile(pile: HTMLElement, seen: boolean) {
+  const middle = (pile.scrollWidth - pile.clientWidth) / 2;
+  if (!seen || !canAnimate()) {
+    if (!seen || !pile.scrollLeft) pile.scrollLeft = middle;
+    return;
+  }
+  // Someone who swiped already has chosen where to look.
+  if (pile.scrollLeft) return;
+  const slide = gsap.to(pile, { scrollLeft: middle, duration: 0.9, ease: 'power2.inOut' });
+  const stop = () => void slide.kill();
+  pile.addEventListener('pointerdown', stop, { once: true });
+  return () => pile.removeEventListener('pointerdown', stop);
+}
 
 /** The pile starts as one stack and is spread out over the table. */
 function opening(faces: HTMLElement[], pile: HTMLElement) {
@@ -103,15 +134,32 @@ function playLetters(root: HTMLElement) {
 /** A photo shows through the word “photo”, around the pointer. */
 function openPhoto(word: HTMLElement) {
   const fill = word.lastElementChild as HTMLElement;
+  const middle = { x: 0, y: 0 };
+  const place = () => {
+    fill.style.setProperty('--x', `${middle.x}px`);
+    fill.style.setProperty('--y', `${middle.y}px`);
+  };
+  const follow = { duration: 0.35, onUpdate: place };
+  const xTo = gsap.quickTo(middle, 'x', follow);
+  const yTo = gsap.quickTo(middle, 'y', follow);
   const at = (event: PointerEvent) => {
     const box = word.getBoundingClientRect();
-    return { '--x': `${event.clientX - box.left}px`, '--y': `${event.clientY - box.top}px` };
+    return [event.clientX - box.left, event.clientY - box.top];
   };
   const onEnter = (event: PointerEvent) => {
-    gsap.set(fill, at(event));
+    const [x, y] = at(event);
+    // From where the pointer came in, not from where it left the last time.
+    xTo(x, x);
+    yTo(y, y);
+    Object.assign(middle, { x, y });
+    place();
     gsap.to(fill, { '--r': `${word.offsetWidth * 0.42}px`, duration: 0.7, overwrite: true });
   };
-  const onMove = (event: PointerEvent) => gsap.to(fill, { ...at(event), duration: 0.35, overwrite: 'auto' });
+  const onMove = (event: PointerEvent) => {
+    const [x, y] = at(event);
+    xTo(x);
+    yTo(y);
+  };
   const onLeave = () => gsap.to(fill, { '--r': '0px', duration: 0.45, ease: 'power2.in', overwrite: true });
   word.addEventListener('pointerenter', onEnter);
   word.addEventListener('pointermove', onMove);
@@ -137,6 +185,7 @@ function wobbleShapes(shapes: HTMLElement[]) {
 
 /** All motion of the opening. Without it the cards simply lie in their pile. */
 export function useHeroMotion(root: RefObject<HTMLElement | null>) {
+  const seenBefore = useSeenBefore();
   useGSAP(
     () => {
       const hero = root.current;
@@ -144,14 +193,13 @@ export function useHeroMotion(root: RefObject<HTMLElement | null>) {
       const photo = hero?.querySelector<HTMLElement>('[data-photo]');
       if (!hero || !pile || !photo) return;
       const faces = gsap.utils.toArray<HTMLElement>('[data-face]');
+      const seen = seenBefore();
       const mm = gsap.matchMedia();
 
       // On phones the pile is a strip to swipe. It starts in the middle, as on larger screens.
-      mm.add(PHONE, () => {
-        pile.scrollLeft = (pile.scrollWidth - pile.clientWidth) / 2;
-      });
+      mm.add(PHONE, () => centrePile(pile, seen));
 
-      mm.add(MOTION_OK, () => opening(faces, pile));
+      if (!seen) mm.add(MOTION_OK, () => opening(faces, pile));
 
       const places = gsap.utils.toArray<HTMLElement>('[data-place]');
       mm.add(`${MOTION_OK} and ${DESKTOP}`, () => openOnHover(places, true));

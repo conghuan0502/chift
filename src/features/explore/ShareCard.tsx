@@ -3,7 +3,8 @@
 import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
 import { Button } from '@/components/Button';
-import { canAnimate, Flip, gsap, useGSAP } from '@/lib/gsap';
+import { canAnimate, gsap, useGSAP } from '@/lib/gsap';
+import { Flip } from '@/lib/gsapPlugins/flip';
 import { HEART_BOX, HEART_LEGS } from './heart';
 import styles from './ShareCard.module.css';
 import { ShareDialog } from './ShareDialog';

@@ -1,4 +1,5 @@
 import { gsap } from '@/lib/gsap';
+import '@/lib/gsapPlugins/physics2d';
 
 /** Share of the way at which the flap has turned over, and at which the card starts to rise. */
 const UPRIGHT = 0.26;

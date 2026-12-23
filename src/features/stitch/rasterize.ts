@@ -1,7 +1,10 @@
 import { type Alphabet, alphabetOf } from './alphabets';
-import { chartFromInk, chartFromPixels, type Ink } from './chart';
+import { chartFromPixels, type Ink } from './chart';
+import { chartInWorker } from './chartInWorker';
 import { trimGrid } from './grid';
 import { motifGrid } from './motifs';
+import { unpackGrid } from './packed';
+import { READY_CHARTS } from './readyCharts';
 import type { ChartSpec, Grid } from './types';
 
 const PIXELS_PER_STITCH = 6;
@@ -65,7 +68,7 @@ async function rasterize(spec: ChartSpec): Promise<Grid | null> {
   const alphabet = alphabetOf(spec.alphabet);
   await document.fonts.load(fontOf(alphabet, 40), spec.text);
   const ink = drawInk(spec);
-  return trimGrid(alphabet.kind === 'pixel' ? chartFromPixels(ink) : chartFromInk(ink));
+  return alphabet.kind === 'pixel' ? trimGrid(chartFromPixels(ink)) : chartInWorker(ink);
 }
 
 const keyOf = (spec: ChartSpec) =>
@@ -74,6 +77,17 @@ const keyOf = (spec: ChartSpec) =>
 const CACHE_LIMIT = 80;
 const cache = new Map<string, Promise<Grid | null>>();
 const settled = new Map<string, Grid | null>();
+
+/** `npm run charts` reads the charts of a page from here, and has all of them drawn again. */
+const tools = globalThis as { chiftCharts?: typeof settled; chiftRedraw?: boolean };
+const isDev = process.env.NODE_ENV === 'development';
+if (isDev) tools.chiftCharts = settled;
+
+/** Words the site itself shows were drawn beforehand, which also saves loading their font. */
+function readyChart(key: string) {
+  const packed = Object.hasOwn(READY_CHARTS, key) && !(isDev && tools.chiftRedraw) ? READY_CHARTS[key] : null;
+  return packed ? Promise.resolve(unpackGrid(packed)) : null;
+}
 
 /** The finished chart if it was generated before, otherwise undefined. */
 export const peekChart = (spec: ChartSpec) => settled.get(keyOf(spec));
@@ -84,7 +98,7 @@ export function getChart(spec: ChartSpec): Promise<Grid | null> {
   const hit = cache.get(key);
   if (hit) return hit;
 
-  const chart = rasterize(spec);
+  const chart = readyChart(key) ?? rasterize(spec);
   cache.set(key, chart);
   chart.then(
     (grid) => settled.set(key, grid),

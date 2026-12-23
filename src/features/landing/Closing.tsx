@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { ButtonLink } from '@/components/Button';
 import { StitchArt } from '@/features/stitch/StitchArt';
+import '@/lib/gsapPlugins/scrollTrigger';
 import type { ChartSpec } from '@/features/stitch/types';
 import { useChart } from '@/features/stitch/useChart';
 import styles from './Closing.module.css';

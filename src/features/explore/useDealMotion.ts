@@ -1,7 +1,9 @@
 'use client';
 
 import type { RefObject } from 'react';
-import { canAnimate, CustomEase, gsap, MOTION_OK, ScrollTrigger, useGSAP } from '@/lib/gsap';
+import { canAnimate, gsap, MOTION_OK, useGSAP } from '@/lib/gsap';
+import { CustomEase } from '@/lib/gsapPlugins/customEase';
+import { ScrollTrigger } from '@/lib/gsapPlugins/scrollTrigger';
 
 /** Leaves the pile gently, and takes its time to arrive. */
 const GLIDE = CustomEase.create('glide', '.4,0,.1,1');

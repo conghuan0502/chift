@@ -12,6 +12,7 @@ import { HolesArt } from '@/features/stitch/HolesArt';
 import { useChart } from '@/features/stitch/useChart';
 import { type Box, rotatePoint } from '@/features/studio/geometry';
 import { canAnimate, gsap, useGSAP } from '@/lib/gsap';
+import '@/lib/gsapPlugins/physics2d';
 import { Burst } from './Burst';
 import { middleOf } from './camera';
 import styles from './Guide.module.css';

@@ -52,6 +52,8 @@ English is at `/`, Vietnamese at `/vi`, using `next-intl`. All wording is in `me
 3. `sequence.ts` plans the sewing order: along each row, then back to cross it.
 4. `paths.ts` turns that order into SVG paths. Any moment in the guide is a prefix of them.
 
+Words the site shows by itself skip steps 1 and 2: their charts are saved in `stitch/readyCharts.ts`. After changing those words, their size or their font, run `npm run charts` while `npm run dev` is running (Node 24, and Chrome or Edge).
+
 Everything on the card is measured in millimetres, so the screen, the guide and the printed sheet always match.
 
 ## Common changes
