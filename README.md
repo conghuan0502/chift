@@ -1,7 +1,7 @@
 # Chift
 
 Design a cross stitch photo gift, then make it at home with a step-by-step guide.
-Next.js (App Router), GSAP, Zustand and CSS Modules. There is no backend: photos and designs stay in the browser.
+Next.js (App Router), GSAP, Zustand and CSS Modules. Photos and designs stay in the browser. The server only keeps the thanks count and the cards people choose to share.
 
 ```bash
 npm install
@@ -11,6 +11,21 @@ npm run typecheck
 npm run build
 ```
 
+## Shared cards
+
+A shared card waits until the owner approves it on `/review` (or `/vi/review`). The page only exists when `REVIEW_PASSWORD` is set to at least 20 characters.
+
+On your own computer cards are kept in `data/cards`, and you can also approve one by moving its folder from `waiting` to `shown`. Put `REVIEW_PASSWORD=...` in `.env.local` to use the page.
+
+On Vercel, which does not let the app write files:
+
+1. **Storage → Create → Blob**, access **Private**, and connect it to the project.
+2. **Settings → Environment Variables**: add `REVIEW_PASSWORD`, long and random, from a password manager.
+3. **Firewall → Rules**: add a rate limit for `POST` requests to `/api/review/login` or `/api/cards`, for example 5 a minute for each IP address.
+4. Redeploy.
+
+The thanks count needs a database of its own: connect Upstash Redis under **Storage**.
+
 ## Where things are
 
 | Folder | What it does |
@@ -18,6 +33,8 @@ npm run build
 | `src/app` | Routes only: `/`, `/studio`, `/studio/guide`, under `[locale]` |
 | `src/i18n`, `src/proxy.ts` | Which languages there are and how addresses pick one |
 | `src/features/stitch` | Turns words and shapes into stitch charts, a sewing order and thread drawings |
+| `src/features/explore` | The Explore page and where shared cards are kept |
+| `src/features/review` | Signing in to the review page |
 | `src/features/design` | The card itself: types, sizes, ready-made ideas, saved state, `CardArt` |
 | `src/features/studio` | Editor: canvas, dragging and scaling, photo upload, picture export, side panels |
 | `src/features/guide` | Steps, needle player and the A4 hole sheet |
