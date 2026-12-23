@@ -3,7 +3,7 @@ import { saveSharedCard } from '@/features/explore/sharedCards';
 /** The page sends pictures of about 1 MB. */
 const MAX_BYTES = 5_000_000;
 
-const STATUS = { saved: 201, full: 503, notImage: 400 } as const;
+const STATUS = { saved: 201, full: 503, dailyLimit: 503, notImage: 400 } as const;
 
 const fail = (error: string, status: number) => Response.json({ error }, { status });
 
