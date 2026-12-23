@@ -1,13 +1,18 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { breakInMiddle } from './text.ts';
+import { breakInto } from './text.ts';
 
 test('long lines break at the space closest to the middle', () => {
-  assert.equal(breakInMiddle('Happy birthday'), 'Happy\nbirthday');
-  assert.equal(breakInMiddle('to the moon and back'), 'to the moon\nand back');
+  assert.equal(breakInto('Happy birthday', 2), 'Happy\nbirthday');
+  assert.equal(breakInto('to the moon and back', 2), 'to the moon\nand back');
 });
 
-test('single words and existing breaks are left alone', () => {
-  assert.equal(breakInMiddle('Congratulations'), 'Congratulations');
-  assert.equal(breakInMiddle('one two\nthree'), 'one two\nthree');
+test('single words stay whole', () => {
+  assert.equal(breakInto('Congratulations', 3), 'Congratulations');
+  assert.equal(breakInto('Happy birthday', 4), 'Happy\nbirthday');
+});
+
+test('many words are shared evenly over the lines', () => {
+  assert.equal(breakInto('Happy birthday dear Lan and all our friends', 4), 'Happy\nbirthday dear\nLan and all\nour friends');
+  assert.equal(breakInto('one two\nthree', 1), 'one two three');
 });

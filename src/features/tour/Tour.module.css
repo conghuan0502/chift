@@ -1,0 +1,275 @@
+.tour {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  padding: 16px 20px 18px;
+  border-bottom: 1px solid var(--line);
+  background: #faf8f7;
+  outline: none;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr) auto;
+  margin: 0;
+  /* Room for the button that closes it. */
+  padding: 0 44px 0 0;
+  list-style: none;
+}
+
+.step {
+  position: relative;
+  min-width: 0;
+  padding-top: 26px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.step[aria-current] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* The same holes and thread as the steps of the guide. */
+.hole {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid transparent;
+  border-radius: 50%;
+  color: #fff;
+}
+
+.hole > * {
+  grid-area: 1 / 1;
+  width: 15px;
+  height: 15px;
+}
+
+.step:not([data-done]) .hole svg {
+  visibility: hidden;
+}
+
+.step:not([data-done]) .hole::after {
+  content: '';
+  grid-area: 1 / 1;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #8d8480;
+}
+
+.step[aria-current] .hole {
+  border-color: var(--ink);
+}
+
+.step[aria-current] .hole::after {
+  background: var(--ink);
+}
+
+.step[data-done] .hole {
+  background: var(--red);
+}
+
+.gap {
+  position: absolute;
+  top: 10px;
+  right: 4px;
+  left: 26px;
+  height: 2px;
+  background: radial-gradient(circle, #b5afad 1px, transparent 1.4px) 0 50% / 8px 2px round;
+}
+
+.gap > span {
+  display: block;
+  height: 100%;
+  background: var(--red);
+  transform-origin: 0 50%;
+}
+
+.step:not([data-done]) .gap > span,
+.step:last-child .gap {
+  display: none;
+}
+
+.text {
+  /* Room for two lines, so the tools below stay where they are. */
+  min-height: 2lh;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.close {
+  position: absolute;
+  top: 5px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+}
+
+.close:hover {
+  color: var(--ink);
+}
+
+.close:focus-visible {
+  outline-offset: -6px;
+}
+
+.again {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+/* One line, where the button says what to do. */
+@media (max-width: 860px) {
+  .tour {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0 12px;
+    padding: 6px 52px 6px 14px;
+  }
+
+  .steps {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    gap: 3px;
+    padding: 0;
+  }
+
+  .step {
+    width: 14px;
+    height: 14px;
+    padding: 0;
+  }
+
+  .hole {
+    width: 14px;
+    height: 14px;
+  }
+
+  .hole > * {
+    width: 10px;
+    height: 10px;
+  }
+
+  .step:not([data-done]) .hole::after {
+    width: 6px;
+    height: 6px;
+  }
+
+  .gap {
+    display: none;
+  }
+
+  .label,
+  .text:not([data-alone]) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .text {
+    min-height: 0;
+  }
+
+  .text[data-alone] {
+    padding-block: 4px;
+    font-size: 14px;
+    line-height: 1.35;
+  }
+
+  .actions {
+    flex-wrap: nowrap;
+    grid-column: 2 / -1;
+    min-width: 0;
+  }
+
+  .text[data-alone] + .actions {
+    grid-column: 3;
+  }
+
+  .actions > * {
+    padding-inline: 12px;
+    font-size: 14px;
+  }
+
+  /* A long one takes a second line, so the others keep their place. */
+  .actions > :first-child {
+    white-space: normal;
+  }
+
+  .actions > :last-child {
+    flex: none;
+  }
+
+  .close {
+    top: 50%;
+    right: 4px;
+    translate: 0 -50%;
+  }
+
+  /* The last look at the card is worth a second line. */
+  .tour[data-about='start'] {
+    padding-block: 10px;
+  }
+
+  .tour[data-about='start'] .text {
+    position: static;
+    grid-column: 1 / -1;
+    grid-row: 1;
+    width: auto;
+    height: auto;
+    margin-bottom: 8px;
+    clip-path: none;
+    font-size: 14px;
+    line-height: 1.35;
+    white-space: normal;
+  }
+}
+
+@media (max-width: 350px) {
+  .tour {
+    gap: 0 8px;
+    padding: 6px 42px 6px 10px;
+  }
+
+  .step {
+    width: 10px;
+  }
+
+  .step .hole {
+    translate: -2px 0;
+  }
+
+  .actions {
+    gap: 0;
+  }
+
+  .close {
+    right: 0;
+  }
+}

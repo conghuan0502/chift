@@ -19,6 +19,8 @@ export interface Player {
   setSpeed: (speed: Speed) => void;
   toggle: () => void;
   goToRun: (index: number) => void;
+  /** Goes to a number of half stitches at once. */
+  goTo: (count: number) => void;
   /** Sews or takes back this many half stitches, with the needle showing the way. */
   step: (moves: number) => void;
 }
@@ -65,6 +67,10 @@ export function usePlayer(patternId: string, chart: Chart, onFrame: (position: n
     };
   }, [playing, speed, total, save]);
 
+  useEffect(() => {
+    if (count >= total) useDesign.getState().setMade(patternId, true);
+  }, [count, total, patternId]);
+
   // Paper stitchers put the laptop down, so progress is kept when the page is left.
   useEffect(() => {
     window.addEventListener('pagehide', save);
@@ -77,12 +83,18 @@ export function usePlayer(patternId: string, chart: Chart, onFrame: (position: n
   };
   useEffect(() => stopStep, []);
 
-  const seek = (position: number) => {
+  const show = (position: number) => {
     stopStep();
     head.current.position = position;
     setCount(position);
     frame.current(position);
+  };
+
+  const seek = (position: number) => {
+    show(position);
     save();
+    // Whoever goes back has something left to do here.
+    if (position < total) useDesign.getState().setMade(patternId, false);
   };
 
   return {
@@ -117,13 +129,18 @@ export function usePlayer(patternId: string, chart: Chart, onFrame: (position: n
     },
     toggle: () => {
       stopStep();
-      if (!playing && head.current.position >= total) seek(0);
+      // Watching it again does not undo the sewing.
+      if (!playing && head.current.position >= total) show(0);
       setPlaying(!playing);
     },
     goToRun: (index) => {
       setPlaying(false);
       const { runs } = chart.sequence;
       seek(index >= runs.length ? total : runs[Math.max(0, index)].start);
+    },
+    goTo: (position) => {
+      setPlaying(false);
+      seek(position);
     },
   };
 }

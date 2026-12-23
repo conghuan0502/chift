@@ -12,7 +12,14 @@
     "designCard": "Design a card",
     "home": "Chift, home",
     "undo": "Undo",
-    "close": "Close"
+    "close": "Close",
+    "roomLeft": "{count, plural, =0 {No room for more} one {# character left} other {# characters left}}"
+  },
+  "saveStatus": {
+    "saving": "Saving…",
+    "saved": "Saved in this browser",
+    "savedShort": "Saved",
+    "failed": "Not saved"
   },
   "nav": {
     "menu": "Menu",
@@ -179,7 +186,6 @@
     "title": "Make one for somebody"
   },
   "studio": {
-    "autosaved": "Saved in this browser",
     "start": "Start stitching",
     "continue": "Keep stitching",
     "needStitches": "Add some words or a shape first, then you can start stitching.",
@@ -193,7 +199,61 @@
     "drop": "Drop your photo to put it on the card",
     "addPhoto": "Add a photo",
     "opening": "Opening your photo…",
-    "movable": "{label}. Arrow keys move it, plus and minus change its size, Delete removes it."
+    "movable": "{label}. Arrow keys move it, plus and minus change its size, Delete removes it.",
+    "loading": "Opening your card…",
+    "tabNotes": {
+      "none": "None yet",
+      "sample": "Our sample",
+      "own": "Yours",
+      "count": "{count} on the card",
+      "check": "{count} to check"
+    },
+    "removed": "Removed “{name}”.",
+    "photoRemoved": "Removed the photo.",
+    "photoAdded": "Your photo is on the card.",
+    "ideaOpened": "You’re now working from “{title}”.",
+    "movedOn": "Moved “{name}” onto the card.",
+    "tooLarge": "“{name}” is too large for this card, even with the smallest stitches. Use fewer words, other letters or a bigger card.",
+    "refitted": "We moved a few things so they fit the new size.",
+    "pierced": "You’ve already pierced the holes for this card. If you move, add or change stitches now, they won’t match them.",
+    "bar": {
+      "label": "Quick actions for {name}",
+      "crop": "Crop",
+      "centre": "Centre",
+      "copy": "Copy",
+      "remove": "Remove",
+      "putBack": "Move onto card"
+    },
+    "size": "{width} × {height} mm",
+    "smallest": "{size}, smallest",
+    "largest": "{size}, largest",
+    "offCard": "Off the card"
+  },
+  "tour": {
+    "label": "Your first card",
+    "steps": { "photo": "Photo", "words": "Words", "layout": "Layout", "start": "Stitch" },
+    "done": "done",
+    "skipped": "skipped",
+    "photo": "This is our sample photo. Swap it for one of yours.",
+    "choosePhoto": "Choose your photo",
+    "sampleWords": "“{name}” is one of our sample words. Type your own, or remove it.",
+    "blankWords": "Some of your words are still blank. Type something, or remove them.",
+    "write": "Type your words",
+    "nothing": "Your card has no words or shapes yet, so there’s nothing to stitch.",
+    "layout": "Now put everything in its place. You can move the photo and each word.",
+    "pick": "Pick a piece to move",
+    "picked": "Now drag it where you want it, or pull a corner to resize it.",
+    "offCard": "“{name}” hangs off the card, so you can’t stitch all of it.",
+    "start": "Your card is {width} × {height} mm, with {photo, select, own {your photo} sample {our sample photo} other {no photo}} and {count, plural, one {# piece} other {# pieces}} to stitch. Take a last look, because you can’t move things after you pierce the holes.",
+    "skip": "Skip",
+    "close": "Close the tour",
+    "closed": "Tour closed. You’ll find it again at the end of the Card tab.",
+    "reopen": "Bring it back",
+    "again": "Not sure what to do next?",
+    "show": "Show me around",
+    "undo": "Changed your mind? Undo takes back your last change.",
+    "gotIt": "Got it",
+    "sewing": "Press Play to watch a row, then sew it on your card."
   },
   "cropDialog": {
     "title": "Crop photo",
@@ -218,6 +278,13 @@
     "retry": "Try again",
     "close": "Close"
   },
+  "replaceDialog": {
+    "title": "Replace your card?",
+    "text": "You already have a card here. If you use this design instead, it takes the place of your card, photo and words. You can undo this until you close or reload the page.",
+    "textInProgress": "You’ve already started stitching a card. If you use this design instead, it takes the place of that card and your progress. You can undo this until you close or reload the page.",
+    "keep": "Keep my card",
+    "replace": "Replace it"
+  },
   "checkDialog": {
     "title": "Check your card first",
     "text": "These are easier to change now than once you’ve started stitching.",
@@ -228,7 +295,9 @@
     "choosePhoto": "Choose photo",
     "fix": "Change it",
     "back": "Keep designing",
-    "start": "Start stitching"
+    "start": "Start stitching",
+    "putBack": "Move it onto the card",
+    "fixed": "“{name}” is on the card now."
   },
   "photoErrors": {
     "notImage": "That file isn’t a picture. Choose a JPG or PNG.",
@@ -270,7 +339,12 @@
     "groups": {"stars": "Stars", "flowers": "Flowers", "vines": "Vines", "winter": "Winter", "love": "Love", "everyday": "Everyday"},
     "addMotif": "Add {name}",
     "onCard": "On your card",
-    "edit": "Edit"
+    "edit": "Edit",
+    "addFailed": "We couldn’t turn that into stitches. Your words are still here, so you can try again or type something else.",
+    "offCard": "Off the card",
+    "tight": "May tear",
+    "empty": "No words yet",
+    "sewn": "{done} of {total} stitched"
   },
   "editor": {
     "rotation": "Rotation",
@@ -289,7 +363,11 @@
     "offCard": "Part of this is off the card. Move it, or make the stitches smaller.",
     "fillCorners": "{count, plural, one {Add to the other corner} other {Add to # other corners}}",
     "copy": "Make a copy",
-    "remove": "Remove"
+    "remove": "Remove",
+    "started": "You’ve stitched {done} of {total} here. New words, letters or detail start this piece over.",
+    "restarted": "This piece starts over now. Undo brings your stitches back.",
+    "putBack": "Move it onto the card",
+    "lettersFailed": "We couldn’t load those letters. Check your connection and try again."
   },
   "guide": {
     "printSheet": "Print hole sheet",
@@ -348,7 +426,26 @@
     "slow": "Slow",
     "normal": "Normal",
     "fast": "Fast",
-    "thread": "{name}, DMC {code}. Use two strands on small stitches, three on bigger ones."
+    "thread": "{name}, DMC {code}. Use two strands on small stitches, three on bigger ones.",
+    "loading": "Opening your steps…",
+    "patternLoading": "Getting this pattern ready…",
+    "resumed": "Welcome back. You’re on step {step} of {total}.",
+    "downloaded": "Download started. The file is called {file}.",
+    "sheetFailed": "We couldn’t make the hole sheet.",
+    "tryAgain": "Try again",
+    "unfinished": "“{name}” isn’t finished yet. We’ve kept your place.",
+    "goBack": "Go back",
+    "measureFirst": "Before you pierce, measure the test line. If it isn’t 50 mm, print the sheet again at 100%.",
+    "measured": "The test line on my printed sheet is 50 mm",
+    "ready": "{done} of {total} ready",
+    "allReady": "You have everything. Time to start.",
+    "stepDone": "Done",
+    "patternFailed": "We couldn’t get this pattern ready. Check your connection and try again.",
+    "notDone": "Mark as not done",
+    "markStitched": "Mark all as stitched",
+    "marked": "Marked “{name}” as stitched.",
+    "restart": "Make this card again",
+    "restarted": "Your steps are cleared, so you can start again."
   },
   "steps": {
     "supplies": { "title": "Gather your things", "body": "This is the card you’re going to make. Have these ready before you start.", "card": "Thick card", "cardNote": "{color}, at least {width} × {height} mm, 250 gsm or more", "photo": "Your photo", "photoMono": "Printed {width} × {height} mm in black and white", "photoColor": "Printed {width} × {height} mm in colour", "lines": "Lines", "linesNote": "{color}, printed or drawn with a fine pen", "thread": "Thread", "threadNote": "{name}, DMC {code}, about {metres} m", "sheet": "Hole sheet", "sheetNote": "One A4 page. You’ll print it in a later step.", "tools": "Tools", "toolsNote": "Needle, pin, scissors, glue stick, tape, and a folded towel or some foam", "toolsNoPhoto": "Needle, pin, scissors, tape, and a folded towel or some foam" },

@@ -1,4 +1,5 @@
 .studio {
+  position: relative;
   display: grid;
   grid-template: 'header header' auto 'side canvas' minmax(0, 1fr) / 384px minmax(0, 1fr);
   height: 100dvh;
@@ -35,11 +36,6 @@
   min-width: 0;
 }
 
-.saved {
-  color: var(--ink-soft);
-  font-size: 14px;
-}
-
 .loading {
   grid-area: canvas;
   min-height: 0;
@@ -54,6 +50,29 @@
   background: #fff;
 }
 
+/* The way through a first card comes above the tools. */
+.studio[data-tour] .side {
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+
+.studio[data-tour='start'] .actions > :last-child {
+  box-shadow: var(--pointed);
+}
+
+/* Holds the tip under its button. */
+.undo {
+  position: relative;
+}
+
+.undo [role='status'] {
+  z-index: 3;
+  position: absolute;
+  top: calc(100% + 12px);
+  left: 50%;
+  width: min(290px, 78vw);
+  translate: -50%;
+}
+
 .tabs {
   position: relative;
   display: grid;
@@ -63,11 +82,31 @@
 }
 
 .tab {
-  min-height: 52px;
-  padding: 0;
+  display: grid;
+  align-content: center;
+  gap: 1px;
+  min-width: 0;
+  min-height: 62px;
+  padding: 0 4px;
   border: 0;
   background: none;
   color: var(--ink-soft);
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+/* What is there now, so the other tabs need not be opened to find out. */
+.tabNote {
+  overflow: hidden;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tabNote[data-problem] {
+  color: var(--red-deep);
   font-weight: 500;
 }
 
@@ -119,24 +158,15 @@
   font-size: 14px;
 }
 
-/* Over the bottom of the canvas. It stays in the page while empty, so screen readers hear each message. */
+/* Over the bottom of the canvas, and above the quick actions when those are there. */
 .notice {
   grid-area: canvas;
-  z-index: 2;
   place-self: end center;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  max-width: calc(100% - 24px);
   margin-bottom: 20px;
-  border-radius: var(--radius);
-  background: var(--ink);
-  color: #fff;
-  font-size: 15px;
 }
 
-.notice p:not(:empty) {
-  padding: 10px 18px;
+.studio:has([data-place='bottom']) .notice {
+  margin-bottom: 64px;
 }
 
 @media (max-width: 860px) {
@@ -155,6 +185,12 @@
   .side {
     border-top: 1px solid var(--line);
     border-right: 0;
+  }
+
+  /* The tools keep some room on a short screen, and all of this scrolls instead of the page. */
+  .studio[data-tour] .side {
+    grid-template-rows: auto auto minmax(120px, 1fr);
+    overflow-y: auto;
   }
 
   .actions {
@@ -176,8 +212,17 @@
     padding-inline: 0;
   }
 
+  /* The header is full, so this moves to the corner of the canvas. */
   .saved {
-    display: none;
+    z-index: 1;
+    position: absolute;
+    top: 64px;
+    left: 8px;
+    padding: 1px 6px 1px 0;
+    border-radius: var(--radius);
+    background: rgb(255 255 255 / 0.85);
+    font-size: 13px;
+    pointer-events: none;
   }
 
   .actions a {
@@ -190,8 +235,14 @@
     gap: 4px;
   }
 
+  /* The logo keeps its room. */
+  .home {
+    flex: none;
+  }
+
   .actions {
     --current-language: none;
+    min-width: 0;
   }
 
   .actions button {
@@ -202,5 +253,24 @@
     margin-left: 2px;
     padding-inline: 10px;
     font-size: 14px;
+    /* Takes a second line when the header is full. */
+    white-space: normal;
+    text-align: center;
+  }
+}
+
+@media (max-width: 370px) {
+  .header {
+    padding-inline: 8px;
+  }
+
+  .actions button {
+    min-width: 38px;
+  }
+
+  /* Undo is closer to the left here. */
+  .undo [role='status'] {
+    --point-at: 44%;
+    translate: -44%;
   }
 }

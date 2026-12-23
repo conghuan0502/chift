@@ -2,19 +2,15 @@
 
 import { useLocale, type Locale } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { routing } from '@/i18n/routing';
 import { ideasFor } from './ideas';
 import { useDesign } from './store';
-import type { Design } from './types';
+import { isSameContent, isStartingCard } from './untouched';
 
-const contentOf = ({ card, photo, patterns }: Design) => JSON.stringify([card, photo, patterns]);
-
-/** The starting card follows the language until someone changes it. */
+/** The starting card follows the language until someone changes it or starts sewing. */
 function translateStart(locale: Locale) {
-  const current = contentOf(useDesign.getState());
-  const isUntouched = routing.locales.some((other) => contentOf(ideasFor(other)[0].design) === current);
+  const current = useDesign.getState();
   const start = ideasFor(locale)[0].design;
-  if (isUntouched && contentOf(start) !== current) useDesign.setState({ ...start, past: [], selection: null, sewn: {} });
+  if (isStartingCard(current) && !isSameContent(start, current)) useDesign.setState({ ...start, past: [], selection: null, sewn: {} });
 }
 
 /** Reads the design stored in this browser. Returns true once it is ready. */

@@ -1,0 +1,56 @@
+.status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.sign {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 21px;
+  height: 20px;
+  color: var(--red);
+}
+
+.sign svg {
+  width: 17px;
+  height: 17px;
+}
+
+.sign > span {
+  --sewing-side: 0px;
+  --sewing-bottom: 0px;
+  position: relative;
+  width: 21px;
+  height: 7px;
+}
+
+.status[data-status='failed'] {
+  color: var(--red-deep);
+  font-weight: 500;
+}
+
+.status[data-status='failed'] .sign > span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--red);
+}
+
+.short {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .long {
+    display: none;
+  }
+
+  .short {
+    display: inline;
+  }
+}

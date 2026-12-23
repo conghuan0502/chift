@@ -12,7 +12,14 @@
     "designCard": "Thiết kế thiệp",
     "home": "Chift, trang chủ",
     "undo": "Hoàn tác",
-    "close": "Đóng"
+    "close": "Đóng",
+    "roomLeft": "{count, plural, =0 {Hết chỗ rồi} other {Còn # ký tự}}"
+  },
+  "saveStatus": {
+    "saving": "Đang lưu…",
+    "saved": "Đã lưu trong trình duyệt này",
+    "savedShort": "Đã lưu",
+    "failed": "Chưa lưu được"
   },
   "nav": {
     "menu": "Menu",
@@ -179,7 +186,6 @@
     "title": "Làm phát chứ nhể?"
   },
   "studio": {
-    "autosaved": "Đã lưu trong trình duyệt này",
     "start": "Bắt đầu thêu",
     "continue": "Thêu tiếp",
     "needStitches": "Bạn thêm chữ hoặc hình trước, rồi bắt đầu thêu nhé.",
@@ -193,7 +199,61 @@
     "drop": "Thả ảnh vào đây để đặt lên thiệp",
     "addPhoto": "Thêm ảnh",
     "opening": "Đang mở ảnh…",
-    "movable": "{label}. Dùng phím mũi tên để di chuyển, phím cộng và trừ để đổi cỡ, phím Delete để xóa."
+    "movable": "{label}. Dùng phím mũi tên để di chuyển, phím cộng và trừ để đổi cỡ, phím Delete để xóa.",
+    "loading": "Đang mở thiệp…",
+    "tabNotes": {
+      "none": "Chưa có",
+      "sample": "Ảnh mẫu",
+      "own": "Ảnh của bạn",
+      "count": "{count} trên thiệp",
+      "check": "{count} chỗ cần xem"
+    },
+    "removed": "Đã xóa “{name}”.",
+    "photoRemoved": "Đã xóa ảnh.",
+    "photoAdded": "Ảnh của bạn đã nằm trên thiệp.",
+    "ideaOpened": "Bạn đang làm từ mẫu “{title}”.",
+    "movedOn": "Đã đưa “{name}” vào trong thiệp.",
+    "tooLarge": "“{name}” quá lớn so với tấm thiệp này, kể cả với mũi thêu nhỏ nhất. Bạn rút ngắn chữ, đổi kiểu chữ hoặc chọn thiệp lớn hơn nhé.",
+    "refitted": "Chift đã dời vài thứ cho vừa với cỡ thiệp mới.",
+    "pierced": "Bạn đã chọc lỗ cho tấm thiệp này. Nếu dời, thêm hoặc đổi hình thêu bây giờ, hình sẽ không khớp với các lỗ đó nữa.",
+    "bar": {
+      "label": "Thao tác nhanh cho {name}",
+      "crop": "Cắt ảnh",
+      "centre": "Vào giữa",
+      "copy": "Tạo bản sao",
+      "remove": "Xóa",
+      "putBack": "Đưa vào thiệp"
+    },
+    "size": "{width} × {height} mm",
+    "smallest": "{size}, nhỏ nhất",
+    "largest": "{size}, lớn nhất",
+    "offCard": "Ngoài mép thiệp"
+  },
+  "tour": {
+    "label": "Tấm thiệp đầu tiên của bạn",
+    "steps": { "photo": "Ảnh", "words": "Chữ", "layout": "Bố cục", "start": "Thêu" },
+    "done": "đã xong",
+    "skipped": "đã bỏ qua",
+    "photo": "Đây là ảnh mẫu của Chift. Bạn thay bằng ảnh của mình nhé.",
+    "choosePhoto": "Chọn ảnh của bạn",
+    "sampleWords": "“{name}” là chữ mẫu. Bạn nhập chữ của mình, hoặc xóa đi nhé.",
+    "blankWords": "Có một chỗ chưa nhập chữ. Bạn nhập vào, hoặc xóa đi nhé.",
+    "write": "Nhập chữ của bạn",
+    "nothing": "Thiệp chưa có chữ hay hình nào, nên chưa có gì để thêu.",
+    "layout": "Giờ bạn sắp xếp lại tấm thiệp. Ảnh và từng chữ đều dời được.",
+    "pick": "Chọn một phần để dời",
+    "picked": "Giờ bạn kéo tới chỗ mình muốn, hoặc kéo góc để đổi cỡ.",
+    "offCard": "“{name}” bị lệch ra ngoài mép thiệp, nên có phần không thêu được.",
+    "start": "Thiệp của bạn cỡ {width} × {height} mm, {photo, select, own {có ảnh của bạn} sample {vẫn dùng ảnh mẫu} other {không có ảnh}} và có {count} phần để thêu. Bạn xem lại lần cuối nhé, vì chọc lỗ rồi thì không dời được nữa.",
+    "skip": "Bỏ qua",
+    "close": "Đóng hướng dẫn",
+    "closed": "Đã đóng hướng dẫn. Bạn mở lại ở cuối thẻ “Thiệp” nhé.",
+    "reopen": "Mở lại",
+    "again": "Chưa biết làm gì tiếp?",
+    "show": "Hướng dẫn tôi",
+    "undo": "Đổi ý rồi? Nút này hoàn tác thay đổi vừa rồi.",
+    "gotIt": "Đã hiểu",
+    "sewing": "Bấm nút Phát để xem một hàng, rồi thêu hàng đó lên thiệp."
   },
   "cropDialog": {
     "title": "Cắt ảnh",
@@ -218,6 +278,13 @@
     "retry": "Thử lại",
     "close": "Đóng"
   },
+  "replaceDialog": {
+    "title": "Thay tấm thiệp của bạn?",
+    "text": "Bạn đang có một tấm thiệp ở đây. Nếu dùng mẫu này, mẫu sẽ thay cho thiệp, ảnh và chữ của bạn. Bạn có thể hoàn tác cho đến khi đóng hoặc tải lại trang.",
+    "textInProgress": "Bạn đang thêu dở một tấm thiệp. Nếu dùng mẫu này, mẫu sẽ thay cho tấm thiệp đó và cả tiến độ thêu. Bạn có thể hoàn tác cho đến khi đóng hoặc tải lại trang.",
+    "keep": "Giữ thiệp cũ",
+    "replace": "Dùng mẫu này"
+  },
   "checkDialog": {
     "title": "Xem lại thiệp trước đã",
     "text": "Sửa mấy chỗ này bây giờ sẽ dễ hơn là khi đã bắt đầu thêu.",
@@ -228,7 +295,9 @@
     "choosePhoto": "Chọn ảnh",
     "fix": "Sửa",
     "back": "Thiết kế tiếp",
-    "start": "Bắt đầu thêu"
+    "start": "Bắt đầu thêu",
+    "putBack": "Đưa vào thiệp",
+    "fixed": "“{name}” đã nằm trong thiệp."
   },
   "photoErrors": {
     "notImage": "Tệp này không phải ảnh. Bạn chọn ảnh JPG hoặc PNG nhé.",
@@ -270,7 +339,12 @@
     "groups": {"stars": "Ngôi sao", "flowers": "Hoa lá", "vines": "Dây leo", "winter": "Mùa đông", "love": "Tình yêu", "everyday": "Đời thường"},
     "addMotif": "Thêm {name}",
     "onCard": "Đang có trên thiệp",
-    "edit": "Sửa"
+    "edit": "Sửa",
+    "addFailed": "Chưa chuyển được chữ này thành mũi thêu. Chữ bạn nhập vẫn còn đây, bạn thử lại hoặc nhập chữ khác nhé.",
+    "offCard": "Ngoài mép thiệp",
+    "tight": "Dễ rách",
+    "empty": "Chưa có chữ",
+    "sewn": "Đã thêu {done} / {total}"
   },
   "editor": {
     "rotation": "Xoay",
@@ -289,7 +363,11 @@
     "offCard": "Có phần đang nằm ngoài thiệp. Bạn dời vào trong hoặc giảm cỡ mũi thêu nhé.",
     "fillCorners": "Thêm vào {count} góc còn lại",
     "copy": "Tạo bản sao",
-    "remove": "Xóa"
+    "remove": "Xóa",
+    "started": "Bạn đã thêu {done} / {total} mũi ở đây. Nếu đổi chữ, kiểu chữ hoặc độ chi tiết, phần này sẽ thêu lại từ đầu.",
+    "restarted": "Phần này sẽ thêu lại từ đầu. Bấm Hoàn tác để lấy lại số mũi đã thêu.",
+    "putBack": "Đưa vào trong thiệp",
+    "lettersFailed": "Chưa tải được kiểu chữ này. Bạn kiểm tra kết nối mạng rồi thử lại nhé."
   },
   "guide": {
     "printSheet": "In tờ mẫu lỗ",
@@ -348,7 +426,26 @@
     "slow": "Chậm",
     "normal": "Vừa",
     "fast": "Nhanh",
-    "thread": "{name}, DMC {code}. Dùng hai tép cho mũi nhỏ, ba tép cho mũi lớn."
+    "thread": "{name}, DMC {code}. Dùng hai tép cho mũi nhỏ, ba tép cho mũi lớn.",
+    "loading": "Đang mở các bước…",
+    "patternLoading": "Đang chuẩn bị mẫu thêu…",
+    "resumed": "Chào bạn quay lại. Bạn đang ở bước {step} / {total}.",
+    "downloaded": "Đã bắt đầu tải xuống. Tên tệp là {file}.",
+    "sheetFailed": "Chưa tạo được tờ mẫu lỗ.",
+    "tryAgain": "Thử lại",
+    "unfinished": "“{name}” vẫn chưa thêu xong. Chift đã giữ chỗ cho bạn.",
+    "goBack": "Quay lại",
+    "measureFirst": "Trước khi chọc lỗ, bạn đo vạch kiểm tra nhé. Nếu không đúng 50 mm, bạn in lại ở 100%.",
+    "measured": "Vạch kiểm tra trên tờ đã in dài đúng 50 mm",
+    "ready": "Đã có {done} / {total} món",
+    "allReady": "Đủ đồ rồi, bắt đầu thôi.",
+    "stepDone": "Đã xong",
+    "patternFailed": "Chưa chuẩn bị được mẫu thêu này. Bạn kiểm tra kết nối mạng rồi thử lại nhé.",
+    "notDone": "Đánh dấu là chưa xong",
+    "markStitched": "Đánh dấu đã thêu xong",
+    "marked": "Đã đánh dấu “{name}” là thêu xong.",
+    "restart": "Làm lại tấm thiệp này",
+    "restarted": "Đã xóa tiến độ các bước để bạn làm lại từ đầu."
   },
   "steps": {
     "supplies": { "title": "Chuẩn bị đồ nghề", "body": "Đây là tấm thiệp bạn sắp làm. Chuẩn bị sẵn mấy món này trước khi bắt đầu nhé.", "card": "Bìa cứng", "cardNote": "{color}, ít nhất {width} × {height} mm, từ 250 gsm trở lên", "photo": "Ảnh của bạn", "photoMono": "In đen trắng, cỡ {width} × {height} mm", "photoColor": "In màu, cỡ {width} × {height} mm", "lines": "Đường kẻ", "linesNote": "{color}, in sẵn hoặc kẻ bằng bút nét mảnh", "thread": "Chỉ thêu", "threadNote": "{name}, DMC {code}, khoảng {metres} m", "sheet": "Tờ mẫu lỗ", "sheetNote": "Một trang A4. Bạn sẽ in ở bước sau.", "tools": "Dụng cụ", "toolsNote": "Kim thêu, đinh ghim, kéo, hồ khô, băng keo và một chiếc khăn gấp lại hoặc miếng xốp", "toolsNoPhoto": "Kim thêu, đinh ghim, kéo, băng keo và một chiếc khăn gấp lại hoặc miếng xốp" },

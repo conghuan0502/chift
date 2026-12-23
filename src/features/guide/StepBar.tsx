@@ -10,6 +10,8 @@ import type { GuideStep } from './steps';
 interface StepBarProps {
   steps: GuideStep[];
   index: number;
+  /** How much of every step is done, from 0 to 1. */
+  parts: number[];
   /** False while there is still something to do here, so the next step does not ask for attention yet. */
   ready: boolean;
   onStep: (index: number) => void;
@@ -18,17 +20,10 @@ interface StepBarProps {
 }
 
 /** Always in reach below the steps. */
-export function StepBar({ steps, index, ready, onStep, ending }: StepBarProps) {
+export function StepBar({ steps, index, parts, ready, onStep, ending }: StepBarProps) {
   const t = useTranslations('guide');
-  const bar = useRef<HTMLSpanElement>(null);
   const forward = useRef<HTMLButtonElement>(null);
   const next = steps[index + 1];
-  const progress = (index + 1) / steps.length;
-  const initial = useRef(progress);
-
-  useGSAP(() => {
-    gsap.to(bar.current, { scaleX: progress, duration: canAnimate() ? 0.6 : 0, overwrite: true });
-  }, [progress]);
 
   // Says "now you can go on" when the last stitch of a word is done.
   const shown = useRef({ index, ready });
@@ -43,7 +38,11 @@ export function StepBar({ steps, index, ready, onStep, ending }: StepBarProps) {
   return (
     <nav className={styles.bar} aria-label={t('steps')}>
       <span className={styles.track} aria-hidden>
-        <span ref={bar} style={{ transform: `scaleX(${initial.current})` }} />
+        {steps.map(({ id }, i) => (
+          <span key={id} data-current={i === index || undefined}>
+            <span style={{ transform: `scaleX(${parts[i]})` }} />
+          </span>
+        ))}
       </span>
       <p role="status">
         {t('stepOf', { step: index + 1, total: steps.length })}

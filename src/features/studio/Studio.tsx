@@ -1,22 +1,34 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { type CSSProperties, type MouseEvent, useEffect, useRef, useState } from 'react';
+import { type CSSProperties, type MouseEvent, useEffect, useLayoutEffect, useRef, useState, useTransition } from 'react';
 import { Button, ButtonLink } from '@/components/Button';
 import { DownloadIcon, RedoIcon, UndoIcon } from '@/components/icons';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { Notice, say } from '@/components/Notice';
+import { Opening } from '@/components/Opening';
 import { Wordmark } from '@/components/Wordmark';
 import { canAnimate, gsap, useGSAP } from '@/lib/gsap';
-import { findIdea } from '@/features/design/ideas';
+import { findIdea, type IdeaId } from '@/features/design/ideas';
+import { SaveStatus } from '@/features/design/SaveStatus';
 import { canRedo, canUndo, useDesign } from '@/features/design/store';
+import type { Design } from '@/features/design/types';
+import { isInProgress, isPierced, isUntouched } from '@/features/design/untouched';
 import { useSavedDesign } from '@/features/design/useSavedDesign';
+import { meetTour, restartSteps } from '@/features/tour/store';
+import { Tour } from '@/features/tour/Tour';
+import { UndoHint } from '@/features/tour/UndoHint';
+import { useTour } from '@/features/tour/useTour';
 import { useRouter } from '@/i18n/navigation';
 import { ALPHABET_IDS } from '@/features/stitch/alphabets';
-import { addPhotoFile, addWords, MAX_WORDS } from './actions';
+import { addFirstWords, addPhotoFile, MAX_WORDS } from './actions';
 import { Canvas } from './Canvas';
 import { CheckDialog } from './CheckDialog';
 import { findProblems, type Problem } from './checks';
 import { CropDialog } from './crop/CropDialog';
+import { useFeedback, useFreshOffers, useProblems } from './feedback';
+import { ReplaceDialog } from './ReplaceDialog';
+import { type TabId, TabNote } from './TabNote';
 import { SaveDialog } from './SaveDialog';
 import { useFileDrop } from './useFileDrop';
 import { PhotoError, type PhotoErrorCode } from './upload';
@@ -25,9 +37,7 @@ import { PhotoPanel } from './panels/PhotoPanel';
 import { StitchPanel } from './panels/StitchPanel';
 import styles from './Studio.module.css';
 
-const TABS = ['card', 'photo', 'stitches'] as const;
-
-type TabId = (typeof TABS)[number];
+const TABS: TabId[] = ['card', 'photo', 'stitches'];
 
 /** What a link from the landing page can ask for. */
 export interface StudioStart {
@@ -44,12 +54,18 @@ export function Studio({ start }: { start: StudioStart }) {
   const started = useRef(false);
   const svg = useRef<SVGSVGElement>(null);
   const [tab, setTab] = useState<TabId>('card');
-  const [message, setMessage] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const [problems, setProblems] = useState<Problem[]>([]);
+  /** What is wrong right now, and what was wrong when someone wanted to start. */
+  const checked = useProblems();
+  const { problems } = checked;
+  const tour = useTour(ready, checked);
+  const [stops, setStops] = useState<Problem[]>([]);
+  const [checking, setChecking] = useState(false);
+  const [leaving, startLeaving] = useTransition();
+  /** A ready-made card that waits for a yes before it replaces someone's own. */
+  const [replacement, setReplacement] = useState<{ id: IdeaId; design: Design } | null>(null);
   const undoButton = useRef<HTMLButtonElement>(null);
   const redoButton = useRef<HTMLButtonElement>(null);
-  const notice = useRef<HTMLDivElement>(null);
   const [error, setError] = useState<PhotoErrorCode | null>(null);
 
   const [opening, setOpening] = useState(false);
@@ -60,21 +76,31 @@ export function Studio({ start }: { start: StudioStart }) {
   const photo = useDesign((s) => s.photo);
   const undoable = useDesign(canUndo);
   const redoable = useDesign(canRedo);
-  const inProgress = useDesign((s) => s.patterns.some(({ id }) => (s.sewn[id] ?? 0) > 0));
+  const inProgress = useDesign(isInProgress);
+  const pierced = useDesign(isPierced);
   const isEmpty = useDesign((s) => s.patterns.length === 0);
   const saved = useDesign((s) => s.saved);
+  const { step: changeBack, sayUndoable } = useFeedback();
+  useFreshOffers();
+
+  // Before the first card is shown, and before a link puts something else on it.
+  useLayoutEffect(() => {
+    if (ready) meetTour();
+  }, [ready]);
 
   useEffect(() => {
     if (!ready || started.current) return;
     started.current = true;
     const idea = start.idea && findIdea(start.idea, locale);
-    if (idea) useDesign.getState().load(idea.design);
-    if (start.words) {
+    const mustAsk = idea && !isUntouched(useDesign.getState());
+    if (mustAsk) setReplacement(idea);
+    else if (idea) {
+      useDesign.getState().open(idea.design);
+      restartSteps();
+    }
+    if (start.words && !mustAsk) {
       const alphabet = ALPHABET_IDS.find((id) => id === start.alphabet) ?? 'loveLetter';
-      // Words typed on the landing page replace the sample words, not someone's own.
-      const { patterns } = useDesign.getState();
-      if (patterns.every((p) => p.id.startsWith('words-'))) useDesign.setState({ patterns: [] });
-      void addWords(start.words.slice(0, MAX_WORDS), alphabet);
+      void addFirstWords(start.words.slice(0, MAX_WORDS), alphabet);
     }
     // The address is cleaned so a reload keeps later edits.
     if (idea || start.words) router.replace('/studio', { scroll: false });
@@ -105,24 +131,22 @@ export function Studio({ start }: { start: StudioStart }) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
+  // A card the browser could not store is lost when the page closes, so it asks first.
   useEffect(() => {
-    if (!message) return;
-    const timer = setTimeout(() => setMessage(null), 4000);
-    return () => clearTimeout(timer);
-  }, [message]);
-
-  useGSAP(
-    () => {
-      if (message && canAnimate()) gsap.from(notice.current, { y: 14, autoAlpha: 0, duration: 0.3, clearProps: 'all' });
-    },
-    { dependencies: [message] },
-  );
+    if (saved) return;
+    const onLeave = (event: BeforeUnloadEvent) => {
+      if (!isUntouched(useDesign.getState())) event.preventDefault();
+    };
+    window.addEventListener('beforeunload', onLeave);
+    return () => window.removeEventListener('beforeunload', onLeave);
+  }, [saved]);
 
   const onFile = async (file: File) => {
     setError(null);
     setOpening(true);
     try {
       await addPhotoFile(file);
+      sayUndoable(t('studio.photoAdded'));
     } catch (reason) {
       setTab('photo');
       setError(reason instanceof PhotoError ? reason.code : 'unknown');
@@ -147,9 +171,7 @@ export function Studio({ start }: { start: StudioStart }) {
   );
 
   const step = (direction: 'undo' | 'redo') => {
-    const change = useDesign.getState()[direction]();
-    if (!change) return;
-    setMessage(t(`studio.${direction === 'undo' ? 'undone' : 'redone'}.${change}`));
+    if (!changeBack(direction)) return;
     const icon = (direction === 'undo' ? undoButton : redoButton).current?.querySelector('svg');
     if (!icon || !canAnimate()) return;
     const turn = direction === 'undo' ? -50 : 50;
@@ -161,30 +183,51 @@ export function Studio({ start }: { start: StudioStart }) {
     latestStep.current = step;
   });
 
+  const askForWords = () => {
+    useDesign.getState().select(null);
+    setTab('stitches');
+    requestAnimationFrame(() => document.getElementById('new-words')?.focus());
+  };
+
   const onStart = async (event: MouseEvent) => {
     // A new tab or window is the reader's own choice. Work in progress was checked when it was started.
     if (event.ctrlKey || event.metaKey || event.shiftKey || (inProgress && !isEmpty)) return;
     event.preventDefault();
     if (isEmpty) {
-      useDesign.getState().select(null);
-      setTab('stitches');
-      setMessage(t('studio.needStitches'));
-      requestAnimationFrame(() => document.getElementById('new-words')?.focus());
+      askForWords();
+      say({ text: t('studio.needStitches') });
       return;
     }
+    setChecking(true);
     const found = await findProblems(useDesign.getState()).catch(() => []);
-    if (found.length) setProblems(found);
-    else router.push('/studio/guide');
+    setChecking(false);
+    if (found.length) setStops(found);
+    else startLeaving(() => router.push('/studio/guide'));
+  };
+
+  const askForPhoto = () => {
+    setTab('photo');
+    pick();
   };
 
   const onFix = (problem: Problem) => {
     if (problem.kind === 'sample') {
-      setTab('photo');
-      pick();
+      askForPhoto();
       return;
     }
     setTab('stitches');
     useDesign.getState().select(problem.pattern.id);
+  };
+
+  const replaceWith = (id: IdeaId, design: Design) => {
+    useDesign.getState().load(design);
+    restartSteps();
+    sayUndoable(t('studio.ideaOpened', { title: t(`ideas.items.${id}.title`) }));
+  };
+
+  const onIdea = (id: IdeaId, design: Design) => {
+    if (isUntouched(useDesign.getState())) replaceWith(id, design);
+    else setReplacement({ id, design });
   };
 
   const changeTab = (id: TabId) => {
@@ -194,19 +237,22 @@ export function Studio({ start }: { start: StudioStart }) {
   };
 
   return (
-    <div className={styles.studio}>
+    <div className={styles.studio} data-tour={tour?.about}>
       <h1 className="visually-hidden">{t('meta.studioTitle')}</h1>
       <header className={styles.header}>
         <div className={styles.home}>
           <Wordmark />
-          {ready && saved && <p className={styles.saved}>{t('studio.autosaved')}</p>}
+          {ready && <SaveStatus className={styles.saved} />}
         </div>
         <div className={styles.actions}>
           <LanguageSwitcher />
-          <Button ref={undoButton} look="plain" title={`${t('common.undo')} (Ctrl+Z)`} onClick={() => step('undo')} disabled={!undoable}>
-            <UndoIcon />
-            <span className={styles.label}>{t('common.undo')}</span>
-          </Button>
+          <div className={styles.undo}>
+            <Button ref={undoButton} look="plain" title={`${t('common.undo')} (Ctrl+Z)`} onClick={() => step('undo')} disabled={!undoable}>
+              <UndoIcon />
+              <span className={styles.label}>{t('common.undo')}</span>
+            </Button>
+            <UndoHint />
+          </div>
           <Button ref={redoButton} look="plain" title={`${t('common.redo')} (Ctrl+Y)`} onClick={() => step('redo')} disabled={!redoable}>
             <RedoIcon />
             <span className={styles.label}>{t('common.redo')}</span>
@@ -215,15 +261,31 @@ export function Studio({ start }: { start: StudioStart }) {
             <DownloadIcon />
             <span className={styles.label}>{t('studio.save')}</span>
           </Button>
-          <ButtonLink href="/studio/guide" onClick={onStart}>
+          {/* It leads once the card is ready for it. */}
+          <ButtonLink href="/studio/guide" look={tour && tour.step !== 'start' ? 'outline' : 'solid'} onClick={onStart} busy={checking || leaving}>
             {t(ready && inProgress ? 'studio.continue' : 'studio.start')}
           </ButtonLink>
         </div>
       </header>
 
-      {ready ? <Canvas svgRef={svg} dropping={dropping} offerPhoto={tab === 'photo'} onPick={pick} onCrop={() => setCropping(true)} /> : <div className={`${styles.loading} squared`} />}
+      {ready ? (
+        <Canvas
+          svgRef={svg}
+          dropping={dropping}
+          opening={opening}
+          offerPhoto={tab === 'photo'}
+          pointed={tour?.pieces}
+          onPick={pick}
+          onCrop={() => setCropping(true)}
+        />
+      ) : (
+        <Opening className={styles.loading} label={t('studio.loading')} />
+      )}
 
       <aside className={styles.side} aria-label={t('studio.tools')}>
+        {tour && (
+          <Tour tour={tour} onPhoto={askForPhoto} opening={opening} onAddWords={askForWords} onStart={onStart} starting={checking || leaving} />
+        )}
         <div role="tablist" aria-label={t('studio.tools')} className={styles.tabs} style={{ '--tab': TABS.indexOf(tab) } as CSSProperties}>
           {TABS.map((id, index) => (
             <button
@@ -245,14 +307,14 @@ export function Studio({ start }: { start: StudioStart }) {
               }}
             >
               {t(`studio.tabs.${id}`)}
+              {ready && <TabNote tab={id} problems={problems} />}
             </button>
           ))}
         </div>
         <div ref={panel} role="tabpanel" id="tool-panel" aria-labelledby={`tab-${tab}`} className={styles.panel}>
-          {!saved && (
-            <p className={styles.warning}>{t('studio.notSaved')}</p>
-          )}
-          {ready && tab === 'card' && <CardPanel />}
+          {!saved && <p className={styles.warning}>{t('studio.notSaved')}</p>}
+          {ready && pierced && tab !== 'photo' && <p className={styles.warning}>{t('studio.pierced')}</p>}
+          {ready && tab === 'card' && <CardPanel onIdea={onIdea} />}
           {ready && tab === 'photo' && (
             <PhotoPanel
               onPick={pick}
@@ -262,7 +324,7 @@ export function Studio({ start }: { start: StudioStart }) {
               error={error && t(`photoErrors.${error}`)}
             />
           )}
-          {ready && tab === 'stitches' && <StitchPanel />}
+          {ready && tab === 'stitches' && <StitchPanel problems={problems} />}
         </div>
       </aside>
       <input
@@ -278,10 +340,15 @@ export function Studio({ start }: { start: StudioStart }) {
       />
       {cropping && photo && <CropDialog photo={photo} onClose={() => setCropping(false)} />}
       {saving && <SaveDialog svgRef={svg} onClose={() => setSaving(false)} />}
-      {problems.length > 0 && <CheckDialog problems={problems} onFix={onFix} onClose={() => setProblems([])} />}
-      <div ref={notice} className={styles.notice}>
-        <p role="status">{message}</p>
-      </div>
+      {replacement && (
+        <ReplaceDialog
+          inProgress={inProgress}
+          onReplace={() => replaceWith(replacement.id, replacement.design)}
+          onClose={() => setReplacement(null)}
+        />
+      )}
+      {stops.length > 0 && <CheckDialog problems={stops} onFix={onFix} onClose={() => setStops([])} />}
+      <Notice className={styles.notice} />
     </div>
   );
 }

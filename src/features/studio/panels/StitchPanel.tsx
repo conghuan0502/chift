@@ -3,29 +3,57 @@
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useState } from 'react';
 import { Button } from '@/components/Button';
+import { RoomLeft } from '@/components/fields';
 import { patternName } from '@/features/design/names';
 import { useDesign } from '@/features/design/store';
+import type { Pattern } from '@/features/design/types';
+import { countStitches } from '@/features/stitch/grid';
 import type { MotifGroup } from '@/features/stitch/motifs';
 import { threadOf } from '@/features/stitch/threads';
+import { useChart } from '@/features/stitch/useChart';
 import { addWords, MAX_WORDS } from '../actions';
+import type { Problem } from '../checks';
 import { PatternEditor } from './PatternEditor';
 import { ShapePicker } from './ShapePicker';
 import styles from './panels.module.css';
 
-export function StitchPanel() {
+/** A piece on the card. Its last word is what needs a look, how far it is, or what a press does. */
+function PieceRow({ pattern, problem }: { pattern: Pattern; problem?: 'offCard' | 'tight' | 'noWords' }) {
+  const t = useTranslations();
+  const chart = useChart(pattern.spec);
+  const sewn = useDesign((s) => s.sewn[pattern.id] ?? 0);
+  const note = problem
+    ? t(`stitchPanel.${problem === 'noWords' ? 'empty' : problem}`)
+    : sewn > 0 && chart
+      ? t('stitchPanel.sewn', { done: Math.floor(sewn / 2), total: countStitches(chart.grid) })
+      : t('stitchPanel.edit');
+  return (
+    <button type="button" className={styles.listItem} onClick={() => useDesign.getState().select(pattern.id)}>
+      <span className={styles.dot} style={{ background: threadOf(pattern.thread).hex }} />
+      <span className={styles.listName}>{patternName(pattern, t)}</span>
+      <span className={styles.listAction} data-problem={problem ? '' : undefined}>
+        {note}
+      </span>
+    </button>
+  );
+}
+
+export function StitchPanel({ problems }: { problems: Problem[] }) {
   const t = useTranslations();
   const patterns = useDesign((s) => s.patterns);
   const selected = useDesign((s) => s.patterns.find((p) => p.id === s.selection));
-  const select = useDesign((s) => s.select);
   const [draft, setDraft] = useState('');
+  const [status, setStatus] = useState<'idle' | 'adding' | 'failed'>('idle');
   const [group, setGroup] = useState<MotifGroup>('stars');
 
-  const submit = (event: FormEvent) => {
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
-    if (!draft.trim()) return;
+    if (!draft.trim() || status === 'adding') return;
     const last = patterns.findLast((p) => p.spec.kind === 'text');
-    void addWords(draft.trim(), last?.spec.kind === 'text' ? last.spec.alphabet : 'loveLetter');
-    setDraft('');
+    setStatus('adding');
+    const isAdded = await addWords(draft.trim(), last?.spec.kind === 'text' ? last.spec.alphabet : 'loveLetter').catch(() => false);
+    setStatus(isAdded ? 'idle' : 'failed');
+    if (isAdded) setDraft('');
   };
 
   if (selected) return <PatternEditor key={selected.id} pattern={selected} />;
@@ -44,12 +72,22 @@ export function StitchPanel() {
             maxLength={MAX_WORDS}
             placeholder={t('stitchPanel.placeholder')}
             autoComplete="off"
-            onChange={(event) => setDraft(event.target.value)}
+            aria-describedby={status === 'failed' ? 'new-words-problem' : undefined}
+            onChange={(event) => {
+              setDraft(event.target.value);
+              if (status === 'failed') setStatus('idle');
+            }}
           />
-          <Button look="solid" type="submit" disabled={!draft.trim()}>
+          <Button look="solid" type="submit" busy={status === 'adding'} disabled={!draft.trim()}>
             {t('stitchPanel.addWords')}
           </Button>
         </div>
+        <RoomLeft text={draft} max={MAX_WORDS} />
+        {status === 'failed' && (
+          <p id="new-words-problem" role="alert" className={styles.error}>
+            {t('stitchPanel.addFailed')}
+          </p>
+        )}
       </form>
       {patterns.length > 0 && (
         <section>
@@ -57,11 +95,7 @@ export function StitchPanel() {
           <ul className={styles.list}>
             {patterns.map((pattern) => (
               <li key={pattern.id}>
-                <button type="button" className={styles.listItem} onClick={() => select(pattern.id)}>
-                  <span className={styles.dot} style={{ background: threadOf(pattern.thread).hex }} />
-                  <span className={styles.listName}>{patternName(pattern, t)}</span>
-                  <span className={styles.listAction}>{t('stitchPanel.edit')}</span>
-                </button>
+                <PieceRow pattern={pattern} problem={problems.flatMap((p) => (p.kind !== 'sample' && p.pattern.id === pattern.id ? p.kind : []))[0]} />
               </li>
             ))}
           </ul>

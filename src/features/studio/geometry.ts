@@ -103,6 +103,33 @@ export function resizeTurned(box: Box, degrees: number, corner: Corner, pointer:
   return { ...resized, x: next.x - resized.width / 2, y: next.y - resized.height / 2 };
 }
 
+interface Placed {
+  /** Width of one stitch. */
+  cell: number;
+  middle: Point;
+}
+
+/**
+ * Puts a chart on the card, around the same middle where there is room for that. It gets smaller
+ * stitches when it is too large, down to `smallest`. `gap` is kept free along the edges.
+ */
+export function fitOnCard(
+  { cols, rows }: { cols: number; rows: number },
+  degrees: number,
+  { cell, middle }: Placed,
+  card: { width: number; height: number },
+  { smallest, gap = 0 }: { smallest: number; gap?: number },
+) {
+  const oneMm = boundsOf({ x: 0, y: 0, width: cols, height: rows }, degrees);
+  const most = Math.min((card.width * 0.94) / oneMm.width, (card.height * 0.94) / oneMm.height);
+  const next = Math.max(smallest, Math.min(cell, Math.floor(most * 10) / 10));
+  const inside = (at: number, length: number, room: number) =>
+    length + gap * 2 > room ? room / 2 : clamp(at, length / 2 + gap, room - length / 2 - gap);
+  const x = inside(middle.x, oneMm.width * next, card.width) - (cols * next) / 2;
+  const y = inside(middle.y, oneMm.height * next, card.height) - (rows * next) / 2;
+  return { cell: next, x: roundMm(x), y: roundMm(y) };
+}
+
 /** Whole degrees from -179 to 180. */
 export function tidyAngle(degrees: number): number {
   const turned = ((Math.round(degrees) % 360) + 360) % 360;

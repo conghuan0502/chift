@@ -1,6 +1,8 @@
 'use client';
 
-import { type ReactNode, useId } from 'react';
+import { useTranslations } from 'next-intl';
+import { type CSSProperties, type ReactNode, useId } from 'react';
+import { CheckIcon } from './icons';
 import styles from './fields.module.css';
 
 interface Option<T extends string> {
@@ -17,10 +19,12 @@ interface ChoiceProps<T extends string> {
   onChange: (value: T) => void;
   look?: 'segments' | 'grid' | 'swatches' | 'cards' | 'shapes';
   note?: string;
+  /** Was chosen, but takes a moment to arrive. */
+  pending?: T | null;
 }
 
 /** A group of radio buttons drawn as segments in one row or in rows of three, colour swatches or preview cards. */
-export function Choice<T extends string>({ legend, options, value, onChange, look = 'segments', note }: ChoiceProps<T>) {
+export function Choice<T extends string>({ legend, options, value, onChange, look = 'segments', note, pending }: ChoiceProps<T>) {
   const name = useId();
   return (
     <fieldset>
@@ -30,7 +34,12 @@ export function Choice<T extends string>({ legend, options, value, onChange, loo
       </legend>
       <div className={styles[look]}>
         {options.map((option) => (
-          <label key={option.value} className={styles.option} title={option.label}>
+          <label
+            key={option.value}
+            className={option.value === pending ? `${styles.option} sewing` : styles.option}
+            title={option.label}
+            aria-busy={option.value === pending || undefined}
+          >
             <input
               type="radio"
               className="visually-hidden"
@@ -48,6 +57,38 @@ export function Choice<T extends string>({ legend, options, value, onChange, loo
   );
 }
 
+interface TickProps {
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  children: ReactNode;
+}
+
+/** A line to tick off. All of it can be pressed. */
+export function Tick({ checked, onChange, children }: TickProps) {
+  return (
+    <label className={styles.tick}>
+      <input type="checkbox" className="visually-hidden" checked={checked} onChange={(event) => onChange(event.target.checked)} />
+      <span className={styles.box} aria-hidden>
+        <CheckIcon />
+      </span>
+      {children}
+    </label>
+  );
+}
+
+const LEFT_FROM = 10;
+
+/** Counts down once there is little room left, so typing does not just stop. */
+export function RoomLeft({ text, max }: { text: string; max: number }) {
+  const t = useTranslations('common');
+  const left = max - text.length;
+  return (
+    <p className={styles.room} aria-live="polite" data-full={left <= 0 || undefined}>
+      {left <= LEFT_FROM && t('roomLeft', { count: Math.max(0, left) })}
+    </p>
+  );
+}
+
 export const Swatch = ({ color, texture }: { color: string; texture?: string }) => (
   <span className={styles.swatch} style={{ backgroundColor: color, backgroundImage: texture && `url(${texture})` }} />
 );
@@ -60,13 +101,18 @@ interface RangeProps {
   max: number;
   step: number;
   value: number;
+  /** Called before a change can start. */
   onStart?: () => void;
   onChange: (value: number) => void;
   hint?: string;
+  /** Marks where the values start that are fine to use. Lower ones are shown in red. */
+  safeFrom?: number;
 }
 
-export function Range({ label, display, onStart, onChange, hint, ...input }: RangeProps) {
+export function Range({ label, display, onStart, onChange, hint, safeFrom, ...input }: RangeProps) {
   const id = useId();
+  const { min, max, value } = input;
+  const partOf = (at: number) => Math.min(1, Math.max(0, (at - min) / (max - min || 1)));
   return (
     <div>
       <div className={styles.label}>
@@ -80,9 +126,13 @@ export function Range({ label, display, onStart, onChange, hint, ...input }: Ran
         id={id}
         type="range"
         className={styles.range}
+        style={{ '--at': partOf(value), '--safe': partOf(safeFrom ?? min) } as CSSProperties}
+        data-limit={safeFrom !== undefined || undefined}
+        data-unsafe={(safeFrom !== undefined && value < safeFrom) || undefined}
         aria-valuetext={display}
         onPointerDown={onStart}
-        onKeyDown={onStart}
+        // A key that is held down is one change.
+        onKeyDown={(event) => !event.repeat && onStart?.()}
         onChange={(event) => onChange(event.target.valueAsNumber)}
       />
       {hint && <p className={styles.hint}>{hint}</p>}

@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { whenBack } from './fonts';
 import { buildThreadPaths, type ThreadPaths } from './paths';
 import { getChart, peekChart } from './rasterize';
 import { planSequence, type Sequence } from './sequence';
@@ -24,24 +25,49 @@ export function chartOf(grid: Grid): Chart {
   return chart;
 }
 
-/**
- * The chart for some words or a motif. Keeps showing the previous chart while the
- * next one is generated, and is null when there is nothing to stitch.
- */
-export function useChart(spec: ChartSpec): Chart | null {
-  const [grid, setGrid] = useState<Grid | null>(() => peekChart(spec) ?? null);
+export interface ChartState {
+  /** The previous chart stays while the next one is generated. Null when there is nothing to stitch. */
+  chart: Chart | null;
+  /** Failed when the letters could not be loaded. */
+  status: 'loading' | 'ready' | 'failed';
+  retry: () => void;
+}
+
+/** The chart for some words or a motif, and whether it is there yet. */
+export function useChartState(spec: ChartSpec): ChartState {
   const key = JSON.stringify(spec);
+  const [{ grid, answered, failed }, setAnswer] = useState(() => {
+    const known = peekChart(spec);
+    return { grid: known ?? null, answered: known === undefined ? null : key, failed: false };
+  });
+  const [attempt, setAttempt] = useState(0);
+
+  const retry = useCallback(() => {
+    setAnswer((answer) => ({ ...answer, answered: null }));
+    setAttempt((n) => n + 1);
+  }, []);
 
   useEffect(() => {
     let current = true;
+    let stopWaiting: (() => void) | undefined;
     getChart(JSON.parse(key) as ChartSpec).then(
-      (next) => current && setGrid(next),
-      () => current && setGrid(null),
+      // Nothing is drawn again for a chart that was known from the start.
+      (next) => current && setAnswer((now) => (now.answered === key && now.grid === next ? now : { grid: next, answered: key, failed: false })),
+      () => {
+        if (!current) return;
+        setAnswer({ grid: null, answered: key, failed: true });
+        stopWaiting = whenBack(retry);
+      },
     );
     return () => {
       current = false;
+      stopWaiting?.();
     };
-  }, [key]);
+  }, [key, attempt, retry]);
 
-  return useMemo(() => grid && chartOf(grid), [grid]);
+  const chart = useMemo(() => grid && chartOf(grid), [grid]);
+  return { chart, status: answered !== key ? 'loading' : failed ? 'failed' : 'ready', retry };
 }
+
+/** Only the chart, for places that show nothing until it is there. */
+export const useChart = (spec: ChartSpec): Chart | null => useChartState(spec).chart;

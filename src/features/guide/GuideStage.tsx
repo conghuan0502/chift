@@ -32,6 +32,8 @@ interface GuideStageProps {
   design: Design;
   steps: GuideStep[];
   index: number;
+  /** Which steps are finished, also when they come later. */
+  done: boolean[];
   /** Half stitches sewn in the current pattern. Null until its controls are ready. */
   count: number | null;
   view: StageView;
@@ -90,7 +92,7 @@ function Sewing({ ref, pattern, count }: { ref: Ref<SewStageHandle>; pattern: Pa
 const NOTHING = { kind: 'text', text: '', alphabet: 'plain', height: 0 } as const;
 
 /** The card as it should look at the current step. New layers settle in from above. */
-export function GuideStage({ ref, design, steps, index, count, view }: GuideStageProps) {
+export function GuideStage({ ref, design, steps, index, done, count, view }: GuideStageProps) {
   const t = useTranslations();
   const svg = useRef<SVGSVGElement>(null);
   const layer = useRef<SVGGElement>(null);
@@ -236,7 +238,7 @@ export function GuideStage({ ref, design, steps, index, count, view }: GuideStag
           )}
           {steps.map((item, i) => {
             if (item.kind !== 'sew' || !reached('holes') || step.kind === 'holes') return null;
-            if (i < index) return <PatternArt key={item.id} pattern={item.pattern} />;
+            if (i !== index && (i < index || done[i])) return <PatternArt key={item.id} pattern={item.pattern} />;
             if (i > index) return <OpenHoles key={item.id} pattern={item.pattern} size={0.2} color="#8d8480" />;
             return <Sewing key={item.id} ref={ref} pattern={item.pattern} count={count} />;
           })}

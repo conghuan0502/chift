@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { useRef } from 'react';
+import { Button } from '@/components/Button';
 import { CardArt } from '@/features/design/CardArt';
 import { type IdeaId, ideasFor } from '@/features/design/ideas';
 import type { Design } from '@/features/design/types';
@@ -13,8 +14,8 @@ import styles from './Ending.module.css';
 const NEXT: IdeaId[] = ['birthday', 'love', 'home', 'thank-you'];
 const SHOWN = 3;
 
-/** What to do with a finished card: show it to others, or start the next one. */
-export function Ending({ design }: { design: Design }) {
+/** What to do with a finished card: show it to others, or start the next one, which can be the same again. */
+export function Ending({ design, onRestart }: { design: Design; onRestart: () => void }) {
   const t = useTranslations();
   const locale = useLocale();
   const list = useRef<HTMLUListElement>(null);
@@ -68,6 +69,7 @@ export function Ending({ design }: { design: Design }) {
           ))}
         </ul>
         <Link href="/explore">{t('ideas.more')}</Link>
+        <Button onClick={onRestart}>{t('guide.restart')}</Button>
       </section>
     </>
   );

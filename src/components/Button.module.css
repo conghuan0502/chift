@@ -14,11 +14,33 @@
   line-height: 1.2;
   text-decoration: none;
   white-space: nowrap;
-  transition: background-color 0.18s, border-color 0.18s, color 0.18s;
+  transition: background-color 0.18s, border-color 0.18s, color 0.18s, scale 0.18s;
 }
 
-.button:active {
+.button:active:not(:disabled) {
   translate: 0 1px;
+  scale: 0.985;
+}
+
+.button[aria-busy='true'],
+.button:has(> .pending) {
+  position: relative;
+  cursor: progress;
+}
+
+/* Covers its button, so the crosses land in the same place. */
+.pending {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* A page that opens at once needs no sign. */
+  animation: appear 0.01s 0.12s both;
+}
+
+@keyframes appear {
+  from {
+    visibility: hidden;
+  }
 }
 
 .button:disabled {
@@ -27,6 +49,7 @@
 }
 
 .solid {
+  --sewing: #fff;
   background: var(--ink);
   color: #fff;
 }
