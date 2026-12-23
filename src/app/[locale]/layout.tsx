@@ -8,15 +8,30 @@ import { PreloadSerif } from '../fonts/PreloadSerif';
 import '../fonts/serif.css';
 import '../globals.css';
 
+/** Chat apps need the full address of the preview image. */
+const SITE = new URL(`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL ?? 'chift-hazel.vercel.app'}`);
+
 export const generateStaticParams = () => routing.locales.map((locale) => ({ locale }));
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
   const t = await getTranslations({ locale, namespace: 'meta' });
+  const previewTitle = t('previewTitle');
   return {
+    metadataBase: SITE,
     title: { default: t('title'), template: '%s | Chift' },
     description: t('description'),
+    openGraph: {
+      type: 'website',
+      siteName: 'Chift',
+      locale: locale === 'vi' ? 'vi_VN' : 'en_US',
+      title: previewTitle,
+      description: t('description'),
+      // Instagram shows only the middle of it, so the words stay within the middle 600 pixels.
+      images: [{ url: `/previews/${locale}.jpg`, width: 1200, height: 630, alt: previewTitle }],
+    },
+    twitter: { card: 'summary_large_image' },
   };
 }
 
