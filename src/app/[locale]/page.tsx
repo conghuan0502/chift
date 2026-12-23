@@ -13,11 +13,13 @@ import { SiteFooter } from '@/features/landing/SiteFooter';
 import { SiteHeader } from '@/features/landing/SiteHeader';
 import { Supplies } from '@/features/landing/Supplies';
 import { WordMaker } from '@/features/landing/WordMaker';
+import { Splash } from '@/features/splash/Splash';
 
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   setRequestLocale((await params).locale as Locale);
   return (
     <>
+      <Splash />
       <SiteHeader />
       <main>
         <Hero />

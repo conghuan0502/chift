@@ -3,9 +3,8 @@
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { Wordmark } from '@/components/Wordmark';
 import { Link } from '@/i18n/navigation';
-import { ChartPreview } from '@/features/stitch/ChartPreview';
-import { threadOf } from '@/features/stitch/threads';
 import { SECTIONS } from './sections';
 import styles from './SiteHeader.module.css';
 import { useMenuMotion } from './useMenuMotion';
@@ -41,12 +40,7 @@ export function SiteHeader() {
 
   return (
     <header ref={header} className={styles.header}>
-      <Link href="/" className={styles.brand} aria-label={t('common.home')}>
-        <span className={styles.mark} style={{ color: threadOf('3325').hex }}>
-          <ChartPreview className={styles.heart} spec={{ kind: 'motif', motif: 'heart' }} color={threadOf('3325').hex} />
-        </span>
-        <span className={styles.name}>Chift</span>
-      </Link>
+      <Wordmark />
 
       <div className={styles.end}>
         <LanguageSwitcher />

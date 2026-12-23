@@ -37,6 +37,7 @@ The thanks count needs a database of its own: connect Upstash Redis under **Stor
 | `src/features/review` | Signing in to the review page |
 | `src/features/design` | The card itself: types, sizes, ready-made ideas, saved state, `CardArt` |
 | `src/features/studio` | Editor: canvas, dragging and scaling, photo upload, picture export, side panels |
+| `src/features/splash` | The six cards that are dealt over the homepage for new visitors, and land in their envelopes |
 | `src/features/guide` | Steps, needle player and the A4 hole sheet |
 | `src/features/landing` | Landing page, one file per section |
 | `src/components`, `src/lib` | Shared buttons, form fields and GSAP setup |
