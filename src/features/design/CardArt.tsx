@@ -6,12 +6,18 @@ import type { Grid } from '@/features/stitch/types';
 import { threadOf } from '@/features/stitch/threads';
 import { useChart } from '@/features/stitch/useChart';
 import { lineColor, linesOf } from './lines';
+import { SizedImage, type Sizing } from './SizedImage';
 import { cardColor, cardSize, frameOf, photoHeight, TEXTURE_MM } from './cards';
 import type { CardSettings, Design, Pattern, Photo } from './types';
 
 /* The pieces of a card. Every view of a design is built from these. */
 
-export function CardBase({ card }: { card: CardSettings }) {
+interface PictureProps {
+  /** Fetches a copy that fits. Left out where the drawing is saved or zoomed, which needs the original. */
+  sizing?: Sizing;
+}
+
+export function CardBase({ card, sizing }: { card: CardSettings } & PictureProps) {
   const clip = useId();
   const { width, height } = cardSize(card);
   const { hex, texture } = cardColor(card.color);
@@ -23,7 +29,12 @@ export function CardBase({ card }: { card: CardSettings }) {
       <clipPath id={clip}>{shape}</clipPath>
       {shape}
       <g clipPath={`url(#${clip})`}>
-        {texture && <image href={texture} width={TEXTURE_MM} height={TEXTURE_MM} />}
+        {texture &&
+          (sizing ? (
+            <SizedImage href={texture} width={TEXTURE_MM} height={TEXTURE_MM} sizing={sizing} />
+          ) : (
+            <image href={texture} width={TEXTURE_MM} height={TEXTURE_MM} />
+          ))}
         <g stroke={lineColor(card)}>
           {lines.map(({ x1, y1, x2, y2, width: thickness }, i) => (
             <line key={i} data-grid-line x1={x1} y1={y1} x2={x2} y2={y2} strokeWidth={thickness} />
@@ -34,12 +45,18 @@ export function CardBase({ card }: { card: CardSettings }) {
   );
 }
 
-export function PhotoArt({ photo }: { photo: Photo }) {
+export function PhotoArt({ photo, sizing }: { photo: Photo } & PictureProps) {
   const filter = useId();
   const frame = frameOf(photo);
   const height = photoHeight(photo);
   // The size of the whole photo, at the scale where the kept part fills its place on the card.
   const whole = { width: photo.width / frame.width, height: height / frame.height };
+  const picture = {
+    href: photo.src,
+    ...whole,
+    preserveAspectRatio: 'none',
+    filter: photo.mono ? `url(#${filter})` : undefined,
+  };
   return (
     <>
       <filter id={filter} colorInterpolationFilters="sRGB">
@@ -54,13 +71,7 @@ export function PhotoArt({ photo }: { photo: Photo }) {
         preserveAspectRatio="none"
         overflow="hidden"
       >
-        <image
-          href={photo.src}
-          width={whole.width}
-          height={whole.height}
-          preserveAspectRatio="none"
-          filter={photo.mono ? `url(#${filter})` : undefined}
-        />
+        {sizing ? <SizedImage {...picture} sizing={sizing} /> : <image {...picture} />}
       </svg>
     </>
   );
@@ -89,15 +100,18 @@ interface CardArtProps {
   label: string;
   className?: string;
   reveal?: StitchArtProps['reveal'];
+  sizing?: Sizing;
 }
 
+const WHEN_NEAR: Sizing = {};
+
 /** A finished card, not editable. */
-export function CardArt({ design, label, className, reveal }: CardArtProps) {
+export function CardArt({ design, label, className, reveal, sizing = WHEN_NEAR }: CardArtProps) {
   const { width, height } = cardSize(design.card);
   return (
     <svg className={className} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={label}>
-      <CardBase card={design.card} />
-      {design.photo && <PhotoArt photo={design.photo} />}
+      <CardBase card={design.card} sizing={sizing} />
+      {design.photo && <PhotoArt photo={design.photo} sizing={sizing} />}
       {design.patterns.map((pattern) => (
         <PatternArt key={pattern.id} pattern={pattern} reveal={reveal} />
       ))}

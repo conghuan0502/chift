@@ -135,6 +135,7 @@
 
   .section h2 {
     font-size: 13vw;
+    white-space: normal;
   }
 
   .lead {

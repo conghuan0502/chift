@@ -20,6 +20,9 @@ export interface HeroCardProps {
   layer: number;
 }
 
+/** Cards at the far ends are off a phone's screen until they are swiped to. */
+const EAGER = { eager: true };
+
 /** One envelope in the pile. Its place never moves, only the face does, so the pointer cannot lose it. */
 export function HeroCard({ idea, envelope, rest, tilt, drop, layer }: HeroCardProps) {
   const t = useTranslations();
@@ -31,7 +34,7 @@ export function HeroCard({ idea, envelope, rest, tilt, drop, layer }: HeroCardPr
       <Link href={{ pathname: '/studio', query: { idea: idea.id } }} aria-label={t('hero.startFrom', { title: t(`ideas.items.${idea.id}.title`) })} draggable={false}>
         <span data-face data-tilt={tilt} className={styles.face}>
           <Envelope card={card} look={envelope}>
-            <CardArt design={idea.design} label="" />
+            <CardArt design={idea.design} label="" sizing={EAGER} />
           </Envelope>
         </span>
       </Link>

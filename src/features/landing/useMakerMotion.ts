@@ -1,7 +1,9 @@
 'use client';
 
 import type { RefObject } from 'react';
-import { canAnimate, gsap, SplitText, useGSAP } from '@/lib/gsap';
+import { canAnimate, gsap, useGSAP } from '@/lib/gsap';
+import '@/lib/gsapPlugins/scrollTrigger';
+import { SplitText } from '@/lib/gsapPlugins/splitText';
 
 const TILT = 5;
 

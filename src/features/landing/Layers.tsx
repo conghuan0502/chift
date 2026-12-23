@@ -9,9 +9,12 @@ import type { Pattern } from '@/features/design/types';
 import { HolesArt } from '@/features/stitch/HolesArt';
 import { useChart } from '@/features/stitch/useChart';
 import { gsap, useGSAP } from '@/lib/gsap';
+import '@/lib/gsapPlugins/scrollTrigger';
 import styles from './Layers.module.css';
 
 const LAYERS = ['card', 'photo', 'pattern', 'stitching'] as const;
+
+const WHEN_NEAR = {};
 
 function PatternHoles({ pattern }: { pattern: Pattern }) {
   const chart = useChart(pattern.spec);
@@ -98,7 +101,7 @@ export function Layers() {
               <CardBase card={design.card} />
             </svg>
             <svg data-layer viewBox={viewBox}>
-              {design.photo && <PhotoArt photo={design.photo} />}
+              {design.photo && <PhotoArt photo={design.photo} sizing={WHEN_NEAR} />}
             </svg>
             <svg data-layer className={styles.sheet} viewBox={viewBox}>
               <rect width={width} height={height} fill="#fff" fillOpacity="0.72" stroke="#bdb6b3" strokeWidth="0.4" />

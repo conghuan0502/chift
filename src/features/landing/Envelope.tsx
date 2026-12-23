@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl';
 import { type CSSProperties, type ReactNode, useId } from 'react';
 import { PatternArt } from '@/features/design/CardArt';
+import { sizedUrl } from '@/features/design/imageSizes';
 import type { Pattern } from '@/features/design/types';
 import { type MotifId, motifGrid } from '@/features/stitch/motifs';
 import type { ThreadCode } from '@/features/stitch/threads';
@@ -44,6 +45,10 @@ function stitched(motif: MotifId, thread: ThreadCode, cell: number, x: number, y
   return { id: motif, spec: { kind: 'motif', motif }, thread, cell, x: x - (cols * cell) / 2, y: y - (rows * cell) / 2 };
 }
 
+/** An envelope is never much wider than 300 pixels. */
+const ROUGH_PAPER = sizedUrl('/textures/rough-paper.webp', 640);
+const TULIP_PRINT = sizedUrl('/textures/tulip-print.webp', 640);
+
 const LINES = ['line1', 'line2', 'line3', 'line4', 'line5', 'line6', 'line7', 'line8'] as const;
 
 /** Colours of the thread ends that jump out. */
@@ -60,11 +65,11 @@ function Paper({ shape, size, color, printed }: { shape: string; size: Size; col
         <path d={shape} />
       </clipPath>
       <g clipPath={`url(#${clip})`} className={styles.paper}>
-        <image href="/textures/rough-paper.webp" width={sheet} height={sheet} />
+        <image href={ROUGH_PAPER} width={sheet} height={sheet} />
         <rect width={size.width} height={size.height} fill={color} />
         {printed && (
           <>
-            <image href="/textures/tulip-print.webp" x="49" y="20" width="138" height="88.7" opacity="0.88" />
+            <image href={TULIP_PRINT} x="49" y="20" width="138" height="88.7" opacity="0.88" />
             <text className={styles.text} y="38">
               {LINES.map((line) => (
                 <tspan key={line} x="6" dy="6.6">

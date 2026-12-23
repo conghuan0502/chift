@@ -11,7 +11,8 @@ registerHooks({
   },
 });
 
-const { EXPLORE_IDS, exploreIdeasFor, IDEAS, layersDesign } = await import('./ideas.ts');
+const { EXPLORE_IDS, exploreIdeasFor, IDEAS, ideasFor, layersDesign } = await import('./ideas.ts');
+const { READY_CHARTS } = await import('../stitch/readyCharts.ts');
 
 test('photos in the Explore section are not used by any other section', () => {
   const explore = exploreIdeasFor('en');
@@ -19,4 +20,13 @@ test('photos in the Explore section are not used by any other section', () => {
   const elsewhere = [...IDEAS.filter((idea) => !explore.includes(idea)).map(({ design }) => design), layersDesign('en')];
   const used = new Set(elsewhere.map(({ photo }) => photo?.src));
   assert.deepEqual(explore.filter(({ design }) => used.has(design.photo?.src)).map(({ id }) => id), []);
+});
+
+test('the words of every ready-made card were drawn beforehand. Run `npm run charts` after changing them', () => {
+  const missing = (['en', 'vi'] as const)
+    .flatMap((locale) => [...ideasFor(locale).map(({ design }) => design), layersDesign(locale)])
+    .flatMap(({ patterns }) => patterns.map(({ spec }) => spec))
+    .flatMap((spec) => (spec.kind === 'text' ? [`${spec.alphabet}|${spec.height}|${spec.text}`] : []))
+    .filter((key) => !Object.hasOwn(READY_CHARTS, key));
+  assert.deepEqual(missing, []);
 });
