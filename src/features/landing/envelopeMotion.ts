@@ -5,6 +5,9 @@ import '@/lib/gsapPlugins/physics2d';
 const UPRIGHT = 0.26;
 const RISE = 0.36;
 
+/** Flap up, card still down: how the envelopes catch the cards of the splash. */
+const CATCHING = RISE;
+
 /**
  * Everything between closed (0) and open (1) as one continuous movement. Any point in it
  * is a pose to rest in, and it can turn around at any moment without a jump.
@@ -38,6 +41,8 @@ function throwStitches(bits: Element[]) {
   gsap.to(bits, { autoAlpha: 0, duration: 0.4, delay: 1.05 });
 }
 
+export type EnvelopeMotion = ReturnType<typeof createEnvelope>;
+
 function createEnvelope(place: HTMLElement) {
   const timeline = envelopeTimeline(place);
   const rest = Number(place.dataset.rest);
@@ -52,6 +57,7 @@ function createEnvelope(place: HTMLElement) {
       ...vars,
     });
   return {
+    place,
     timeline,
     rest,
     moveTo,
@@ -64,18 +70,20 @@ function createEnvelope(place: HTMLElement) {
   };
 }
 
-/** Puts every envelope in its own resting pose, one after the other once the pile is spread out. */
-export function restEnvelopes(places: HTMLElement[]) {
+/** Puts every envelope in its own resting pose, one after the other once the pile is spread out or its cards have landed. */
+export function restEnvelopes(places: HTMLElement[], dealt: boolean) {
   const envelopes = places.map(createEnvelope);
   envelopes.forEach((envelope, i) => {
-    if (envelope.rest) envelope.moveTo(envelope.rest, { delay: 1 + i * 0.09, duration: 1.1, ease: 'power2.inOut' });
+    if (dealt) envelope.timeline.progress(CATCHING);
+    if (envelope.rest === envelope.timeline.progress()) return;
+    envelope.moveTo(envelope.rest, { delay: (dealt ? 0.55 : 1) + i * 0.09, duration: 1.1, ease: 'power2.inOut' });
   });
   return envelopes;
 }
 
 /** Opens for the pointer or the keyboard. Without motion it goes straight to the pose. */
-export function openOnHover(places: HTMLElement[], animated: boolean) {
-  const envelopes = animated ? restEnvelopes(places) : places.map(createEnvelope);
+export function openOnHover(places: HTMLElement[], animated: boolean, dealt = false) {
+  const envelopes = animated ? restEnvelopes(places, dealt) : places.map(createEnvelope);
   const cleanups = envelopes.map((envelope, i) => {
     const place = places[i];
     if (!animated) envelope.timeline.progress(envelope.rest);
@@ -97,5 +105,5 @@ export function openOnHover(places: HTMLElement[], animated: boolean) {
       place.removeEventListener('focusout', onBlur);
     };
   });
-  return () => cleanups.forEach((cleanup) => cleanup());
+  return { envelopes, destroy: () => cleanups.forEach((cleanup) => cleanup()) };
 }

@@ -1,0 +1,21 @@
+/*
+ * Hidden unless the inline script turns it on, so it can never cover the page by accident.
+ * It lies under the header, which stays in view and can be used. The cards are dealt above it: see Hero.module.css.
+ */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  display: none;
+  background-color: var(--page);
+  /* The squares fall on those of the opening, which starts below the 64px header. */
+  background-position: 0 64px;
+}
+
+.splash[data-state] {
+  display: block;
+}
+
+.splash[data-state='open'] {
+  pointer-events: none;
+}

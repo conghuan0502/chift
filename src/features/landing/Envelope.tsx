@@ -106,11 +106,11 @@ export function Envelope({ card, look, children }: EnvelopeProps) {
 
   return (
     <span data-envelope className={styles.envelope} style={style}>
-      <span className={styles.inside} />
+      <span data-sleeve className={styles.inside} />
       <span data-letter-card className={styles.card}>
         {children}
       </span>
-      <svg className={styles.pocket} viewBox={viewBox}>
+      <svg data-sleeve data-pocket className={styles.pocket} viewBox={viewBox}>
         {/* Shadows are drawn, not filtered, so nothing has to be blurred again while it moves. */}
         <path className={styles.shade} d={shapes.pocket} transform="translate(0 -1.3)" />
         <path className={styles.shade} d={shapes.pocket} transform="translate(0 -0.6)" />

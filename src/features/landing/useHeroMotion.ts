@@ -1,9 +1,12 @@
 'use client';
 
 import { type RefObject, useRef, useSyncExternalStore } from 'react';
+import { isCovered, onUncovered } from '@/features/splash/cover';
 import { canAnimate, gsap, MOTION_OK, useGSAP } from '@/lib/gsap';
 import '@/lib/gsapPlugins/scrollTrigger';
 import { openOnHover, restEnvelopes } from './envelopeMotion';
+import { playIdle, wobble } from './heroIdle';
+import { playLetters } from './letterMotion';
 import { tiltOnHover } from './tiltOnHover';
 
 const PHONE = '(max-width: 820px)';
@@ -39,24 +42,26 @@ function centrePile(pile: HTMLElement, seen: boolean) {
   return () => pile.removeEventListener('pointerdown', stop);
 }
 
-/** The pile starts as one stack and is spread out over the table. */
-function opening(faces: HTMLElement[], pile: HTMLElement) {
+/** The pile starts as one stack and is spread out over the table, unless the splash has dealt the cards already. */
+function opening(faces: HTMLElement[], pile: HTMLElement, dealt: boolean) {
   const middle = pile.getBoundingClientRect().left + pile.offsetWidth / 2;
   const fromMiddle = (face: HTMLElement) => {
     const place = (face.closest('[data-place]') as HTMLElement).getBoundingClientRect();
     return middle - (place.left + place.width / 2);
   };
-  gsap
+  const timeline = gsap
     .timeline({ defaults: { duration: 1, ease: 'power3.out' } })
     .from('[data-letter]', { yPercent: 60, autoAlpha: 0, stagger: 0.03 }, 0)
+    .from('[data-intro]', { autoAlpha: 0, duration: 0.8 }, 0.5)
+    .from('[data-thread]', { drawSVG: '0%', duration: 2.6, ease: 'power1.inOut' }, 0.8);
+  if (dealt) return;
+  timeline
     .from(faces, { y: 90, autoAlpha: 0, duration: 0.5, stagger: 0.05 }, 0.1)
     .from(
       faces,
       { x: (_, face) => fromMiddle(face), rotation: (i) => (i % 2 ? 7 : -7), duration: 1.4, ease: 'power3.inOut' },
       0.3,
-    )
-    .from('[data-intro]', { autoAlpha: 0, duration: 0.8 }, 0.5)
-    .from('[data-thread]', { drawSVG: '0%', duration: 2.6, ease: 'power1.inOut' }, 0.8);
+    );
 }
 
 /** The card in focus straightens and comes forward. The others make room, the nearest ones most. */
@@ -107,30 +112,6 @@ function spreadPile(pile: HTMLElement, faces: HTMLElement[]) {
   };
 }
 
-/** How a letter answers the pointer, by the kind of word it is in. */
-const LETTER_MOVES: Record<string, (glyph: Element) => gsap.core.Animation> = {
-  // Tugged up like a loose stitch, then it springs back.
-  pull: (glyph) =>
-    gsap
-      .timeline()
-      .to(glyph, { yPercent: -13, rotation: () => gsap.utils.random(-7, 7), color: '#cb2030', duration: 0.18, ease: 'power2.out' })
-      .to(glyph, { yPercent: 0, rotation: 0, duration: 1.1, ease: 'elastic.out(1.1, 0.35)' })
-      .to(glyph, { color: 'inherit', duration: 0.5, clearProps: 'color' }, '<0.3'),
-  flip: (glyph) => gsap.fromTo(glyph, { rotationY: 0 }, { rotationY: 360, transformPerspective: 600, duration: 0.95, ease: 'power2.inOut' }),
-};
-
-function playLetters(root: HTMLElement) {
-  const running = new WeakMap<Element, gsap.core.Animation>();
-  const onOver = (event: PointerEvent) => {
-    const letter = (event.target as Element).closest('[data-letter]');
-    const glyph = letter?.firstElementChild;
-    const move = LETTER_MOVES[letter?.closest<HTMLElement>('[data-word]')?.dataset.word ?? ''];
-    if (glyph && move && !running.get(glyph)?.isActive()) running.set(glyph, move(glyph));
-  };
-  root.addEventListener('pointerover', onOver);
-  return () => root.removeEventListener('pointerover', onOver);
-}
-
 /** A photo shows through the word “photo”, around the pointer. */
 function openPhoto(word: HTMLElement) {
   const fill = word.lastElementChild as HTMLElement;
@@ -173,12 +154,7 @@ function openPhoto(word: HTMLElement) {
 
 /** Stitched shapes give a wobble while they are sewn again. */
 function wobbleShapes(shapes: HTMLElement[]) {
-  const onEnter = (event: PointerEvent) => {
-    const art = (event.currentTarget as HTMLElement).firstElementChild;
-    if (art && !gsap.isTweening(art)) {
-      gsap.fromTo(art, { rotation: -9, scale: 1.12 }, { rotation: 0, scale: 1, duration: 1.2, ease: 'elastic.out(1, 0.35)' });
-    }
-  };
+  const onEnter = (event: PointerEvent) => wobble(event.currentTarget as HTMLElement);
   shapes.forEach((shape) => shape.addEventListener('pointerenter', onEnter));
   return () => shapes.forEach((shape) => shape.removeEventListener('pointerenter', onEnter));
 }
@@ -187,50 +163,65 @@ function wobbleShapes(shapes: HTMLElement[]) {
 export function useHeroMotion(root: RefObject<HTMLElement | null>) {
   const seenBefore = useSeenBefore();
   useGSAP(
-    () => {
+    (_, contextSafe) => {
       const hero = root.current;
       const pile = hero?.querySelector<HTMLElement>('[data-pile]');
       const photo = hero?.querySelector<HTMLElement>('[data-photo]');
       if (!hero || !pile || !photo) return;
       const faces = gsap.utils.toArray<HTMLElement>('[data-face]');
-      const seen = seenBefore();
-      const mm = gsap.matchMedia();
 
-      // On phones the pile is a strip to swipe. It starts in the middle, as on larger screens.
-      mm.add(PHONE, () => centrePile(pile, seen));
+      const start = (seen: boolean, dealt = false) => {
+        const mm = gsap.matchMedia();
 
-      if (!seen) mm.add(MOTION_OK, () => opening(faces, pile));
+        // On phones the pile is a strip to swipe. It starts in the middle, as on larger screens.
+        mm.add(PHONE, () => centrePile(pile, seen));
 
-      const places = gsap.utils.toArray<HTMLElement>('[data-place]');
-      mm.add(`${MOTION_OK} and ${DESKTOP}`, () => openOnHover(places, true));
-      mm.add('(prefers-reduced-motion: reduce)', () => openOnHover(places, false));
-      mm.add(`${MOTION_OK} and ${PHONE}`, () => {
-        const envelopes = restEnvelopes(places);
-        // Nothing hovers on a phone, so the closed one opens by itself once the pile has settled.
-        const surprise = gsap.delayedCall(2.4, () => envelopes.find(({ rest }) => rest === 0)?.open());
-        return () => {
-          surprise.kill();
-          envelopes.forEach((envelope) => envelope.destroy());
-        };
-      });
+        if (!seen) mm.add(MOTION_OK, () => opening(faces, pile, dealt));
 
-      mm.add(`${MOTION_OK} and ${DESKTOP}`, () => {
-        const [top, bottom] = gsap.utils.toArray<HTMLElement>('[data-row]');
-        const scrollTrigger = { trigger: hero, start: 'top top', end: 'bottom top', scrub: true };
-        gsap.to(top, { xPercent: -5, ease: 'none', scrollTrigger });
-        gsap.to(bottom, { xPercent: 5, ease: 'none', scrollTrigger });
-        return spreadPile(pile, faces);
-      });
+        const places = gsap.utils.toArray<HTMLElement>('[data-place]');
+        mm.add(`${MOTION_OK} and ${DESKTOP}`, () => {
+          const { envelopes, destroy } = openOnHover(places, true, dealt);
+          const stopIdle = playIdle(hero, envelopes, { patches: 7, photo: window.matchMedia('(hover: hover)').matches });
+          return () => {
+            stopIdle();
+            destroy();
+          };
+        });
+        mm.add('(prefers-reduced-motion: reduce)', () => openOnHover(places, false).destroy);
+        mm.add(`${MOTION_OK} and ${PHONE}`, () => {
+          const envelopes = restEnvelopes(places, dealt);
+          // Nothing hovers on a phone, so the closed one opens by itself once the pile has settled.
+          const surprise = gsap.delayedCall(2.4, () => envelopes.find(({ rest }) => rest === 0)?.open());
+          const stopIdle = playIdle(hero, envelopes, { patches: 3, photo: false });
+          return () => {
+            stopIdle();
+            surprise.kill();
+            envelopes.forEach((envelope) => envelope.destroy());
+          };
+        });
 
-      mm.add(`${MOTION_OK} and (hover: hover)`, () => {
-        const cleanups = [
-          tiltOnHover(faces.map((face) => face.parentElement as HTMLElement)),
-          playLetters(hero),
-          openPhoto(photo),
-          wobbleShapes(gsap.utils.toArray<HTMLElement>('[data-resewn]')),
-        ];
-        return () => cleanups.forEach((cleanup) => cleanup());
-      });
+        mm.add(`${MOTION_OK} and ${DESKTOP}`, () => {
+          const [top, bottom] = gsap.utils.toArray<HTMLElement>('[data-row]');
+          const scrollTrigger = { trigger: hero, start: 'top top', end: 'bottom top', scrub: true };
+          gsap.to(top, { xPercent: -5, ease: 'none', scrollTrigger });
+          gsap.to(bottom, { xPercent: 5, ease: 'none', scrollTrigger });
+          return spreadPile(pile, faces);
+        });
+
+        mm.add(`${MOTION_OK} and (hover: hover)`, () => {
+          const cleanups = [
+            tiltOnHover(faces.map((face) => face.parentElement as HTMLElement)),
+            playLetters(hero),
+            openPhoto(photo),
+            wobbleShapes(gsap.utils.toArray<HTMLElement>('[data-resewn]')),
+          ];
+          return () => cleanups.forEach((cleanup) => cleanup());
+        });
+      };
+
+      if (!isCovered()) return start(seenBefore());
+      // The splash hands over at the moment the page shows, so nothing of the opening is missed.
+      return onUncovered(contextSafe!(() => start(false, 'dealing' in hero.dataset)));
     },
     { scope: root },
   );

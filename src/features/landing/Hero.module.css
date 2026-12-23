@@ -16,6 +16,17 @@
   overflow: hidden;
 }
 
+.backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke-linecap: round;
+  stroke-width: 3px;
+  pointer-events: none;
+}
+
 .thread {
   position: absolute;
   inset: 30% 0 auto;
@@ -201,12 +212,32 @@
   border-radius: 2px;
   box-shadow: 0 1px 2px rgb(40 25 20 / 0.2), 0 14px 26px rgb(40 25 20 / 0.2);
   pointer-events: none;
+  transition: box-shadow 0.4s;
   will-change: transform;
 }
 
 .place a:focus-visible .face {
   outline: 3px solid var(--red);
   outline-offset: 4px;
+}
+
+/* While the splash deals the cards, they fly over its paper and past the edges of the pile. */
+.hero[data-dealing] {
+  z-index: 9;
+  overflow: clip visible;
+}
+
+.hero[data-dealing] .pile {
+  overflow: visible;
+  pointer-events: none;
+}
+
+.hero[data-dealing='covered'] > :not(.pile) {
+  visibility: hidden;
+}
+
+.hero[data-dealing='covered'] .face {
+  box-shadow: none;
 }
 
 /* Stitched shapes */

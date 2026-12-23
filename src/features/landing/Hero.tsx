@@ -7,6 +7,7 @@ import { ButtonLink } from '@/components/Button';
 import { findIdea } from '@/features/design/ideas';
 import type { EnvelopeStyle } from './Envelope';
 import styles from './Hero.module.css';
+import { HeroBackdrop } from './HeroBackdrop';
 import { HeroCard, type HeroCardProps } from './HeroCard';
 import { Resewn } from './Resewn';
 import { useHeroMotion } from './useHeroMotion';
@@ -45,7 +46,8 @@ export function Hero() {
     <section ref={root} className={`${styles.hero} ${elegant.variable} ${wide.variable} squared`}>
       <h1 className="visually-hidden">{t('hero.title')}</h1>
 
-      <svg className={styles.thread} viewBox="0 0 1400 300" preserveAspectRatio="none" aria-hidden>
+      <HeroBackdrop />
+      <svg data-sway className={styles.thread} viewBox="0 0 1400 300" preserveAspectRatio="none" aria-hidden>
         <path data-thread d="M-20 70 C70 10 130 60 90 130 C60 180 10 150 40 100 C120 -20 420 260 700 150 C980 40 1260 270 1350 170 C1385 125 1330 80 1310 130 C1290 190 1370 230 1430 190" />
       </svg>
 
