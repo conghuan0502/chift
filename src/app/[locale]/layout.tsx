@@ -29,7 +29,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
       title: previewTitle,
       description: t('description'),
       // Instagram shows only the middle of it, so the words stay within the middle 600 pixels.
-      images: [{ url: `/previews/${locale}.jpg`, width: 1200, height: 630, alt: previewTitle }],
+      // Chat apps remember a picture by its address, so raise the number when the pictures change.
+      images: [{ url: `/previews/${locale}.jpg?v=2`, width: 1200, height: 630, alt: previewTitle }],
     },
     twitter: { card: 'summary_large_image' },
   };
