@@ -236,6 +236,11 @@
   visibility: hidden;
 }
 
+/* The rehearsal of the splash: too faint to see, but the browser draws it all the same. */
+.hero[data-dealing='warming'] {
+  opacity: 0.004;
+}
+
 .hero[data-dealing='covered'] .face {
   box-shadow: none;
 }
