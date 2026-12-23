@@ -401,5 +401,19 @@
       "sampler": { "name": "Sampler", "note": "Old needlework letters" },
       "plain": { "name": "Plain", "note": "Fewest stitches" }
     }
+  },
+  "review": {
+    "title": "Review cards",
+    "password": "Password",
+    "wrong": "That is not the password.",
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "waiting": "Waiting",
+    "shown": "On the Explore page",
+    "none": "No cards here.",
+    "approve": "Approve",
+    "remove": "Remove",
+    "confirmRemove": "Delete for good",
+    "takeDown": "Take off the page"
   }
 }

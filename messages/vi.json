@@ -401,5 +401,19 @@
       "sampler": { "name": "Cổ điển", "note": "Kiểu thêu xưa, chưa đủ dấu tiếng Việt" },
       "plain": { "name": "Đơn giản", "note": "Ít mũi nhất, chưa đủ dấu tiếng Việt" }
     }
+  },
+  "review": {
+    "title": "Duyệt thiệp",
+    "password": "Mật khẩu",
+    "wrong": "Mật khẩu không đúng.",
+    "signIn": "Đăng nhập",
+    "signOut": "Đăng xuất",
+    "waiting": "Đang chờ",
+    "shown": "Trên trang Khám phá",
+    "none": "Không có thiệp nào.",
+    "approve": "Duyệt",
+    "remove": "Xóa",
+    "confirmRemove": "Xóa vĩnh viễn",
+    "takeDown": "Gỡ khỏi trang"
   }
 }

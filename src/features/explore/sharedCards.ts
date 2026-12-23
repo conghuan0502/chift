@@ -1,21 +1,24 @@
 import { randomUUID } from 'node:crypto';
-import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import * as blob from '@vercel/blob';
 import sharp from 'sharp';
-import { NAME_LIMIT, NOTE_LIMIT, type SharedCard } from './items';
+import { blobFiles, diskFiles, type Folder } from './cardFiles.ts';
+import { NAME_LIMIT, NOTE_LIMIT, type SharedCard } from './items.ts';
 
 /*
- * Cards people sent in, one folder each. New ones land in "waiting" and nobody sees them.
- * To put a card on the Explore page, move its folder to "shown". To take it off, move it out again.
+ * Cards people sent in. New ones are "waiting" and nobody sees them.
+ * The owner looks at them on the /review page, which moves them to "shown", the Explore page.
  *
- * This needs a server that keeps its disk. On a host that does not, swap the three
- * functions below for a database and file storage.
+ * With a Vercel Blob store connected they are kept there, which Vercel needs, as it does not let
+ * the app write files. Without one they are kept on disk, one folder each, in data/cards.
  */
-const ROOT = path.join(/* turbopackIgnore: true */ process.env.CARDS_DIR ?? path.join(process.cwd(), 'data', 'cards'));
-const WAITING = path.join(ROOT, 'waiting');
-const SHOWN = path.join(ROOT, 'shown');
+export const usesBlob = Boolean(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID);
 
-/** Stops someone from filling the disk. */
+const files = usesBlob
+  ? blobFiles(blob)
+  : diskFiles(path.join(/* turbopackIgnore: true */ process.env.CARDS_DIR ?? path.join(process.cwd(), 'data', 'cards')));
+
+/** Stops someone from filling the storage. */
 const MOST_WAITING = 200;
 const MOST_SHOWN = 300;
 const MAX_SIDE = 1400;
@@ -24,14 +27,15 @@ const ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
 type Stored = Omit<SharedCard, 'id'> & { sent: string };
 
-const foldersIn = async (folder: string) => (await readdir(folder).catch(() => [])).filter((name) => ID.test(name));
+const idsIn = async (folder: Folder) => (await files.ids(folder)).filter((id) => ID.test(id));
 
-/** Newest first. A folder that cannot be read is left out. */
-export async function listSharedCards(): Promise<SharedCard[]> {
+/** Newest first. A card that cannot be read is left out. */
+export async function listCards(folder: Folder): Promise<SharedCard[]> {
   const cards = await Promise.all(
-    (await foldersIn(SHOWN)).map(async (id) => {
+    (await idsIn(folder)).map(async (id) => {
       try {
-        const { name, note, ratio, sent } = JSON.parse(await readFile(path.join(SHOWN, id, 'card.json'), 'utf8')) as Stored;
+        const details = await files.read(folder, id, 'card.json');
+        const { name, note, ratio, sent } = JSON.parse(new TextDecoder().decode(details!)) as Stored;
         return { id, name, note, ratio, sent };
       } catch {
         return null;
@@ -41,13 +45,14 @@ export async function listSharedCards(): Promise<SharedCard[]> {
   return cards
     .filter((card) => card !== null)
     .sort((a, b) => b.sent.localeCompare(a.sent))
-    .slice(0, MOST_SHOWN)
     .map(({ sent: _, ...card }) => card);
 }
 
-export async function readSharedPicture(id: string) {
+export const listSharedCards = async () => (await listCards('shown')).slice(0, MOST_SHOWN);
+
+export async function readPicture(folder: Folder, id: string) {
   if (!ID.test(id)) return null;
-  return readFile(path.join(SHOWN, id, 'picture.webp')).catch(() => null);
+  return files.read(folder, id, 'picture.webp');
 }
 
 const tidy = (text: string, limit: number) => text.replace(/\s+/g, ' ').trim().slice(0, limit);
@@ -56,7 +61,7 @@ export type SaveResult = 'saved' | 'full' | 'notImage';
 
 /** Stores a picture for review. It is drawn again, which drops hidden data such as where it was taken. */
 export async function saveSharedCard(picture: Uint8Array, name: string, note: string): Promise<SaveResult> {
-  if ((await foldersIn(WAITING)).length >= MOST_WAITING) return 'full';
+  if ((await idsIn('waiting')).length >= MOST_WAITING) return 'full';
 
   const drawn = await sharp(picture, { limitInputPixels: 40_000_000 })
     .rotate()
@@ -66,17 +71,27 @@ export async function saveSharedCard(picture: Uint8Array, name: string, note: st
     .catch(() => null);
   if (!drawn) return 'notImage';
 
-  const folder = path.join(WAITING, randomUUID());
+  const id = randomUUID();
   const card: Stored = {
     name: tidy(name, NAME_LIMIT),
     note: tidy(note, NOTE_LIMIT),
     ratio: drawn.info.width / drawn.info.height,
     sent: new Date().toISOString(),
   };
-  await mkdir(folder, { recursive: true });
-  // So there is somewhere to move it to.
-  await mkdir(SHOWN, { recursive: true });
-  await writeFile(path.join(folder, 'picture.webp'), drawn.data);
-  await writeFile(path.join(folder, 'card.json'), JSON.stringify(card, null, 2));
+  await files.write('waiting', id, 'picture.webp', drawn.data);
+  await files.write('waiting', id, 'card.json', new TextEncoder().encode(JSON.stringify(card, null, 2)));
   return 'saved';
+}
+
+/** Puts a card on the Explore page, or takes it off again. */
+export async function moveCard(id: string, to: Folder) {
+  const from: Folder = to === 'shown' ? 'waiting' : 'shown';
+  // Pressing a button twice, or on an old page, does nothing.
+  if (!ID.test(id) || !(await files.read(from, id, 'card.json'))) return;
+  await files.move(id, from, to);
+}
+
+/** Deletes a card that was never shown. */
+export async function deleteWaitingCard(id: string) {
+  if (ID.test(id)) await files.remove('waiting', id);
 }

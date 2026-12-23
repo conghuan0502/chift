@@ -3,7 +3,7 @@ import { connection } from 'next/server';
 import type { Locale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { ExplorePage } from '@/features/explore/ExplorePage';
-import { listSharedCards } from '@/features/explore/sharedCards';
+import { exploreCards } from '@/features/explore/cachedCards';
 import { SiteHeader } from '@/features/landing/SiteHeader';
 
 type Params = Promise<{ locale: string }>;
@@ -17,5 +17,5 @@ export default async function Page({ params }: { params: Params }) {
   setRequestLocale((await params).locale as Locale);
   // New cards appear without building the site again.
   await connection();
-  return <ExplorePage header={<SiteHeader />} shared={await listSharedCards()} />;
+  return <ExplorePage header={<SiteHeader />} shared={await exploreCards()} />;
 }
