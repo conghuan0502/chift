@@ -42,3 +42,36 @@ test('lines on the card get their own step before cutting', () => {
   const a4 = planSteps({ ...design, card: { ...card, size: 'a4' } })[1];
   assert.ok('body' in a4 && !a4.body[0].includes('grey edge'));
 });
+
+const plan = planSteps(design);
+const [first, second] = design.patterns;
+const at = (progress: { sewn?: Record<string, number>; made?: string[] }) => plan[steps.resumeAt(plan, { sewn: {}, made: [], ...progress })].id;
+
+test('a new card opens at the first step', () => {
+  assert.equal(at({}), 'supplies');
+  // Things on the list are not steps of their own.
+  assert.equal(at({ made: ['supplies.card'] }), 'supplies');
+});
+
+test('someone who comes back goes on after the last step they finished', () => {
+  assert.equal(at({ made: ['supplies', 'card'] }), 'photo');
+  // A step that was skipped was skipped on purpose.
+  assert.equal(at({ made: ['photo'] }), 'holes');
+  assert.equal(at({ made: ['holes'] }), first.id);
+});
+
+test('a word that was begun comes before anything else', () => {
+  assert.equal(at({ sewn: { [first.id]: 12 }, made: ['holes'] }), first.id);
+  assert.equal(at({ sewn: { [second.id]: 12 }, made: ['holes'] }), second.id);
+});
+
+test('a word that was left out is not forgotten', () => {
+  assert.equal(at({ sewn: { [second.id]: 80 }, made: ['holes', second.id] }), first.id);
+  assert.equal(at({ sewn: { [first.id]: 80, [second.id]: 80 }, made: ['holes', first.id, second.id] }), 'finish');
+});
+
+test('words that were changed after they were stitched are not done any more', () => {
+  const word = plan.find((step) => step.id === first.id)!;
+  assert.equal(steps.isDone(word, { sewn: { [first.id]: 80 }, made: [first.id] }), true);
+  assert.equal(steps.isDone(word, { sewn: { [first.id]: 0 }, made: [first.id] }), false);
+});

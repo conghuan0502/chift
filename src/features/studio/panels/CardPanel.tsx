@@ -4,10 +4,13 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Choice, Swatch } from '@/components/fields';
 import { CARD_COLOR_IDS, CARD_SIZE_IDS, cardColor, cardSize, type CardColorId } from '@/features/design/cards';
 import { CardArt } from '@/features/design/CardArt';
-import { ideasFor } from '@/features/design/ideas';
+import { type IdeaId, ideasFor } from '@/features/design/ideas';
 import { LINE_COLOR_IDS, LINE_COLORS, LINE_IDS, type LineColorId, type LineId, lineColor, linesOf, visibleLineColor } from '@/features/design/lines';
 import { useDesign } from '@/features/design/store';
-import type { CardSettings } from '@/features/design/types';
+import type { CardSettings, Design } from '@/features/design/types';
+import { TourAgain } from '@/features/tour/TourAgain';
+import { resizeCard } from '../actions';
+import { useFeedback } from '../feedback';
 import styles from './panels.module.css';
 
 /** The middle of the card at real proportions, so the size of the squares can be compared. */
@@ -29,11 +32,15 @@ function LinePreview({ card }: { card: CardSettings }) {
   );
 }
 
-export function CardPanel() {
+export function CardPanel({ onIdea }: { onIdea: (id: IdeaId, design: Design) => void }) {
   const t = useTranslations();
   const ideas = ideasFor(useLocale());
   const card = useDesign((s) => s.card);
-  const { setCard, load } = useDesign.getState();
+  const { setCard } = useDesign.getState();
+  const { sayUndoable } = useFeedback();
+  const resize = async (change: Parameters<typeof resizeCard>[0]) => {
+    if (await resizeCard(change)) sayUndoable(t('studio.refitted'));
+  };
   const { width, height } = cardSize(card);
   const inkOn = (color: CardColorId) => visibleLineColor(card.lineColor ?? 'blue', color);
   return (
@@ -43,7 +50,7 @@ export function CardPanel() {
         note={`${width} × ${height} mm`}
         value={card.size}
         options={CARD_SIZE_IDS.map((id) => ({ value: id, label: t(`names.sizes.${id}`) }))}
-        onChange={(size) => setCard({ size })}
+        onChange={(size) => void resize({ size })}
       />
       {card.size !== 'square' && (
         <Choice
@@ -53,7 +60,7 @@ export function CardPanel() {
             { value: 'landscape', label: t('cardPanel.wide') },
             { value: 'portrait', label: t('cardPanel.tall') },
           ]}
-          onChange={(orientation) => setCard({ orientation })}
+          onChange={(orientation) => void resize({ orientation })}
         />
       )}
       <Choice<CardColorId>
@@ -95,13 +102,14 @@ export function CardPanel() {
         <ul className={styles.ideas}>
           {ideas.map((idea) => (
             <li key={idea.id}>
-              <button type="button" className={styles.idea} onClick={() => load(idea.design)}>
+              <button type="button" className={styles.idea} onClick={() => onIdea(idea.id, idea.design)}>
                 <CardArt design={idea.design} label={t(`ideas.items.${idea.id}.title`)} className={styles.ideaArt} />
               </button>
             </li>
           ))}
         </ul>
       </section>
+      <TourAgain />
     </>
   );
 }

@@ -1,0 +1,31 @@
+.opening {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.card {
+  display: grid;
+  place-items: center;
+  height: min(86%, 760px);
+  max-width: 82%;
+  aspect-ratio: 148 / 210;
+  border: 1px solid var(--line);
+  background: #fff;
+}
+
+.label {
+  --sewing-side: 0px;
+  --sewing-bottom: -8px;
+  position: relative;
+  color: var(--ink-soft);
+  font-size: 15px;
+  animation: wait 0.3s 0.4s both;
+}
+
+@keyframes wait {
+  from {
+    opacity: 0;
+  }
+}

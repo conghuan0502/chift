@@ -44,6 +44,9 @@
 }
 
 .upload {
+  --sewing-side: 14px;
+  --sewing-bottom: 8px;
+  position: relative;
   display: flex;
   align-items: center;
   gap: 16px;
@@ -149,6 +152,14 @@
   resize: none;
 }
 
+/* What the tour talks about. */
+[data-tour='photo'] .upload,
+[data-tour='sampleWords'] .textarea:not(:focus),
+[data-tour='blankWords'] .textarea:not(:focus),
+[data-tour='nothing'] .addRow .input:not(:focus) {
+  box-shadow: var(--pointed);
+}
+
 .addRow {
   display: grid;
   grid-template-columns: 1fr auto;
@@ -185,10 +196,17 @@
   border: 1px solid #cfcac9;
   border-radius: var(--radius);
   background: #fff;
+  transition: border-color 0.18s, background-color 0.18s, scale 0.18s;
 }
 
 .motif:hover {
   border-color: var(--ink);
+}
+
+.motif:active,
+.idea:active {
+  background: #f3f0ef;
+  scale: 0.96;
 }
 
 .motif svg {
@@ -228,6 +246,11 @@
   font-size: 14px;
 }
 
+.listAction[data-problem] {
+  color: var(--red-deep);
+  font-weight: 500;
+}
+
 .listItem:hover .listAction {
   color: var(--ink);
   text-decoration: underline;
@@ -253,9 +276,24 @@
   font-variant-numeric: tabular-nums;
 }
 
-.facts strong {
+.note,
+.problem {
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: #f7f5f4;
+  font-size: 14px;
+}
+
+.problem {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  background: #fdeef1;
   color: var(--red-deep);
-  font-weight: 500;
+}
+
+.problem button {
+  border-color: var(--red);
 }
 
 .ideas {
@@ -274,7 +312,7 @@
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: #f7f5f4;
-  transition: border-color 0.18s;
+  transition: border-color 0.18s, background-color 0.18s, scale 0.18s;
 }
 
 .idea:hover {
@@ -296,4 +334,12 @@
   width: 100%;
   height: 106px;
   filter: drop-shadow(0 1px 2px rgb(40 25 20 / 0.3));
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+/* Picked up a little, like the ideas at the end of the guide. */
+@media (prefers-reduced-motion: no-preference) {
+  .idea:is(:hover, :focus-visible) .ideaArt {
+    transform: translateY(-3px) rotate(-2.5deg);
+  }
 }

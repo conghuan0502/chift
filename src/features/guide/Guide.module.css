@@ -1,6 +1,6 @@
 .guide {
   display: grid;
-  grid-template: 'header header' auto 'side stage' minmax(0, 1fr) / 420px minmax(0, 1fr);
+  grid-template: 'header header' auto 'side stage' minmax(0, 1fr) / 440px minmax(0, 1fr);
   height: 100dvh;
 }
 
@@ -14,9 +14,27 @@
   border-bottom: 1px solid var(--line);
 }
 
+.home {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-width: 0;
+}
+
 .actions {
   display: flex;
   gap: 8px;
+}
+
+.loading {
+  grid-area: stage;
+}
+
+/* Over the bottom of the card, and above the name of the pattern. */
+.notice {
+  grid-area: stage;
+  place-self: end center;
+  margin-bottom: 72px;
 }
 
 .stage {
@@ -132,56 +150,170 @@
   text-overflow: ellipsis;
 }
 
+/* One stitch for every step. */
 .track {
   position: absolute;
   inset: 0 0 auto;
-  height: 2px;
-  background: var(--line);
+  display: flex;
+  gap: 3px;
+  height: 4px;
 }
 
 .track > span {
+  flex: 1;
+  background: #e2dddb;
+}
+
+.track > [data-current] {
+  background: #a39c99;
+}
+
+.track > span > span {
   display: block;
   height: 100%;
   background: var(--red);
   transform-origin: 0 50%;
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.3, 1);
 }
 
 .steps {
+  --gutter: 36px;
   padding: 8px 20px 48px;
 }
 
+/* The steps hang on a thread. The hole sits in the middle of the first line of a title. */
 .step {
-  border-bottom: 1px solid var(--line);
+  --hole: 27px;
+  --next-hole: 27px;
+  position: relative;
+  padding-left: var(--gutter);
 }
 
-.step:last-child {
-  border: 0;
+.step[data-current] {
+  --hole: 37px;
+}
+
+.step:has(+ [data-current]) {
+  --next-hole: 37px;
+}
+
+.sewnStep {
+  pointer-events: none;
+}
+
+.hole {
+  position: absolute;
+  top: calc(var(--hole) - 11px);
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid transparent;
+  border-radius: 50%;
+  color: #fff;
+  transition: background-color 0.18s, border-color 0.18s;
+}
+
+.hole svg {
+  width: 15px;
+  height: 15px;
+}
+
+.step:not([data-done]) .hole svg {
+  visibility: hidden;
+}
+
+/* Not sewn yet, so it is an open hole. */
+.step:not([data-done]) .hole::after {
+  content: '';
+  grid-area: 1 / 1;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #8d8480;
+}
+
+.hole svg {
+  grid-area: 1 / 1;
+}
+
+.step[data-current]:not([data-done]) .hole {
+  border-color: var(--ink);
+}
+
+.step[data-current]:not([data-done]) .hole::after {
+  background: var(--ink);
+}
+
+.step:not([data-current], [data-done]):has(.jump:hover) .hole {
+  border-color: #8d8480;
+}
+
+.step[data-done] .hole {
+  background: var(--red);
+}
+
+.gap {
+  position: absolute;
+  top: calc(var(--hole) + 15px);
+  bottom: calc(15px - var(--next-hole));
+  left: 10px;
+  width: 2px;
+  background: radial-gradient(circle, #b5afad 1px, transparent 1.4px) 50% 0 / 2px 8px round;
+}
+
+.gap > span {
+  display: block;
+  height: 100%;
+  background: var(--red);
+  transform-origin: 50% 0;
+}
+
+.step:not([data-done]) .gap > span,
+.step:last-child .gap {
+  display: none;
 }
 
 .jump {
   width: 100%;
   min-height: 54px;
-  padding: 0;
+  padding: 13px 0;
   border: 0;
   background: none;
   font-family: var(--font-serif), Georgia, serif;
   font-size: 22px;
+  line-height: 28px;
   text-align: left;
+}
+
+/* All of the row can be pressed, also the hole in front of it. */
+.jump::before {
+  content: '';
+  position: absolute;
+  inset: 0;
 }
 
 .jump:hover {
   color: var(--red);
 }
 
-.step[data-state='past'] .jump {
+.jump small {
+  display: block;
   color: var(--ink-soft);
-  text-decoration: line-through;
-  text-decoration-thickness: 1px;
+  font-family: var(--font-sans), sans-serif;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.step[data-done] .jump:not(:hover) {
+  color: var(--ink-soft);
 }
 
 .title {
   padding: 18px 0 12px;
   font-size: 32px;
+  line-height: 38px;
   outline: none;
 }
 
@@ -201,13 +333,47 @@
 }
 
 .instruction {
-  min-height: 118px;
+  min-height: 124px;
 }
 
 .run {
   margin-bottom: 2px;
   color: var(--red);
   font-weight: 600;
+}
+
+.waiting {
+  --sewing-side: 0px;
+  --sewing-bottom: -10px;
+  position: relative;
+  color: var(--ink-soft);
+}
+
+.failed {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+
+/* A choice off to the side of the main one. */
+.quiet {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.quiet:hover:not(:disabled) {
+  color: var(--red);
+}
+
+.quiet:disabled {
+  color: #b5afad;
+  text-decoration: none;
 }
 
 .player {
@@ -217,7 +383,14 @@
 }
 
 .player button {
+  gap: 4px;
   padding-inline: 6px;
+}
+
+.player svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
 }
 
 .moves {
@@ -252,7 +425,7 @@
   font-size: 14px;
 }
 
-.thread span {
+.spool {
   display: inline-block;
   width: 12px;
   height: 12px;
@@ -268,36 +441,29 @@
   gap: 8px;
 }
 
+.ready {
+  font-weight: 600;
+}
+
+.ready[data-all] {
+  color: var(--red);
+}
+
 .supplies {
   display: grid;
+  gap: 2px;
   width: 100%;
-  border-top: 1px solid var(--line);
+  margin-block: -8px;
 }
 
-.supplies > div {
-  display: grid;
-  grid-template-columns: 104px minmax(0, 1fr);
-  gap: 12px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--line);
-}
-
-.supplies dt {
+.supplies strong {
+  display: block;
   font-weight: 500;
 }
 
-.supplies dd {
+.supplies strong + span {
   color: var(--ink-soft);
-}
-
-.supplies li span {
-  display: inline-block;
-  width: 12px;
-  height: 12px;
-  margin-right: 8px;
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 1px rgb(23 21 22 / 0.2);
-  vertical-align: -1px;
+  font-size: 15px;
 }
 
 .done {
@@ -322,10 +488,41 @@
 
   .title {
     font-size: 27px;
+    line-height: 34px;
+  }
+
+  .steps {
+    --gutter: 32px;
+    padding-inline: 14px;
+  }
+
+  .step[data-current] {
+    --hole: 35px;
+  }
+
+  .step:has(+ [data-current]) {
+    --next-hole: 35px;
   }
 
   .bar {
     padding: 8px 14px 10px;
+  }
+
+  .notice {
+    margin-bottom: 62px;
+  }
+
+  /* There is no room in the header, so it moves to the corner of the card. */
+  .saved {
+    z-index: 1;
+    position: absolute;
+    top: 64px;
+    left: 8px;
+    padding: 1px 6px 1px 0;
+    border-radius: var(--radius);
+    background: rgb(255 255 255 / 0.85);
+    font-size: 13px;
+    pointer-events: none;
   }
 
   .bar > p {

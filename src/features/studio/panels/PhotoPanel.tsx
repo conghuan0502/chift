@@ -6,7 +6,8 @@ import { Choice, Range } from '@/components/fields';
 import { cardSize, frameFor, frameOf, photoHeight } from '@/features/design/cards';
 import { useDesign } from '@/features/design/store';
 import type { PhotoCrop } from '@/features/design/types';
-import { cropPhoto, PHOTO_MAX_PART, PHOTO_MIN_MM } from '../actions';
+import { centrePhoto, cropPhoto, PHOTO_MAX_PART, PHOTO_MIN_MM } from '../actions';
+import { useFeedback } from '../feedback';
 import { resizeFromCenter } from '../geometry';
 import styles from './panels.module.css';
 
@@ -27,7 +28,8 @@ export function PhotoPanel({ onPick, onCrop, dropping, opening, error }: PhotoPa
   const tStudio = useTranslations('studio');
   const photo = useDesign((s) => s.photo);
   const card = useDesign((s) => s.card);
-  const { checkpoint, patchPhoto, setPhoto } = useDesign.getState();
+  const { checkpoint, patchPhoto } = useDesign.getState();
+  const { removePhoto } = useFeedback();
   const size = cardSize(card);
 
   const setCrop = (crop: PhotoCrop) => {
@@ -36,16 +38,10 @@ export function PhotoPanel({ onPick, onCrop, dropping, opening, error }: PhotoPa
     patchPhoto(cropPhoto(photo, crop, frameFor(crop, photo.ratio, frameOf(photo))));
   };
 
-  const center = () => {
-    if (!photo) return;
-    checkpoint();
-    patchPhoto({ x: (size.width - photo.width) / 2, y: (size.height - photoHeight(photo)) / 2 });
-  };
-
   return (
     <>
       <div>
-        <button type="button" className={styles.upload} data-dropping={dropping || undefined} aria-busy={opening} disabled={opening} onClick={onPick}>
+        <button type="button" className={opening ? `${styles.upload} sewing` : styles.upload} data-dropping={dropping || undefined} aria-busy={opening} disabled={opening} onClick={onPick}>
           {photo && <img src={photo.src} alt="" data-mono={photo.mono || undefined} />}
           <span className={styles.uploadText}>
             <strong>{opening ? tStudio('opening') : photo && !photo.sample ? t('change') : t('choose')}</strong>
@@ -97,8 +93,8 @@ export function PhotoPanel({ onPick, onCrop, dropping, opening, error }: PhotoPa
             }}
           />
           <div className={styles.row}>
-            <Button onClick={center}>{t('centre')}</Button>
-            <Button look="plain" onClick={() => setPhoto(null)}>
+            <Button onClick={centrePhoto}>{t('centre')}</Button>
+            <Button look="plain" onClick={removePhoto}>
               {t('remove')}
             </Button>
           </div>

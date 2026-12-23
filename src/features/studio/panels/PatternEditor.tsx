@@ -1,9 +1,9 @@
 'use client';
 
 import { useFormatter, useTranslations } from 'next-intl';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { Button } from '@/components/Button';
-import { Choice, Range, Swatch } from '@/components/fields';
+import { Choice, Range, RoomLeft, Swatch } from '@/components/fields';
 import { CELL_LIMITS, cardSize, TEAR_LIMIT } from '@/features/design/cards';
 import { patternName } from '@/features/design/names';
 import { useDesign } from '@/features/design/store';
@@ -14,6 +14,7 @@ import { countStitches } from '@/features/stitch/grid';
 import { sampleColor, type ThreadCode, THREADS, threadLength } from '@/features/stitch/threads';
 import { useChart } from '@/features/stitch/useChart';
 import { changeLetters, duplicatePattern, fillCorners, freeCorners, MAX_WORDS } from '../actions';
+import { useFeedback } from '../feedback';
 import { boundsOf, isInside, resizeFromCenter, tidyAngle } from '../geometry';
 import styles from './panels.module.css';
 
@@ -24,12 +25,20 @@ export function PatternEditor({ pattern }: { pattern: Pattern }) {
   const t = useTranslations();
   const format = useFormatter();
   const card = useDesign((s) => s.card);
-  const { select, checkpoint, patchPattern, removePattern } = useDesign.getState();
+  const sewn = useDesign((s) => s.sewn[pattern.id] ?? 0);
+  /** Sewn when the editor was opened. New words start over, and the note about that keeps its place. */
+  const [sewnBefore] = useState(sewn);
+  const { select, checkpoint, patchPattern } = useDesign.getState();
+  const { removePattern, putBack } = useFeedback();
+  /** Letters that were chosen and are still being loaded. */
+  const [pending, setPending] = useState<AlphabetId | null>(null);
+  const [failed, setFailed] = useState(false);
   const chart = useChart(pattern.spec);
   // Counted again when any other piece moves or goes.
   useDesign((s) => s.patterns);
   const corners = chart ? freeCorners(pattern, chart.grid).length : 0;
-  const typing = useRef(false);
+  /** The stitches as typing left them. Any other change since then, like an undo, starts a new step. */
+  const typed = useRef<Pattern[] | null>(null);
   const { spec, thread, cell, x, y, angle = 0 } = pattern;
 
   const turn = (next: number) => {
@@ -42,6 +51,18 @@ export function PatternEditor({ pattern }: { pattern: Pattern }) {
   const box = { x, y, width: cols * cell, height: rows * cell };
   const stitches = chart ? countStitches(chart.grid) : 0;
   const alphabet = spec.kind === 'text' ? alphabetOf(spec.alphabet) : null;
+
+  const chooseLetters = async (next: AlphabetId) => {
+    setPending(next);
+    setFailed(false);
+    const arrived = await changeLetters(pattern.id, next).then(
+      () => true,
+      () => false,
+    );
+    // Something else may have been chosen while these were loading.
+    setPending((current) => (current === next ? null : current));
+    if (!arrived) setFailed(true);
+  };
 
   const threads = (
     <Choice<ThreadCode>
@@ -72,23 +93,30 @@ export function PatternEditor({ pattern }: { pattern: Pattern }) {
             <textarea
               id="words"
               className={styles.textarea}
-              rows={2}
+              rows={Math.max(2, spec.text.split('\n').length)}
               maxLength={MAX_WORDS}
               value={spec.text}
               onFocus={() => {
-                typing.current = false;
+                typed.current = null;
               }}
               onChange={(event) => {
-                if (!typing.current) checkpoint();
-                typing.current = true;
+                if (typed.current !== useDesign.getState().patterns) checkpoint();
                 patchPattern(pattern.id, { spec: { ...spec, text: event.target.value } });
+                typed.current = useDesign.getState().patterns;
               }}
             />
+            <RoomLeft text={spec.text} max={MAX_WORDS} />
           </div>
+          {sewnBefore > 0 && (
+            <p className={styles.note} role="status">
+              {sewn > 0 ? t('editor.started', { done: Math.floor(sewn / 2), total: stitches }) : t('editor.restarted')}
+            </p>
+          )}
           {threads}
           <Choice<AlphabetId>
             legend={t('editor.letters')}
             look="cards"
+            pending={pending}
             value={spec.alphabet}
             options={ALPHABET_IDS.map((id) => ({
               value: id,
@@ -101,8 +129,13 @@ export function PatternEditor({ pattern }: { pattern: Pattern }) {
                 />
               ),
             }))}
-            onChange={(next) => void changeLetters(pattern.id, next)}
+            onChange={(next) => void chooseLetters(next)}
           />
+          {failed && (
+            <p role="alert" className={styles.error}>
+              {t('editor.lettersFailed')}
+            </p>
+          )}
           {alphabet?.kind === 'drawn' && (
             <Range
               label={t('editor.detail')}
@@ -142,6 +175,7 @@ export function PatternEditor({ pattern }: { pattern: Pattern }) {
           const resized = resizeFromCenter(box, cols * next);
           patchPattern(pattern.id, { x: resized.x, y: resized.y, cell: next });
         }}
+        safeFrom={TEAR_LIMIT}
         hint={cell < TEAR_LIMIT ? t('editor.tear') : undefined}
       />
 
@@ -172,13 +206,20 @@ export function PatternEditor({ pattern }: { pattern: Pattern }) {
             height: Math.round(box.height),
             metres: Math.ceil(threadLength(stitches, cell)),
           })}
-          {!isInside(boundsOf(box, angle), cardSize(card)) && <strong> {t('editor.offCard')}</strong>}
         </p>
+      )}
+
+      {chart && !isInside(boundsOf(box, angle), cardSize(card)) && (
+        // Below the sliders, so they stay put while one of them is dragged.
+        <div className={styles.problem} role="status">
+          <p>{t('editor.offCard')}</p>
+          <Button onClick={() => void putBack(pattern)}>{t('editor.putBack')}</Button>
+        </div>
       )}
 
       <div className={styles.row}>
         <Button onClick={() => duplicatePattern(pattern.id)}>{t('editor.copy')}</Button>
-        <Button look="plain" onClick={() => removePattern(pattern.id)}>
+        <Button look="plain" onClick={() => removePattern(pattern)}>
           {t('editor.remove')}
         </Button>
       </div>

@@ -71,11 +71,37 @@
   fill: transparent;
 }
 
+/* White around the line keeps it visible on a dark photo. */
 .movable:hover .hit,
 .movable:focus-visible .hit {
   stroke: var(--ink);
-  stroke-width: 1px;
+  stroke-width: 1.25px;
   vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 0.4px #fff) drop-shadow(0 0 0.4px #fff);
+}
+
+/* Stays while nothing is selected, so a piece that hangs over the edge is not forgotten. */
+.hit[data-off] {
+  stroke: var(--red);
+  stroke-width: 1.5px;
+  stroke-dasharray: 5 4;
+  vector-effect: non-scaling-stroke;
+}
+
+.pointer {
+  fill: none;
+  pointer-events: none;
+}
+
+.pointer rect {
+  stroke: var(--pink);
+  stroke-width: 8px;
+  vector-effect: non-scaling-stroke;
+}
+
+.pointer rect:last-child {
+  stroke: var(--red);
+  stroke-width: 1.75px;
 }
 
 .outlineBack,
@@ -92,8 +118,21 @@
   stroke-width: 1.25px;
 }
 
+.tools[data-off] .outline {
+  stroke: var(--red);
+}
+
 .handle {
   touch-action: none;
+}
+
+/* Out of the way while a piece finds its place. */
+.tools :is(.handle, .turn) {
+  transition: opacity 0.15s;
+}
+
+.tools[data-doing='move'] :is(.handle, .turn) {
+  opacity: 0;
 }
 
 .knob {
@@ -101,6 +140,11 @@
   stroke: var(--ink);
   stroke-width: 1.5px;
   vector-effect: non-scaling-stroke;
+  transition: fill 0.15s;
+}
+
+:is(.handle, .turn):is(:hover, :active) .knob {
+  fill: var(--ink);
 }
 
 .turn {
@@ -124,15 +168,19 @@
   stroke-width: 1.25px;
 }
 
-.degrees {
+.readout {
   pointer-events: none;
 }
 
-.degrees rect {
+.readout rect {
   fill: var(--ink);
 }
 
-.degrees text {
+.tools[data-off] .readout rect {
+  fill: var(--red);
+}
+
+.readout text {
   fill: #fff;
   font-size: 14px;
   font-weight: 500;
@@ -158,6 +206,63 @@
   background: var(--ink);
   color: #fff;
   pointer-events: none;
+}
+
+.opening {
+  --sewing: var(--pink);
+  padding-bottom: 16px;
+}
+
+/* The closest tools for what is selected. */
+.bar {
+  position: absolute;
+  display: flex;
+  gap: 6px;
+}
+
+.bar[data-place='side'] {
+  top: 50%;
+  left: calc(50% + var(--half) + 10px);
+  flex-direction: column;
+  translate: 0 -50%;
+}
+
+.bar:is([data-place='bottom'], [data-place='top']) {
+  left: 50%;
+  translate: -50%;
+}
+
+.bar[data-place='bottom'] {
+  bottom: 8px;
+}
+
+.bar[data-place='top'] {
+  top: 8px;
+}
+
+.bar button {
+  justify-content: start;
+  min-width: 44px;
+  padding-inline: 12px 16px;
+  font-size: 14px;
+}
+
+.bar:not([data-words]) button {
+  padding-inline: 11px;
+}
+
+/* The buttons keep their names for screen readers. */
+.bar:not([data-words]) button span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.bar button[data-warning] {
+  border-color: var(--red);
+  color: var(--red-deep);
 }
 
 @media (prefers-reduced-motion: reduce) {

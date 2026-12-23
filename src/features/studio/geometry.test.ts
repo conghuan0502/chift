@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   boundsOf,
+  fitOnCard,
   isInside,
   keepReachable,
   keepTurnedReachable,
@@ -90,4 +91,22 @@ test('a leaning corner piece leans the other way when mirrored', () => {
 
 test('a corner piece in the middle has no other corners', () => {
   assert.deepEqual(otherCorners({ x: 49, y: 80, width: 50, height: 50 }, 0, { width: 148, height: 210 }), []);
+});
+
+test('a chart off the edge comes back with the same stitches, close to where it was', () => {
+  const placed = fitOnCard({ cols: 30, rows: 10 }, 0, { cell: 2, middle: { x: 205, y: 60 } }, card, { smallest: 1.2, gap: 3 });
+  assert.deepEqual(placed, { cell: 2, x: 147, y: 50 });
+});
+
+test('a chart that is too large gets smaller stitches, but never smaller than can be sewn', () => {
+  const wide = fitOnCard({ cols: 120, rows: 10 }, 0, { cell: 2, middle: { x: 0, y: 0 } }, card, { smallest: 1.2, gap: 3 });
+  assert.equal(wide.cell, 1.6);
+  assert.ok(isInside({ x: wide.x, y: wide.y, width: 120 * wide.cell, height: 10 * wide.cell }, card));
+  assert.equal(fitOnCard({ cols: 400, rows: 10 }, 0, { cell: 2, middle: { x: 0, y: 0 } }, card, { smallest: 1.2 }).cell, 1.2);
+});
+
+test('a turned chart fits with its corners too', () => {
+  const chart = { cols: 40, rows: 20 };
+  const { cell, x, y } = fitOnCard(chart, 45, { cell: 2, middle: { x: 0, y: 0 } }, card, { smallest: 1.2, gap: 3 });
+  assert.ok(isInside(boundsOf({ x, y, width: chart.cols * cell, height: chart.rows * cell }, 45), card));
 });

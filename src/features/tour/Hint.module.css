@@ -1,0 +1,60 @@
+.hint {
+  --point: 14px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 4px 10px 14px;
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: left;
+  white-space: normal;
+}
+
+.hint::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--point-at, 50%) - var(--point) / 2);
+  width: var(--point);
+  height: var(--point);
+  background: inherit;
+  rotate: 45deg;
+}
+
+.hint[data-points='up']::after {
+  top: -5px;
+}
+
+.hint[data-points='down']::after {
+  bottom: -5px;
+}
+
+.hint p {
+  flex: 1;
+}
+
+.close {
+  z-index: 1;
+  flex: none;
+  min-height: 44px;
+  margin-block: -6px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.close:hover {
+  color: var(--pink);
+}
+
+.close:focus-visible {
+  outline-color: #fff;
+  outline-offset: -4px;
+}

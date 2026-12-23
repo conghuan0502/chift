@@ -9,6 +9,32 @@ export type GuideStep =
   | { id: string; kind: 'supplies' | 'lines' | 'card' | 'photo' | 'holes' | 'finish'; title: string; body: string[] }
   | { id: string; kind: 'sew'; title: string; pattern: Pattern };
 
+/** Ticked once the test line on the printed sheet has the right length. */
+export const LINE_MEASURED = 'holes.line';
+
+/** How far someone is with making the card. */
+export interface Progress {
+  /** Half stitches sewn, by pattern id. */
+  sewn: Record<string, number>;
+  /** What was ticked off. */
+  made: string[];
+}
+
+export const sewnIn = (step: GuideStep, { sewn }: Progress) => sewn[step.id] ?? 0;
+
+/** Words that were changed since start over, although they were ticked off before. */
+export const isDone = (step: GuideStep, progress: Progress) =>
+  progress.made.includes(step.id) && (step.kind !== 'sew' || sewnIn(step, progress) > 0);
+
+/** Where to go on: in the middle of a word, at a word that was left out, or after what was done last. */
+export function resumeAt(steps: GuideStep[], progress: Progress) {
+  const begun = steps.findLastIndex((step) => step.kind === 'sew' && sewnIn(step, progress) > 0 && !isDone(step, progress));
+  if (begun >= 0) return begun;
+  const next = steps.findLastIndex((step) => isDone(step, progress)) + 1;
+  const leftOut = steps.findIndex((step, i) => i < next && step.kind === 'sew' && !isDone(step, progress));
+  return leftOut >= 0 ? leftOut : Math.min(next, steps.length - 1);
+}
+
 /** Distance from the card edge, also when the photo runs over it. */
 function offset(value: number, edge: 'Left' | 'Top', t: Translator) {
   if (value >= 0.5) return t(`steps.photo.from${edge}`, { mm: Math.round(value) });

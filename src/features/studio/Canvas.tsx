@@ -14,8 +14,10 @@ import { useChart } from '@/features/stitch/useChart';
 import { canAnimate, gsap, useGSAP } from '@/lib/gsap';
 import { PHOTO_MAX_PART, PHOTO_MIN_MM } from './actions';
 import styles from './Canvas.module.css';
-import type { Point } from './geometry';
+import { useFeedback } from './feedback';
+import { boundsOf, isInside, type Point } from './geometry';
 import { Movable, type SnapState } from './Movable';
+import { type Room, SelectionBar } from './SelectionBar';
 
 const MARGIN_MM = 9;
 
@@ -25,6 +27,9 @@ interface SharedProps {
   toCard: (event: PointerEvent) => Point;
   onSnap: (snap: SnapState | null) => void;
 }
+
+/** What the tour talks about: "photo", or the ids of patterns. */
+type Pointed = readonly string[];
 
 /** Where a photo goes on a card without one. */
 function PhotoSpace({ card, onPick }: Pick<SharedProps, 'card'> & { onPick: () => void }) {
@@ -53,11 +58,12 @@ function PhotoSpace({ card, onPick }: Pick<SharedProps, 'card'> & { onPick: () =
   );
 }
 
-function PhotoItem({ onCrop, ...shared }: SharedProps & { onCrop: () => void }) {
+function PhotoItem({ onCrop, ...shared }: SharedProps & { pointed: boolean; onCrop: () => void }) {
   const t = useTranslations('studio');
   const photo = useDesign((s) => s.photo);
   const selected = useDesign((s) => s.selection === 'photo');
-  const { select, checkpoint, patchPhoto, setPhoto } = useDesign.getState();
+  const { select, checkpoint, patchPhoto } = useDesign.getState();
+  const { removePhoto } = useFeedback();
   const art = useRef<SVGGElement>(null);
   const src = photo?.src;
   const shown = useRef(src);
@@ -77,14 +83,16 @@ function PhotoItem({ onCrop, ...shared }: SharedProps & { onCrop: () => void }) 
   return (
     <Movable
       {...shared}
+      id="photo"
       label={t('tabs.photo')}
       box={{ x: photo.x, y: photo.y, width: photo.width, height: photoHeight(photo) }}
       widthLimits={{ min: PHOTO_MIN_MM, max: shared.card.width * PHOTO_MAX_PART }}
       selected={selected}
       onSelect={() => select('photo')}
+      onLeave={() => select(null)}
       onStart={checkpoint}
       onChange={({ x, y, width }) => patchPhoto({ x, y, width })}
-      onRemove={() => setPhoto(null)}
+      onRemove={removePhoto}
       onOpen={onCrop}
     >
       <g ref={art}>
@@ -108,27 +116,32 @@ function useLineMotion(svg: RefObject<SVGSVGElement | null>, lines: LineId | und
   );
 }
 
-function PatternItem({ pattern, isNew, ...shared }: SharedProps & { pattern: Pattern; isNew: boolean }) {
+function PatternItem({ pattern, isNew, ...shared }: SharedProps & { pattern: Pattern; isNew: boolean; pointed: boolean }) {
   const t = useTranslations();
   const chart = useChart(pattern.spec);
   const selected = useDesign((s) => s.selection === pattern.id);
-  const { select, checkpoint, patchPattern, removePattern } = useDesign.getState();
+  const { select, checkpoint, patchPattern } = useDesign.getState();
+  const { removePattern } = useFeedback();
   if (!chart) return null;
   const { cols, rows } = chart.grid;
   const { x, y, cell } = pattern;
+  const box = { x, y, width: cols * cell, height: rows * cell };
   return (
     <Movable
       {...shared}
+      id={pattern.id}
       label={patternName(pattern, t)}
-      box={{ x, y, width: cols * cell, height: rows * cell }}
+      box={box}
       angle={pattern.angle}
+      offCard={!isInside(boundsOf(box, pattern.angle ?? 0), shared.card)}
       onTurn={(angle) => patchPattern(pattern.id, { angle })}
       widthLimits={{ min: cols * CELL_LIMITS.min, max: cols * CELL_LIMITS.max }}
       selected={selected}
       onSelect={() => select(pattern.id)}
+      onLeave={() => select(null)}
       onStart={checkpoint}
       onChange={(box) => patchPattern(pattern.id, { x: box.x, y: box.y, cell: box.width / cols })}
-      onRemove={() => removePattern(pattern.id)}
+      onRemove={() => removePattern(pattern)}
     >
       <g transform={placeOf({ ...pattern, angle: 0 }, chart.grid)}>
         <StitchArt chart={chart} color={threadOf(pattern.thread).hex} reveal={isNew ? 'load' : undefined} />
@@ -141,18 +154,24 @@ interface CanvasProps {
   svgRef: RefObject<SVGSVGElement | null>;
   /** A file is held over the page. */
   dropping: boolean;
+  /** A chosen file is being read. */
+  opening: boolean;
   /** Shows where a photo goes while the card has none. */
   offerPhoto: boolean;
+  pointed?: Pointed;
   onPick: () => void;
   onCrop: () => void;
 }
 
-export function Canvas({ svgRef, dropping, offerPhoto, onPick, onCrop }: CanvasProps) {
+const NOTHING: Pointed = [];
+
+export function Canvas({ svgRef, dropping, opening, offerPhoto, pointed = NOTHING, onPick, onCrop }: CanvasProps) {
   const t = useTranslations('studio');
   const { card: settings, photo, patterns } = useDesignValue();
   useLineMotion(svgRef, settings.lines);
   const card = cardSize(settings);
   const [unit, setUnit] = useState(0.4);
+  const [room, setRoom] = useState<Room>({ side: 0, below: 0, half: 0 });
   const [snap, setSnap] = useState<SnapState | null>(null);
   const [initialIds] = useState(() => new Set(patterns.map((p) => p.id)));
 
@@ -161,7 +180,11 @@ export function Canvas({ svgRef, dropping, offerPhoto, onPick, onCrop }: CanvasP
     if (!svg) return;
     const measure = () => {
       const matrix = svg.getScreenCTM();
-      if (matrix?.a) setUnit(1 / matrix.a);
+      if (!matrix?.a) return;
+      setUnit(1 / matrix.a);
+      const area = svg.getBoundingClientRect();
+      const [width, height] = [card.width * matrix.a, card.height * matrix.a];
+      setRoom({ side: (area.width - width) / 2, below: (area.height - height) / 2, half: width / 2 });
     };
     const observer = new ResizeObserver(measure);
     observer.observe(svg);
@@ -196,15 +219,21 @@ export function Canvas({ svgRef, dropping, offerPhoto, onPick, onCrop }: CanvasP
         <g className={styles.base}>
           <CardBase card={settings} />
         </g>
-        {!photo && offerPhoto && <PhotoSpace card={card} onPick={onPick} />}
-        <PhotoItem {...shared} onCrop={onCrop} />
+        {!photo && !opening && (offerPhoto || !patterns.length) && <PhotoSpace card={card} onPick={onPick} />}
+        <PhotoItem {...shared} pointed={pointed.includes('photo')} onCrop={onCrop} />
         {patterns.map((pattern) => (
-          <PatternItem key={pattern.id} pattern={pattern} isNew={!initialIds.has(pattern.id)} {...shared} />
+          <PatternItem key={pattern.id} pattern={pattern} isNew={!initialIds.has(pattern.id)} pointed={pointed.includes(pattern.id)} {...shared} />
         ))}
         {snap?.snapX && <line data-ui className={styles.guide} x1={card.width / 2} x2={card.width / 2} y1={0} y2={card.height} />}
         {snap?.snapY && <line data-ui className={styles.guide} y1={card.height / 2} y2={card.height / 2} x1={0} x2={card.width} />}
       </svg>
+      <SelectionBar room={room} onCrop={onCrop} />
       {dropping && <p className={styles.drop}>{t('drop')}</p>}
+      {opening && (
+        <p role="status" className={`${styles.drop} ${styles.opening} sewing`}>
+          {t('opening')}
+        </p>
+      )}
     </div>
   );
 }

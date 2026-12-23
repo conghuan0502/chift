@@ -1,6 +1,7 @@
 import { type Alphabet, alphabetOf } from './alphabets';
 import { chartFromPixels, type Ink } from './chart';
 import { chartInWorker } from './chartInWorker';
+import { loadFont } from './fonts';
 import { trimGrid } from './grid';
 import { motifGrid } from './motifs';
 import { unpackGrid } from './packed';
@@ -66,7 +67,7 @@ async function rasterize(spec: ChartSpec): Promise<Grid | null> {
   if (spec.kind === 'motif') return motifGrid(spec.motif);
   if (!spec.text.trim()) return null;
   const alphabet = alphabetOf(spec.alphabet);
-  await document.fonts.load(fontOf(alphabet, 40), spec.text);
+  await loadFont(fontOf(alphabet, 40), spec.text);
   const ink = drawInk(spec);
   return alphabet.kind === 'pixel' ? trimGrid(chartFromPixels(ink)) : chartInWorker(ink);
 }

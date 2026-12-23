@@ -13,6 +13,8 @@
   --blue: #061cfb;
   --white-thread: #f7f5ee;
   --radius: 6px;
+  /* Around what the tour talks about. */
+  --pointed: 0 0 0 1.5px var(--red), 0 0 0 6px var(--pink);
   --gutter: clamp(20px, 5vw, 72px);
   --section: clamp(96px, 13vw, 200px);
   --card-shadow: drop-shadow(0 1px 1px rgb(40 25 20 / 0.16)) drop-shadow(0 14px 22px rgb(40 25 20 / 0.16));
@@ -116,6 +118,28 @@ svg {
   transition: clip-path 0.35s steps(5);
 }
 
+/* The same crosses, sewn again and again while something is on its way. Sits at the bottom of a positioned box. */
+.sewing::after {
+  content: '';
+  position: absolute;
+  inset: auto var(--sewing-side, 12px) var(--sewing-bottom, 4px);
+  height: 7px;
+  background: var(--sewing, var(--red));
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7'%3E%3Cpath d='M1.2 1.2l4.6 4.6M5.8 1.2L1.2 5.8' stroke='%23000' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 7px 7px round no-repeat;
+  animation: sew 1.1s steps(8) infinite;
+}
+
+@keyframes sew {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  70%,
+  to {
+    clip-path: inset(0);
+  }
+}
+
 .sewn:is([aria-current='true'], [aria-pressed='true'], :hover, :focus-visible)::after {
   clip-path: inset(0);
 }
@@ -123,6 +147,10 @@ svg {
 @media (prefers-reduced-motion: reduce) {
   .sewn::after {
     transition: none;
+  }
+
+  .sewing::after {
+    animation: none;
   }
 }
 

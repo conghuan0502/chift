@@ -1,0 +1,60 @@
+.notice {
+  z-index: 2;
+  position: relative;
+  display: flex;
+  align-items: center;
+  max-width: min(560px, calc(100% - 24px));
+  overflow: hidden;
+  border-radius: var(--radius);
+  color: #fff;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.notice[data-shown] {
+  background: var(--ink);
+}
+
+.notice p:not(:empty) {
+  padding: 12px 18px;
+}
+
+.action {
+  flex: none;
+  min-height: 44px;
+  margin-left: -6px;
+  padding: 0 18px 0 12px;
+  border: 0;
+  background: none;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.action:hover {
+  color: var(--pink);
+}
+
+.action:focus-visible {
+  outline-color: #fff;
+  outline-offset: -4px;
+}
+
+.line {
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: var(--pink);
+  transform-origin: 0 50%;
+}
+
+.notice:not([data-shown]) .line {
+  display: none;
+}
+
+/* It still keeps the time, only without moving. */
+@media (prefers-reduced-motion: reduce) {
+  .line {
+    visibility: hidden;
+  }
+}

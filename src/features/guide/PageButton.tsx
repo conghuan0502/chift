@@ -3,8 +3,9 @@
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Button } from '@/components/Button';
-import { downloadFile } from '@/features/studio/exportPicture';
+import { say } from '@/components/Notice';
 import styles from './Guide.module.css';
+import { savePdf } from './savePdf';
 
 interface PageButtonProps {
   label: string;
@@ -19,14 +20,12 @@ export function PageButton({ label, fileName, make }: PageButtonProps) {
   const [status, setStatus] = useState<'idle' | 'making' | 'failed'>('idle');
 
   const download = async () => {
-    if (status === 'making') return;
     setStatus('making');
     try {
       const file = await make();
       if (!file) throw new Error('The page could not be made.');
-      const url = URL.createObjectURL(new Blob([file], { type: 'application/pdf' }));
-      downloadFile(url, fileName);
-      setTimeout(URL.revokeObjectURL, 10_000, url);
+      savePdf(file, fileName);
+      say({ text: t('downloaded', { file: fileName }) });
       setStatus('idle');
     } catch {
       setStatus('failed');
@@ -36,7 +35,7 @@ export function PageButton({ label, fileName, make }: PageButtonProps) {
   return (
     <>
       <div className={styles.sheetActions}>
-        <Button onClick={download} disabled={status === 'making'}>
+        <Button onClick={download} busy={status === 'making'}>
           {status === 'making' ? t('makingPage') : label}
         </Button>
       </div>

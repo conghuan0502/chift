@@ -61,6 +61,15 @@
   border-color: var(--ink);
 }
 
+.option {
+  transition: background-color 0.18s, border-color 0.18s, box-shadow 0.18s, color 0.18s, scale 0.18s;
+}
+
+/* Gives way under the pointer, so a press is felt before its result is there. */
+.option:active {
+  scale: 0.96;
+}
+
 :is(.segments, .grid) .option:has(:checked) {
   border-color: var(--ink);
   background: var(--ink);
@@ -88,14 +97,16 @@
   height: 32px;
   border-radius: 50%;
   box-shadow: inset 0 0 0 1px rgb(23 21 22 / 0.22);
-  transition: box-shadow 0.15s;
+  transition: box-shadow 0.15s, scale 0.25s cubic-bezier(0.3, 1.6, 0.6, 1);
 }
 
 .swatches .option:hover .swatch {
+  scale: 1.1;
   box-shadow: inset 0 0 0 1px rgb(23 21 22 / 0.22), 0 0 0 3px #fff, 0 0 0 4px #cfcac9;
 }
 
 .swatches .option:has(:checked) .swatch {
+  scale: 1;
   box-shadow: inset 0 0 0 1px rgb(23 21 22 / 0.22), 0 0 0 3px #fff, 0 0 0 5px var(--ink);
 }
 
@@ -127,12 +138,163 @@
 }
 
 .range {
+  --knob: 22px;
+  /* The knob stays within the track, so its middle never reaches the ends. */
+  --stop: calc(var(--knob) / 2 + (100% - var(--knob)) * var(--at));
+  --fill: var(--ink);
   display: block;
+  appearance: none;
   width: 100%;
-  height: 28px;
+  height: 32px;
   margin: 0;
-  accent-color: var(--ink);
+  background: none;
   cursor: pointer;
+}
+
+.range[data-unsafe] {
+  --fill: var(--red);
+}
+
+/* A mark at the first safe value. */
+.range[data-limit] {
+  background: linear-gradient(var(--red), var(--red)) calc(var(--knob) / 2 + (100% - var(--knob)) * var(--safe)) 50% / 2px 16px no-repeat;
+}
+
+.range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--fill) var(--stop), #cfcac9 var(--stop));
+}
+
+.range::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--fill) var(--stop), #cfcac9 var(--stop));
+}
+
+.range::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--knob);
+  height: var(--knob);
+  margin-top: calc((4px - var(--knob)) / 2);
+  border: 1.5px solid var(--fill);
+  border-radius: 50%;
+  background: #fff;
+  cursor: grab;
+  transition: box-shadow 0.18s, background-color 0.18s;
+}
+
+.range::-moz-range-thumb {
+  box-sizing: border-box;
+  width: var(--knob);
+  height: var(--knob);
+  border: 1.5px solid var(--fill);
+  border-radius: 50%;
+  background: #fff;
+  cursor: grab;
+  transition: box-shadow 0.18s, background-color 0.18s;
+}
+
+.range:hover::-webkit-slider-thumb {
+  box-shadow: 0 0 0 5px rgb(23 21 22 / 0.08);
+}
+
+.range:hover::-moz-range-thumb {
+  box-shadow: 0 0 0 5px rgb(23 21 22 / 0.08);
+}
+
+.range:active::-webkit-slider-thumb {
+  background: var(--fill);
+  box-shadow: 0 0 0 8px rgb(23 21 22 / 0.12);
+  cursor: grabbing;
+}
+
+.range:active::-moz-range-thumb {
+  background: var(--fill);
+  box-shadow: 0 0 0 8px rgb(23 21 22 / 0.12);
+  cursor: grabbing;
+}
+
+/* The drawn track is made of backgrounds, which this mode leaves out. */
+@media (forced-colors: active) {
+  .range {
+    appearance: auto;
+  }
+}
+
+.tick {
+  position: relative;
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+  min-height: 44px;
+  padding: 10px 0;
+  cursor: pointer;
+}
+
+.tick:has(:focus-visible) {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+
+.box {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  border: 1.5px solid #8f8987;
+  border-radius: 4px;
+  background: #fff;
+  color: #fff;
+  transition: background-color 0.18s, border-color 0.18s, scale 0.25s cubic-bezier(0.3, 1.6, 0.6, 1);
+}
+
+.tick:hover .box {
+  border-color: var(--ink);
+}
+
+.tick:active .box {
+  scale: 0.86;
+}
+
+.tick:has(:checked) .box {
+  border-color: var(--red);
+  background: var(--red);
+}
+
+/* The check is drawn like a stitch being pulled through. */
+.box path {
+  stroke-dasharray: 18;
+  stroke-dashoffset: 18;
+}
+
+.tick:has(:checked) .box path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.28s 0.06s ease-out;
+}
+
+/* Keeps its line while empty, so nothing below it jumps. */
+.room {
+  min-height: 1.5em;
+  margin-bottom: -1.5em;
+  color: var(--ink-soft);
+  font-size: 14px;
+  text-align: right;
+}
+
+.room[data-full] {
+  color: var(--red-deep);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .option,
+  .option .swatch,
+  .box,
+  .box path {
+    transition: none !important;
+  }
 }
 
 .shapes {

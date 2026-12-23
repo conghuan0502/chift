@@ -48,6 +48,15 @@
   border-bottom: 1px solid var(--line);
 }
 
+.problems .fixed {
+  min-height: 69px;
+  color: var(--ink-soft);
+}
+
+.fixed svg {
+  color: var(--red);
+}
+
 .problems p {
   overflow-wrap: anywhere;
   line-height: 1.4;

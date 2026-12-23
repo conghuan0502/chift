@@ -1,9 +1,11 @@
-/** Splits a line at the space closest to its middle. Text without one, or with its own breaks, is left alone. */
-export function breakInMiddle(text: string): string {
-  if (text.includes('\n')) return text;
-  const middle = (text.length - 1) / 2;
-  const spaces = [...text.matchAll(/ /g)].map((match) => match.index);
-  if (!spaces.length) return text;
-  const at = spaces.reduce((best, i) => (Math.abs(i - middle) < Math.abs(best - middle) ? i : best));
-  return `${text.slice(0, at)}\n${text.slice(at + 1)}`;
+const longest = (lines: string[]) => Math.max(...lines.map((line) => line.length));
+
+function share(words: string[], lines: number): string[] {
+  if (lines <= 1 || words.length <= 1) return [words.join(' ')];
+  // Every place for the first break, with the rest shared out as evenly as it can be.
+  const options = words.slice(1).map((_, i) => [words.slice(0, i + 1).join(' '), ...share(words.slice(i + 1), lines - 1)]);
+  return options.reduce((best, option) => (longest(option) < longest(best) ? option : best));
 }
+
+/** Breaks text at its spaces into lines of about the same length. Fewer lines when there are not enough words. */
+export const breakInto = (text: string, lines: number): string => share(text.split(/\s+/).filter(Boolean), lines).join('\n');
