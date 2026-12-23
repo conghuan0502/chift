@@ -15,6 +15,34 @@ const STACK = [
   { lean: 2.5, x: 0, y: 0 },
 ];
 
+/** Moments of the deal that are rehearsed, one in each frame: every card thrown down, and the ring opening. */
+const REHEARSED = [0.02, 0.15, 0.28, 0.41, 0.54, 0.67, 1.1, 1.6, 1.75, 2.1];
+
+/** After it the browser has to keep up for so many frames in a row, of at most so many milliseconds. It gets no longer than its patience. */
+const STEADY = { frames: 4, ms: 40, patience: 1200 };
+
+/**
+ * Plays the deal once while it is too faint to see. What a browser draws for the first time can take
+ * much longer than a frame, and this way it happens before the first card is thrown.
+ */
+function rehearse(timeline: gsap.core.Timeline, isWanted: () => boolean, done: () => void) {
+  const start = performance.now();
+  let last = start;
+  let frame = 0;
+  let steady = 0;
+  const next = () => {
+    if (!isWanted()) return;
+    const now = performance.now();
+    steady = now - last <= STEADY.ms ? steady + 1 : 0;
+    last = now;
+    const isThrough = frame >= REHEARSED.length && steady >= STEADY.frames;
+    if (isThrough || now - start > STEADY.patience) return done();
+    timeline.time(REHEARSED[frame++ % REHEARSED.length]);
+    requestAnimationFrame(next);
+  };
+  requestAnimationFrame(next);
+}
+
 /** Degrees from the top at which the last card stands in the ring, and how far the ring turns while it is seen. */
 const LAST_SLOT = -30;
 const DRIFT = 9;
@@ -39,7 +67,7 @@ export function dealCards(splash: HTMLElement, hero: HTMLElement, pile: HTMLElem
   // On phones the pile is a strip that rests in its middle. It cannot be scrolled while the cards are loose.
   const scroll = Math.max(0, (pile.scrollWidth - pile.clientWidth) / 2);
   pile.scrollLeft = 0;
-  hero.dataset.dealing = 'covered';
+  hero.dataset.dealing = 'warming';
 
   const stage = stageOf(hero);
   const reach = Math.min(stage.width, stage.height) * 0.47;
@@ -87,10 +115,10 @@ export function dealCards(splash: HTMLElement, hero: HTMLElement, pile: HTMLElem
     splash.removeAttribute('data-state');
   };
 
-  gsap.set([faces, sleeves], { autoAlpha: 0 });
+  gsap.set(faces, { autoAlpha: 0 });
   gsap.set(places, { zIndex: (i) => i + 1 });
 
-  const timeline = gsap.timeline({ onComplete: finish });
+  const timeline = gsap.timeline({ paused: true, onComplete: finish });
   cards.forEach(({ face, x, y, lie, large, width }, i) => {
     const side = i % 2 ? 1 : -1;
     timeline.set(face, { autoAlpha: 1 }, i * BEAT).fromTo(
@@ -101,7 +129,7 @@ export function dealCards(splash: HTMLElement, hero: HTMLElement, pile: HTMLElem
     );
   });
 
-  return timeline
+  timeline
     .addLabel('ring', `+=${LOOK}`)
     .to(ring, { open: 1, duration: 0.8, ease: 'power3.inOut', onUpdate: placeInRing }, 'ring')
     .to(ring, { turn: DRIFT, duration: 0.75, ease: 'sine.in', onUpdate: placeInRing }, 'ring+=0.4')
@@ -121,6 +149,19 @@ export function dealCards(splash: HTMLElement, hero: HTMLElement, pile: HTMLElem
     .to(splash, { autoAlpha: 0, duration: 0.3, ease: 'none' }, 'land')
     .to(sleeves, { autoAlpha: 1, duration: 0.12, ease: 'none' }, 'land+=0.05')
     .from(pile.querySelectorAll('[data-pocket]'), { yPercent: 45, duration: 0.6, stagger: 0.025, clearProps: 'transform' }, 'land+=0.05');
+
+  rehearse(
+    timeline,
+    // Not when the page was left meanwhile.
+    () => hero.dataset.dealing === 'warming',
+    () => {
+      // The envelopes took part in the rehearsal. From here on they wait for the cards to land.
+      gsap.set(sleeves, { autoAlpha: 0 });
+      hero.dataset.dealing = 'covered';
+      timeline.time(0).play();
+    },
+  );
+  return timeline;
 }
 
 /** Puts the opening back as it was when the page is left halfway. */
