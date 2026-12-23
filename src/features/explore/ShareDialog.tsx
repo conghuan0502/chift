@@ -9,7 +9,7 @@ import styles from './ShareDialog.module.css';
 import { StitchedHeart } from './StitchedHeart';
 
 type Status = 'writing' | 'sending' | 'sent';
-type Problem = PhotoErrorCode | 'full' | 'offline' | 'noPicture';
+type Problem = PhotoErrorCode | 'full' | 'dailyLimit' | 'offline' | 'noPicture';
 
 interface ShareDialogProps {
   ref: RefObject<HTMLDialogElement | null>;
@@ -59,7 +59,7 @@ export function ShareDialog({ ref, onClosed, backLabel }: ShareDialogProps) {
         return;
       }
       const { error } = (await response.json()) as { error?: string };
-      setProblem(error === 'notImage' || error === 'full' ? error : 'offline');
+      setProblem(error === 'notImage' || error === 'full' || error === 'dailyLimit' ? error : 'offline');
     } catch {
       setProblem('offline');
     }
@@ -69,7 +69,7 @@ export function ShareDialog({ ref, onClosed, backLabel }: ShareDialogProps) {
   const close = () => ref.current?.close();
 
   const explain = (code: Problem) =>
-    code === 'full' || code === 'offline' || code === 'noPicture' ? t(`shareCard.errors.${code}`) : t(`photoErrors.${code}`);
+    code === 'full' || code === 'dailyLimit' || code === 'offline' || code === 'noPicture' ? t(`shareCard.errors.${code}`) : t(`photoErrors.${code}`);
 
   return (
     <dialog

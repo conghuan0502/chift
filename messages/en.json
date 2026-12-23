@@ -127,7 +127,7 @@
     "sentTitle": "Thank you, we’ve got your card",
     "sentText": "We’ll take a look at it first. Once it’s on the Explore page, everyone can see it.",
     "back": "Back to the cards",
-    "errors": {"noPicture": "Choose a picture of your card first.", "full": "We have a lot of cards to look at right now. Please try again in a few days.", "offline": "Your card wasn’t sent. Check your connection and try again."}
+    "errors": {"noPicture": "Choose a picture of your card first.", "full": "We have a lot of cards to look at right now. Please try again in a few days.", "dailyLimit": "We’ve had all the cards we can take today. Please try again tomorrow.", "offline": "Your card wasn’t sent. Check your connection and try again."}
   },
   "oneStitch": {
     "title": "Every stitch is one small X",

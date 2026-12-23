@@ -17,5 +17,10 @@ export default async function Page({ params }: { params: Params }) {
   setRequestLocale((await params).locale as Locale);
   // New cards appear without building the site again.
   await connection();
-  return <ExplorePage header={<SiteHeader />} shared={await exploreCards()} />;
+  // The ready-made cards are still worth showing when the shared ones cannot be read.
+  const shared = await exploreCards().catch((error: unknown) => {
+    console.error('Shared cards could not be read', error);
+    return [];
+  });
+  return <ExplorePage header={<SiteHeader />} shared={shared} />;
 }

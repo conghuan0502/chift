@@ -127,7 +127,7 @@
     "sentTitle": "Cảm ơn bạn, Chift nhận được thiệp rồi",
     "sentText": "Chift sẽ xem qua trước. Khi thiệp lên trang Khám phá, mọi người đều xem được.",
     "back": "Quay lại xem thiệp",
-    "errors": {"noPicture": "Bạn chọn một tấm ảnh chụp thiệp trước nhé.", "full": "Đang có rất nhiều thiệp chờ xem. Bạn thử lại sau vài ngày nhé.", "offline": "Thiệp chưa gửi được. Bạn kiểm tra kết nối mạng rồi thử lại nhé."}
+    "errors": {"noPicture": "Bạn chọn một tấm ảnh chụp thiệp trước nhé.", "full": "Đang có rất nhiều thiệp chờ xem. Bạn thử lại sau vài ngày nhé.", "dailyLimit": "Hôm nay Chift đã nhận đủ thiệp rồi. Bạn thử lại vào ngày mai nhé.", "offline": "Thiệp chưa gửi được. Bạn kiểm tra kết nối mạng rồi thử lại nhé."}
   },
   "oneStitch": {
     "title": "Mỗi mũi thêu là một dấu X nhỏ",

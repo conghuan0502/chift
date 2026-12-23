@@ -24,7 +24,7 @@ On Vercel, which does not let the app write files:
 3. **Firewall → Rules**: add a rate limit for `POST` requests to `/api/review/login` or `/api/cards`, for example 5 a minute for each IP address.
 4. Redeploy.
 
-The thanks count needs a database of its own: connect Upstash Redis under **Storage**.
+The thanks count needs a database of its own: connect Upstash Redis under **Storage**. It also counts shared cards, so that at most 20 a day are taken in (`MOST_A_DAY` in `explore/shareLimit.ts`). Without Redis there is no daily limit.
 
 ## Where things are
 

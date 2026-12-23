@@ -5,35 +5,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import sharp from 'sharp';
 import { type BlobClient, blobFiles, type CardFiles, diskFiles } from './cardFiles.ts';
-
-/** A store that keeps blobs in memory, two to a page so that paging is used. */
-function fakeBlob() {
-  const kept = new Map<string, Uint8Array>();
-  const client = {
-    async put(pathname: string, body: Uint8Array, options: { access: string }) {
-      assert.equal(options.access, 'private');
-      kept.set(pathname, body);
-    },
-    async get(pathname: string) {
-      const data = kept.get(pathname);
-      return data ? { stream: new Response(new Uint8Array(data)).body } : null;
-    },
-    async list({ prefix, cursor }: { prefix: string; cursor?: string }) {
-      const all = [...kept.keys()].filter((key) => key.startsWith(prefix)).sort();
-      const from = Number(cursor ?? 0);
-      return { blobs: all.slice(from, from + 2).map((pathname) => ({ pathname })), hasMore: from + 2 < all.length, cursor: String(from + 2) };
-    },
-    async copy(from: string, to: string, options: { access: string }) {
-      assert.equal(options.access, 'private');
-      assert.ok(kept.has(from));
-      kept.set(to, kept.get(from)!);
-    },
-    async del(paths: string[]) {
-      for (const key of paths) kept.delete(key);
-    },
-  };
-  return client as unknown as BlobClient;
-}
+import * as fakeBlob from './fakeBlob.ts';
 
 async function movesAndRemoves(files: CardFiles) {
   const bytes = new Uint8Array([1, 2, 3]);
@@ -65,12 +37,14 @@ test('keeps, moves and removes card files on disk', async () => {
   }
 });
 
-test('keeps, moves and removes card files in a Blob store', () => movesAndRemoves(blobFiles(fakeBlob())));
+test('keeps, moves and removes card files in a Blob store', () => movesAndRemoves(blobFiles(fakeBlob as unknown as BlobClient)));
 
 test('shows a shared card only once it is approved', async () => {
   const folder = await temporary();
   delete process.env.BLOB_READ_WRITE_TOKEN;
   delete process.env.BLOB_STORE_ID;
+  delete process.env.KV_REST_API_URL;
+  delete process.env.UPSTASH_REDIS_REST_URL;
   process.env.CARDS_DIR = folder;
   try {
     const { saveSharedCard, listCards, listSharedCards, moveCard, readPicture, deleteWaitingCard } = await import('./sharedCards.ts');

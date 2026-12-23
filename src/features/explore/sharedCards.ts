@@ -4,6 +4,7 @@ import * as blob from '@vercel/blob';
 import sharp from 'sharp';
 import { blobFiles, diskFiles, type Folder } from './cardFiles.ts';
 import { NAME_LIMIT, NOTE_LIMIT, type SharedCard } from './items.ts';
+import { takeShare } from './shareLimit.ts';
 
 /*
  * Cards people sent in. New ones are "waiting" and nobody sees them.
@@ -29,17 +30,27 @@ type Stored = Omit<SharedCard, 'id'> & { sent: string };
 
 const idsIn = async (folder: Folder) => (await files.ids(folder)).filter((id) => ID.test(id));
 
-/** Newest first. A card that cannot be read is left out. */
+/** Null when the details are missing or broken. */
+function parseDetails(details: Uint8Array | null): Stored | null {
+  if (!details) return null;
+  try {
+    const { name, note, ratio, sent } = JSON.parse(new TextDecoder().decode(details)) as Stored;
+    const whole = typeof name === 'string' && typeof note === 'string' && typeof ratio === 'number' && typeof sent === 'string';
+    return whole ? { name, note, ratio, sent } : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Newest first. A card that is missing or broken is left out.
+ * When the storage fails this throws, so that a list with cards left out by accident is never cached.
+ */
 export async function listCards(folder: Folder): Promise<SharedCard[]> {
   const cards = await Promise.all(
     (await idsIn(folder)).map(async (id) => {
-      try {
-        const details = await files.read(folder, id, 'card.json');
-        const { name, note, ratio, sent } = JSON.parse(new TextDecoder().decode(details!)) as Stored;
-        return { id, name, note, ratio, sent };
-      } catch {
-        return null;
-      }
+      const details = parseDetails(await files.read(folder, id, 'card.json'));
+      return details && { id, ...details };
     }),
   );
   return cards
@@ -57,12 +68,10 @@ export async function readPicture(folder: Folder, id: string) {
 
 const tidy = (text: string, limit: number) => text.replace(/\s+/g, ' ').trim().slice(0, limit);
 
-export type SaveResult = 'saved' | 'full' | 'notImage';
+export type SaveResult = 'saved' | 'full' | 'dailyLimit' | 'notImage';
 
 /** Stores a picture for review. It is drawn again, which drops hidden data such as where it was taken. */
 export async function saveSharedCard(picture: Uint8Array, name: string, note: string): Promise<SaveResult> {
-  if ((await idsIn('waiting')).length >= MOST_WAITING) return 'full';
-
   const drawn = await sharp(picture, { limitInputPixels: 40_000_000 })
     .rotate()
     .resize({ width: MAX_SIDE, height: MAX_SIDE, fit: 'inside', withoutEnlargement: true })
@@ -70,6 +79,10 @@ export async function saveSharedCard(picture: Uint8Array, name: string, note: st
     .toBuffer({ resolveWithObject: true })
     .catch(() => null);
   if (!drawn) return 'notImage';
+
+  // Before the storage is touched, and after the picture is checked, so a wrong file is not counted.
+  if (!(await takeShare())) return 'dailyLimit';
+  if ((await idsIn('waiting')).length >= MOST_WAITING) return 'full';
 
   const id = randomUUID();
   const card: Stored = {
