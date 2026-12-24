@@ -2,8 +2,9 @@
 
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useState } from 'react';
-import { Button } from '@/components/Button';
+import { IconButton } from '@/components/Button';
 import { RoomLeft } from '@/components/fields';
+import { PencilIcon, PlusIcon } from '@/components/icons';
 import { patternName } from '@/features/design/names';
 import { useDesign } from '@/features/design/store';
 import type { Pattern } from '@/features/design/types';
@@ -17,7 +18,7 @@ import { PatternEditor } from './PatternEditor';
 import { ShapePicker } from './ShapePicker';
 import styles from './panels.module.css';
 
-/** A piece on the card. Its last word is what needs a look, how far it is, or what a press does. */
+/** A piece on the card. Next to its name is what needs a look or how far it is. */
 function PieceRow({ pattern, problem }: { pattern: Pattern; problem?: 'offCard' | 'tight' | 'noWords' }) {
   const t = useTranslations();
   const chart = useChart(pattern.spec);
@@ -26,14 +27,15 @@ function PieceRow({ pattern, problem }: { pattern: Pattern; problem?: 'offCard' 
     ? t(`stitchPanel.${problem === 'noWords' ? 'empty' : problem}`)
     : sewn > 0 && chart
       ? t('stitchPanel.sewn', { done: Math.floor(sewn / 2), total: countStitches(chart.grid) })
-      : t('stitchPanel.edit');
+      : null;
   return (
     <button type="button" className={styles.listItem} onClick={() => useDesign.getState().select(pattern.id)}>
       <span className={styles.dot} style={{ background: threadOf(pattern.thread).hex }} />
       <span className={styles.listName}>{patternName(pattern, t)}</span>
       <span className={styles.listAction} data-problem={problem ? '' : undefined}>
-        {note}
+        {note ?? <span className="visually-hidden">{t('stitchPanel.edit')}</span>}
       </span>
+      <PencilIcon />
     </button>
   );
 }
@@ -78,9 +80,9 @@ export function StitchPanel({ problems }: { problems: Problem[] }) {
               if (status === 'failed') setStatus('idle');
             }}
           />
-          <Button look="solid" type="submit" busy={status === 'adding'} disabled={!draft.trim()}>
-            {t('stitchPanel.addWords')}
-          </Button>
+          <IconButton look="solid" type="submit" label={t('stitchPanel.addWords')} busy={status === 'adding'} disabled={!draft.trim()}>
+            <PlusIcon />
+          </IconButton>
         </div>
         <RoomLeft text={draft} max={MAX_WORDS} />
         {status === 'failed' && (

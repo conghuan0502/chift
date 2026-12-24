@@ -17,7 +17,8 @@
   gap: 16px;
 }
 
-.toggle {
+/* Named with its header, so it wins from the button's own font in whichever order the styles load. */
+.header .toggle {
   /* Room for the focus outline, while the word stays on the edge. */
   margin-inline: -12px;
   padding-inline: 12px;

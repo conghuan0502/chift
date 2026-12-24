@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { type MouseEvent, type ReactNode, useRef } from 'react';
-import { Button, ButtonLink } from '@/components/Button';
+import { Button, ButtonLink, IconButton } from '@/components/Button';
 import { CheckIcon, CloseIcon } from '@/components/icons';
 import { say } from '@/components/Notice';
 import { cardSize } from '@/features/design/cards';
@@ -191,9 +191,9 @@ export function Tour({ tour, onPhoto, opening, onAddWords, onStart, starting }: 
           </Button>
         )}
       </div>
-      <Button look="plain" className={styles.close} aria-label={t('tour.close')} title={t('tour.close')} onClick={close}>
+      <IconButton look="plain" className={styles.close} label={t('tour.close')} onClick={close}>
         <CloseIcon />
-      </Button>
+      </IconButton>
     </section>
   );
 }

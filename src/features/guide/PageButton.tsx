@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Button } from '@/components/Button';
+import { DownloadIcon } from '@/components/icons';
 import { say } from '@/components/Notice';
 import styles from './Guide.module.css';
 import { savePdf } from './savePdf';
@@ -36,6 +37,7 @@ export function PageButton({ label, fileName, make }: PageButtonProps) {
     <>
       <div className={styles.sheetActions}>
         <Button onClick={download} busy={status === 'making'}>
+          <DownloadIcon />
           {status === 'making' ? t('makingPage') : label}
         </Button>
       </div>

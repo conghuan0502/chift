@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import type { ReactNode } from 'react';
+import { Tooltips } from '@/components/Tooltips';
 import { routing } from '@/i18n/routing';
 import { PreloadSerif } from '../fonts/PreloadSerif';
 import '../fonts/serif.css';
@@ -47,6 +48,7 @@ export default async function RootLayout({ children, params }: { children: React
       <body>
         <PreloadSerif locale={locale} />
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <Tooltips />
       </body>
     </html>
   );

@@ -99,6 +99,12 @@
   color: var(--ink);
 }
 
+.icon {
+  flex: none;
+  width: 44px;
+  padding-inline: 0;
+}
+
 /* Only for a pointer that can leave again, or a tapped button would stay filled. */
 @media (hover: hover) {
   .solid:hover:not(:disabled) {

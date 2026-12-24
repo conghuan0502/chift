@@ -5,6 +5,7 @@ import { Link } from '@/i18n/navigation';
 import styles from './Button.module.css';
 import { LinkPending } from './LinkPending';
 import { StitchedEdge } from './StitchedEdge';
+import type { Side } from './tooltipPlace';
 import { useButtonMotion } from './useButtonMotion';
 
 type Look = 'solid' | 'outline' | 'plain' | 'light';
@@ -37,6 +38,30 @@ export function Button({ ref, look = 'outline', size, busy, className, onClick, 
       <StitchedEdge radius={6} className={styles.edge} />
       {children}
     </button>
+  );
+}
+
+interface IconButtonProps extends Omit<ComponentProps<typeof Button>, 'aria-label'> {
+  /** Its name, which is also its tooltip. */
+  label: string;
+  /** Keys that do the same, as they are shown. */
+  keys?: string;
+  /** Where the tooltip goes. Below when left out. */
+  tipSide?: Side;
+}
+
+/** A square button that shows only an icon. For actions with a sign most people know. */
+export function IconButton({ label, keys, tipSide, className, ...props }: IconButtonProps) {
+  return (
+    <Button
+      aria-label={label}
+      aria-keyshortcuts={keys?.replace('Ctrl', 'Control')}
+      data-tip={label}
+      data-tip-keys={keys}
+      data-tip-side={tipSide}
+      className={[styles.icon, className].filter(Boolean).join(' ')}
+      {...props}
+    />
   );
 }
 

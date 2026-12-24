@@ -23,7 +23,7 @@ export function LanguageSwitcher() {
             {name}
           </span>
         ) : (
-          <Link key={locale} href={pathname} locale={locale} lang={locale} scroll={false} title={NAMES[locale]} className={`${styles.language} sewn`}>
+          <Link key={locale} href={pathname} locale={locale} lang={locale} scroll={false} data-tip={NAMES[locale]} className={`${styles.language} sewn`}>
             {locale}
             {name}
           </Link>

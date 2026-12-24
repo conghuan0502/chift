@@ -1,9 +1,10 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { type CSSProperties, type ReactNode, useRef } from 'react';
-import { Button } from '@/components/Button';
+import { type CSSProperties, type ReactNode, createContext, useContext, useRef } from 'react';
+import { IconButton } from '@/components/Button';
 import { CentreIcon, CopyIcon, CropIcon, PutBackIcon, RemoveIcon } from '@/components/icons';
+import type { Side } from '@/components/tooltipPlace';
 import { cardSize } from '@/features/design/cards';
 import { patternName } from '@/features/design/names';
 import { useDesign } from '@/features/design/store';
@@ -23,9 +24,11 @@ export interface Room {
   half: number;
 }
 
-/** Room for a column of buttons with only icons, and with words too. */
-const COLUMN_PX = 60;
-const WORDS_PX = 170;
+/** Room for a column of buttons, with some space around it. */
+const COLUMN_PX = 68;
+
+/** Tooltips point away from the card. */
+const TipSide = createContext<Side>('right');
 
 interface BarProps {
   label: string;
@@ -40,11 +43,11 @@ function Bar({ label, room, isLow, children }: BarProps) {
   const t = useTranslations('studio.bar');
   const bar = useRef<HTMLDivElement>(null);
   const place = room.side >= COLUMN_PX ? 'side' : isLow && room.below < COLUMN_PX ? 'top' : 'bottom';
-  const hasWords = place === 'side' ? room.side >= WORDS_PX : room.half * 2 >= 520;
   useGSAP(
     () => {
       if (!canAnimate()) return;
       const from = place === 'side' ? { x: -10 } : { y: place === 'top' ? -10 : 10 };
+      gsap.from(bar.current, { ...from, autoAlpha: 0, duration: 0.25, clearProps: 'all' });
       gsap.from(bar.current!.children, { ...from, autoAlpha: 0, duration: 0.3, stagger: 0.035, clearProps: 'all' });
     },
     { dependencies: [place], scope: bar, revertOnUpdate: true },
@@ -56,22 +59,20 @@ function Bar({ label, room, isLow, children }: BarProps) {
       aria-label={t('label', { name: label })}
       className={styles.bar}
       data-place={place}
-      data-words={hasWords || undefined}
       style={{ '--half': `${room.half}px` } as CSSProperties}
       // A press next to the card lets go of what is selected.
       onPointerDown={(event) => event.stopPropagation()}
     >
-      {children}
+      <TipSide value={place === 'side' ? 'right' : place === 'top' ? 'bottom' : 'top'}>{children}</TipSide>
     </div>
   );
 }
 
 function BarButton({ icon, label, onClick, isWarning }: { icon: ReactNode; label: string; onClick: () => void; isWarning?: boolean }) {
   return (
-    <Button title={label} onClick={onClick} data-warning={isWarning || undefined}>
+    <IconButton look="plain" label={label} tipSide={useContext(TipSide)} onClick={onClick} data-warning={isWarning || undefined}>
       {icon}
-      <span>{label}</span>
-    </Button>
+    </IconButton>
   );
 }
 

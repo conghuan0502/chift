@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { type CSSProperties, type MouseEvent, useEffect, useLayoutEffect, useRef, useState, useTransition } from 'react';
-import { Button, ButtonLink } from '@/components/Button';
+import { ButtonLink, IconButton } from '@/components/Button';
 import { DownloadIcon, RedoIcon, UndoIcon } from '@/components/icons';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { Notice, say } from '@/components/Notice';
@@ -247,20 +247,17 @@ export function Studio({ start }: { start: StudioStart }) {
         <div className={styles.actions}>
           <LanguageSwitcher />
           <div className={styles.undo}>
-            <Button ref={undoButton} look="plain" title={`${t('common.undo')} (Ctrl+Z)`} onClick={() => step('undo')} disabled={!undoable}>
+            <IconButton ref={undoButton} look="plain" label={t('common.undo')} keys="Ctrl+Z" onClick={() => step('undo')} disabled={!undoable}>
               <UndoIcon />
-              <span className={styles.label}>{t('common.undo')}</span>
-            </Button>
+            </IconButton>
             <UndoHint />
           </div>
-          <Button ref={redoButton} look="plain" title={`${t('common.redo')} (Ctrl+Y)`} onClick={() => step('redo')} disabled={!redoable}>
+          <IconButton ref={redoButton} look="plain" label={t('common.redo')} keys="Ctrl+Y" onClick={() => step('redo')} disabled={!redoable}>
             <RedoIcon />
-            <span className={styles.label}>{t('common.redo')}</span>
-          </Button>
-          <Button look="plain" title={t('studio.save')} onClick={() => setSaving(true)} disabled={!ready}>
+          </IconButton>
+          <IconButton look="plain" label={t('studio.save')} aria-haspopup="dialog" onClick={() => setSaving(true)} disabled={!ready}>
             <DownloadIcon />
-            <span className={styles.label}>{t('studio.save')}</span>
-          </Button>
+          </IconButton>
           {/* It leads once the card is ready for it. */}
           <ButtonLink href="/studio/guide" look={tour && tour.step !== 'start' ? 'outline' : 'solid'} onClick={onStart} busy={checking || leaving}>
             {t(ready && inProgress ? 'studio.continue' : 'studio.start')}

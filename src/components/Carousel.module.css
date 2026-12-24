@@ -1,0 +1,52 @@
+.carousel {
+  width: 100%;
+  min-width: 0;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.head > :first-child {
+  margin: 0;
+}
+
+.turns {
+  display: flex;
+  flex: none;
+  margin-right: -12px;
+}
+
+.head .turns [aria-disabled='true'],
+.head .turns [aria-disabled='true']:hover {
+  background: none;
+  opacity: 0.4;
+  cursor: default;
+}
+
+.text {
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+/* The next one is cut off, which shows that there is more. */
+.list {
+  display: flex;
+  gap: 8px;
+  /* Room for the focus ring, which would be cut off. */
+  margin: 6px -6px 0;
+  padding: 6px;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: 6px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.list > li {
+  flex: 0 0 min(150px, 42%);
+  scroll-snap-align: start;
+}

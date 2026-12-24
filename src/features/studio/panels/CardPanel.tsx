@@ -1,7 +1,9 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
+import { Carousel } from '@/components/Carousel';
 import { Choice, Swatch } from '@/components/fields';
+import { FrameIcon } from '@/components/icons';
 import { CARD_COLOR_IDS, CARD_SIZE_IDS, cardColor, cardSize, type CardColorId } from '@/features/design/cards';
 import { CardArt } from '@/features/design/CardArt';
 import { type IdeaId, ideasFor } from '@/features/design/ideas';
@@ -55,10 +57,12 @@ export function CardPanel({ onIdea }: { onIdea: (id: IdeaId, design: Design) => 
       {card.size !== 'square' && (
         <Choice
           legend={t('cardPanel.direction')}
+          look="icons"
+          note={t(card.orientation === 'landscape' ? 'cardPanel.wide' : 'cardPanel.tall')}
           value={card.orientation}
           options={[
-            { value: 'landscape', label: t('cardPanel.wide') },
-            { value: 'portrait', label: t('cardPanel.tall') },
+            { value: 'landscape', label: t('cardPanel.wide'), preview: <FrameIcon ratio={1.42} /> },
+            { value: 'portrait', label: t('cardPanel.tall'), preview: <FrameIcon ratio={0.7} /> },
           ]}
           onChange={(orientation) => void resize({ orientation })}
         />
@@ -96,19 +100,15 @@ export function CardPanel({ onIdea }: { onIdea: (id: IdeaId, design: Design) => 
           onChange={(id) => setCard({ lineColor: id })}
         />
       )}
-      <section>
-        <h2 className={styles.heading}>{t('cardPanel.ideasTitle')}</h2>
-        <p className={styles.text}>{t('cardPanel.ideasText')}</p>
-        <ul className={styles.ideas}>
-          {ideas.map((idea) => (
-            <li key={idea.id}>
-              <button type="button" className={styles.idea} onClick={() => onIdea(idea.id, idea.design)}>
-                <CardArt design={idea.design} label={t(`ideas.items.${idea.id}.title`)} className={styles.ideaArt} />
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <Carousel heading={<h2 className={styles.heading}>{t('cardPanel.ideasTitle')}</h2>} text={t('cardPanel.ideasText')}>
+        {ideas.map((idea) => (
+          <li key={idea.id}>
+            <button type="button" className={styles.idea} data-tip={t(`ideas.items.${idea.id}.title`)} onClick={() => onIdea(idea.id, idea.design)}>
+              <CardArt design={idea.design} label={t(`ideas.items.${idea.id}.title`)} className={styles.ideaArt} />
+            </button>
+          </li>
+        ))}
+      </Carousel>
       <TourAgain />
     </>
   );

@@ -2,7 +2,8 @@
 
 import { useTranslations } from 'next-intl';
 import { type ReactNode, useRef } from 'react';
-import { Button } from '@/components/Button';
+import { Button, IconButton } from '@/components/Button';
+import { BackIcon } from '@/components/icons';
 import { canAnimate, gsap, useGSAP } from '@/lib/gsap';
 import styles from './Guide.module.css';
 import type { GuideStep } from './steps';
@@ -49,9 +50,9 @@ export function StepBar({ steps, index, parts, ready, onStep, ending }: StepBarP
         <span className="visually-hidden">: {steps[index].title}</span>
       </p>
       <div>
-        <Button onClick={() => onStep(index - 1)} disabled={index === 0}>
-          {t('previousStep')}
-        </Button>
+        <IconButton label={t('previousStep')} tipSide="top" onClick={() => onStep(index - 1)} disabled={index === 0}>
+          <BackIcon />
+        </IconButton>
         {next ? (
           <Button ref={forward} look={ready ? 'solid' : 'outline'} onClick={() => onStep(index + 1)}>
             <span>{t('next', { title: `${next.title[0].toLowerCase()}${next.title.slice(1)}` })}</span>

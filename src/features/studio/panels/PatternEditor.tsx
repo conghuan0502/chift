@@ -2,8 +2,9 @@
 
 import { useFormatter, useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
-import { Button } from '@/components/Button';
+import { Button, IconButton } from '@/components/Button';
 import { Choice, Range, RoomLeft, Swatch } from '@/components/fields';
+import { BackIcon, CopyIcon, PlusIcon, PutBackIcon, RemoveIcon, StraightenIcon, TurnIcon } from '@/components/icons';
 import { CELL_LIMITS, cardSize, TEAR_LIMIT } from '@/features/design/cards';
 import { patternName } from '@/features/design/names';
 import { useDesign } from '@/features/design/store';
@@ -80,9 +81,18 @@ export function PatternEditor({ pattern }: { pattern: Pattern }) {
 
   return (
     <>
-      <Button look="plain" className={styles.back} onClick={() => select(null)}>
-        {t('editor.back')}
-      </Button>
+      <div className={styles.editorHead}>
+        <IconButton look="plain" label={t('editor.back')} onClick={() => select(null)}>
+          <BackIcon />
+        </IconButton>
+        <h2 className={styles.title}>{patternName(pattern, t)}</h2>
+        <IconButton look="plain" label={t('editor.copy')} onClick={() => duplicatePattern(pattern.id)}>
+          <CopyIcon />
+        </IconButton>
+        <IconButton look="plain" label={t('editor.remove')} onClick={() => removePattern(pattern)}>
+          <RemoveIcon />
+        </IconButton>
+      </div>
 
       {spec.kind === 'text' ? (
         <>
@@ -155,9 +165,11 @@ export function PatternEditor({ pattern }: { pattern: Pattern }) {
         </>
       ) : (
         <>
-          <h2 className={styles.title}>{patternName(pattern, t)}</h2>
           {chart && corners > 0 && (
-            <Button onClick={() => fillCorners(pattern, chart.grid)}>{t('editor.fillCorners', { count: corners })}</Button>
+            <Button onClick={() => fillCorners(pattern, chart.grid)}>
+              <PlusIcon />
+              {t('editor.fillCorners', { count: corners })}
+            </Button>
           )}
           {threads}
         </>
@@ -179,7 +191,7 @@ export function PatternEditor({ pattern }: { pattern: Pattern }) {
         hint={cell < TEAR_LIMIT ? t('editor.tear') : undefined}
       />
 
-      <div className={styles.group}>
+      <div className={styles.rotation}>
         <Range
           label={t('editor.rotation')}
           display={`${format.number(angle)}°`}
@@ -190,12 +202,12 @@ export function PatternEditor({ pattern }: { pattern: Pattern }) {
           onStart={checkpoint}
           onChange={(next) => patchPattern(pattern.id, { angle: next })}
         />
-        <div className={styles.row}>
-          <Button onClick={() => turn(angle + 90)}>{t('editor.turn')}</Button>
-          <Button look="plain" disabled={angle === 0} onClick={() => turn(0)}>
-            {t('editor.straighten')}
-          </Button>
-        </div>
+        <IconButton label={t('editor.turn')} onClick={() => turn(angle + 90)}>
+          <TurnIcon />
+        </IconButton>
+        <IconButton label={t('editor.straighten')} disabled={angle === 0} onClick={() => turn(0)}>
+          <StraightenIcon />
+        </IconButton>
       </div>
 
       {chart && (
@@ -213,16 +225,12 @@ export function PatternEditor({ pattern }: { pattern: Pattern }) {
         // Below the sliders, so they stay put while one of them is dragged.
         <div className={styles.problem} role="status">
           <p>{t('editor.offCard')}</p>
-          <Button onClick={() => void putBack(pattern)}>{t('editor.putBack')}</Button>
+          <Button onClick={() => void putBack(pattern)}>
+            <PutBackIcon />
+            {t('editor.putBack')}
+          </Button>
         </div>
       )}
-
-      <div className={styles.row}>
-        <Button onClick={() => duplicatePattern(pattern.id)}>{t('editor.copy')}</Button>
-        <Button look="plain" onClick={() => removePattern(pattern)}>
-          {t('editor.remove')}
-        </Button>
-      </div>
     </>
   );
 }

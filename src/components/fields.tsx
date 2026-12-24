@@ -17,7 +17,8 @@ interface ChoiceProps<T extends string> {
   options: Option<T>[];
   value: T;
   onChange: (value: T) => void;
-  look?: 'segments' | 'grid' | 'swatches' | 'cards' | 'shapes';
+  /** Icons and swatches show only the preview, and the label as a tooltip. */
+  look?: 'segments' | 'icons' | 'grid' | 'swatches' | 'cards' | 'shapes';
   note?: string;
   /** Was chosen, but takes a moment to arrive. */
   pending?: T | null;
@@ -26,18 +27,19 @@ interface ChoiceProps<T extends string> {
 /** A group of radio buttons drawn as segments in one row or in rows of three, colour swatches or preview cards. */
 export function Choice<T extends string>({ legend, options, value, onChange, look = 'segments', note, pending }: ChoiceProps<T>) {
   const name = useId();
+  const hidesLabels = look === 'swatches' || look === 'icons';
   return (
     <fieldset>
       <legend className={styles.label}>
         {legend}
         {note && <span className={styles.note}>{note}</span>}
       </legend>
-      <div className={styles[look]}>
+      <div className={look === 'icons' ? styles.segments : styles[look]}>
         {options.map((option) => (
           <label
             key={option.value}
             className={option.value === pending ? `${styles.option} sewing` : styles.option}
-            title={option.label}
+            data-tip={hidesLabels ? option.label : undefined}
             aria-busy={option.value === pending || undefined}
           >
             <input
@@ -49,7 +51,7 @@ export function Choice<T extends string>({ legend, options, value, onChange, loo
               onChange={() => onChange(option.value)}
             />
             {option.preview}
-            <span className={option.preview && look === 'swatches' ? 'visually-hidden' : undefined}>{option.label}</span>
+            <span className={option.preview && hidesLabels ? 'visually-hidden' : undefined}>{option.label}</span>
           </label>
         ))}
       </div>

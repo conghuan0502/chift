@@ -2,8 +2,8 @@
 
 import { useTranslations } from 'next-intl';
 import { type Ref, useRef } from 'react';
-import { Button } from '@/components/Button';
-import { MinusIcon, PlusIcon } from '@/components/icons';
+import { IconButton } from '@/components/Button';
+import { MinusIcon, NeedleIcon, PlusIcon, WholeIcon } from '@/components/icons';
 import { CardBase, PatternArt, PhotoArt, placeOf } from '@/features/design/CardArt';
 import { cardSize, photoHeight } from '@/features/design/cards';
 import { patternName } from '@/features/design/names';
@@ -249,14 +249,16 @@ export function GuideStage({ ref, design, steps, index, done, count, view }: Gui
           <p className={styles.caption}>{patternName(sewing, t)}</p>
           <div className={styles.zoom} role="group" aria-label={t('guide.zoom')}>
             {camera.isFree && (
-              <Button onClick={camera.reset}>{t(isWhole ? 'guide.showWhole' : 'guide.backToNeedle')}</Button>
+              <IconButton look="plain" tipSide="top" label={t(isWhole ? 'guide.showWhole' : 'guide.backToNeedle')} onClick={camera.reset}>
+                {isWhole ? <WholeIcon /> : <NeedleIcon />}
+              </IconButton>
             )}
-            <Button aria-label={t('guide.zoomOut')} title={t('guide.zoomOut')} onClick={camera.zoomOut} disabled={!camera.canZoomOut}>
+            <IconButton look="plain" tipSide="top" label={t('guide.zoomOut')} onClick={camera.zoomOut} disabled={!camera.canZoomOut}>
               <MinusIcon />
-            </Button>
-            <Button aria-label={t('guide.zoomIn')} title={t('guide.zoomIn')} onClick={camera.zoomIn} disabled={!camera.canZoomIn}>
+            </IconButton>
+            <IconButton look="plain" tipSide="top" label={t('guide.zoomIn')} onClick={camera.zoomIn} disabled={!camera.canZoomIn}>
               <PlusIcon />
-            </Button>
+            </IconButton>
           </div>
         </>
       )}
