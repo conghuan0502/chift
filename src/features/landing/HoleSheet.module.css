@@ -29,14 +29,16 @@
 }
 
 .card {
-  filter: var(--card-shadow);
+  border-radius: 2px;
+  box-shadow: var(--card-box-shadow);
 }
 
 .sheet {
   position: absolute;
   inset: 0;
   width: 100%;
-  filter: var(--card-shadow);
+  box-shadow: var(--card-box-shadow);
+  will-change: transform;
 }
 
 @media (max-width: 820px) {

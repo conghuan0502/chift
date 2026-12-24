@@ -2,30 +2,17 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { useMemo, useRef } from 'react';
-import { CardBase, PatternArt, PhotoArt, placeOf } from '@/features/design/CardArt';
+import { CardBase, PatternArt, PhotoArt } from '@/features/design/CardArt';
 import { cardSize } from '@/features/design/cards';
 import { layersDesign } from '@/features/design/ideas';
-import type { Pattern } from '@/features/design/types';
-import { HolesArt } from '@/features/stitch/HolesArt';
-import { useChart } from '@/features/stitch/useChart';
 import { gsap, useGSAP } from '@/lib/gsap';
-import '@/lib/gsapPlugins/scrollTrigger';
+import { SCRUB } from '@/lib/gsapPlugins/scrollTrigger';
 import styles from './Layers.module.css';
+import { PatternHoles } from './PatternHoles';
 
 const LAYERS = ['card', 'photo', 'pattern', 'stitching'] as const;
 
 const WHEN_NEAR = {};
-
-function PatternHoles({ pattern }: { pattern: Pattern }) {
-  const chart = useChart(pattern.spec);
-  return (
-    chart && (
-      <g transform={placeOf(pattern, chart.grid)}>
-        <HolesArt grid={chart.grid} size={0.34} />
-      </g>
-    )
-  );
-}
 
 export function Layers() {
   const t = useTranslations('layers');
@@ -49,8 +36,11 @@ export function Layers() {
           gsap.set('[data-stack]', { rotationX: 54, rotationZ: -34, scale: 0.74, yPercent: 20 });
           gsap.set([photo, sheet, stitching], { z: (i: number) => (i + 1) * gap });
 
+          let shown = -1;
           const highlight = (progress: number) => {
             const active = Math.min(items.length - 1, Math.floor(progress * items.length));
+            if (active === shown) return;
+            shown = active;
             items.forEach((item, i) => item.toggleAttribute('data-active', i === active));
           };
           highlight(0);
@@ -62,7 +52,7 @@ export function Layers() {
                 trigger: root.current,
                 start: 'top top',
                 end: 'bottom bottom',
-                scrub: 0.6,
+                scrub: SCRUB,
                 onUpdate: (self) => highlight(self.progress),
               },
             })
@@ -106,7 +96,7 @@ export function Layers() {
             <svg data-layer className={styles.sheet} viewBox={viewBox}>
               <rect width={width} height={height} fill="#fff" fillOpacity="0.72" stroke="#bdb6b3" strokeWidth="0.4" />
               {design.patterns.map((pattern) => (
-                <PatternHoles key={pattern.id} pattern={pattern} />
+                <PatternHoles key={pattern.id} pattern={pattern} size={0.34} />
               ))}
             </svg>
             <svg data-layer viewBox={viewBox}>

@@ -357,23 +357,10 @@
 
 /* A choice off to the side of the main one. */
 .quiet {
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
+  /* The words stay on the edge of the text above. */
+  margin-left: -14px;
   color: var(--ink-soft);
   font-size: 14px;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-.quiet:hover:not(:disabled) {
-  color: var(--red);
-}
-
-.quiet:disabled {
-  color: #b5afad;
-  text-decoration: none;
 }
 
 .player {

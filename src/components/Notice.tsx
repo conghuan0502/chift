@@ -3,6 +3,7 @@
 import { type RefObject, useEffect, useRef } from 'react';
 import { create } from 'zustand';
 import { canAnimate, gsap, useGSAP } from '@/lib/gsap';
+import { Button } from './Button';
 import styles from './Notice.module.css';
 
 export interface NoticeMessage {
@@ -70,8 +71,8 @@ export function Notice({ className }: { className?: string }) {
     >
       <p role="status">{notice?.text}</p>
       {notice?.action && (
-        <button
-          type="button"
+        <Button
+          look="plain"
           className={styles.action}
           onClick={() => {
             const { onAct } = notice.action!;
@@ -80,7 +81,7 @@ export function Notice({ className }: { className?: string }) {
           }}
         >
           {notice.action.label}
-        </button>
+        </Button>
       )}
       <span ref={line} className={styles.line} aria-hidden />
     </div>

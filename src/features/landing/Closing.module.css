@@ -8,7 +8,7 @@
 
 /* Leaves room for the bar, the text below and the footer, so the page can end with the words in full view. */
 .words {
-  --room: calc(100dvh - 540px);
+  --room: calc(100svh - 540px);
   width: min(100%, 1080px, max(480px, var(--room) * 2.37));
   aspect-ratio: 2.37;
 }

@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
+import { Button } from '@/components/Button';
 import { canAnimate, gsap, useGSAP } from '@/lib/gsap';
 import styles from './Hint.module.css';
 
@@ -15,9 +16,9 @@ export function Hint({ text, points, onClose }: { text: string; points: 'up' | '
   return (
     <div ref={box} className={styles.hint} data-points={points}>
       <p>{text}</p>
-      <button type="button" className={styles.close} onClick={onClose}>
+      <Button look="plain" className={styles.close} onClick={onClose}>
         {t('gotIt')}
-      </button>
+      </Button>
     </div>
   );
 }

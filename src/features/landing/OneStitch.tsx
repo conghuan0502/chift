@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
 import { Needle } from '@/features/guide/Needle';
 import { gsap, MOTION_OK, useGSAP } from '@/lib/gsap';
-import '@/lib/gsapPlugins/scrollTrigger';
+import { SCRUB } from '@/lib/gsapPlugins/scrollTrigger';
 import styles from './OneStitch.module.css';
 
 const MOVES = ['move1', 'move2', 'move3'] as const;
@@ -30,7 +30,7 @@ export function OneStitch() {
         gsap
           .timeline({
             defaults: { duration: 1, ease: 'power1.inOut' },
-            scrollTrigger: { trigger: '[data-drawing]', start: 'top 62%', end: 'bottom 72%', scrub: 0.5 },
+            scrollTrigger: { trigger: '[data-drawing]', start: 'top 62%', end: 'bottom 72%', scrub: SCRUB },
           })
           .to(needle, { x: 0.6, y: 9.4, duration: 0.5 })
           .to('[data-move="0"]', { opacity: 1, duration: 0.2 }, 0)
@@ -50,7 +50,7 @@ export function OneStitch() {
   return (
     <section ref={root} id="stitch" className={styles.section} aria-labelledby="stitch-title">
       <div className={styles.text}>
-        <h2 id="stitch-title">{t('title')}</h2>
+        <h2 data-rise id="stitch-title">{t('title')}</h2>
         <ol>
           {MOVES.map((move, i) => (
             <li key={move} data-move={i}>
@@ -58,7 +58,7 @@ export function OneStitch() {
             </li>
           ))}
         </ol>
-        <p className={styles.note}>
+        <p data-rise className={styles.note}>
           {t('note')}
         </p>
       </div>

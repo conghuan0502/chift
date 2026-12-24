@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { type KeyboardEvent, useRef } from 'react';
+import { Button } from '@/components/Button';
 import { Needle } from '@/features/guide/Needle';
 import { canAnimate, gsap, useGSAP } from '@/lib/gsap';
 import { levelOf, ZOOM, zoomOf } from './lattice';
@@ -101,11 +102,11 @@ export function ZoomControl({ zoom, onZoom }: ZoomControlProps) {
 
   return (
     <div ref={root} role="group" aria-label={t('zoom')} className={styles.zoom}>
-      <button type="button" aria-label={t('zoomOut')} disabled={zoom <= ZOOM.min} onClick={zoomOut}>
+      <Button look="plain" className={styles.step} aria-label={t('zoomOut')} disabled={zoom <= ZOOM.min} onClick={zoomOut}>
         <svg viewBox="0 0 16 16" aria-hidden>
           <path data-minus d="M3 8h10" />
         </svg>
-      </button>
+      </Button>
       <div className={styles.track}>
         <svg viewBox={`0 0 ${STITCHES * PITCH + 18} 44`} aria-hidden>
           <path className={styles.holes} d={LEGS.join('')} />
@@ -134,11 +135,11 @@ export function ZoomControl({ zoom, onZoom }: ZoomControlProps) {
           onKeyDown={onKeyDown}
         />
       </div>
-      <button type="button" aria-label={t('zoomIn')} disabled={zoom >= ZOOM.max} onClick={zoomIn}>
+      <Button look="plain" className={styles.step} aria-label={t('zoomIn')} disabled={zoom >= ZOOM.max} onClick={zoomIn}>
         <svg viewBox="0 0 16 16" aria-hidden>
           <path data-plus d="M3 8h10M8 3v10" />
         </svg>
-      </button>
+      </Button>
       <span className={styles.percent} aria-hidden>
         {percent}
       </span>

@@ -1,6 +1,6 @@
 /* Everything is sized in --u, so type and cards keep their overlaps on any screen. */
 .hero {
-  --u: min(1vw, 1.68dvh);
+  --u: min(1vw, 1.68svh);
   --mm: calc(var(--u) * 0.108);
   position: relative;
   display: grid;
@@ -11,7 +11,7 @@
   justify-content: center;
   align-content: center;
   column-gap: calc(var(--u) * 5);
-  min-height: min(calc(100dvh - 64px), calc(var(--u) * 62));
+  min-height: min(calc(100svh - 64px), calc(var(--u) * 62));
   padding-block: calc(var(--u) * 1.5);
   overflow: hidden;
 }

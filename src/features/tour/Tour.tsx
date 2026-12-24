@@ -191,9 +191,9 @@ export function Tour({ tour, onPhoto, opening, onAddWords, onStart, starting }: 
           </Button>
         )}
       </div>
-      <button type="button" className={styles.close} aria-label={t('tour.close')} title={t('tour.close')} onClick={close}>
+      <Button look="plain" className={styles.close} aria-label={t('tour.close')} title={t('tour.close')} onClick={close}>
         <CloseIcon />
-      </button>
+      </Button>
     </section>
   );
 }

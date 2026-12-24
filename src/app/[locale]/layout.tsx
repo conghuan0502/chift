@@ -43,7 +43,7 @@ export default async function RootLayout({ children, params }: { children: React
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   return (
-    <html lang={locale}>
+    <html lang={locale} data-scroll-behavior="smooth">
       <body>
         <PreloadSerif locale={locale} />
         <NextIntlClientProvider>{children}</NextIntlClientProvider>

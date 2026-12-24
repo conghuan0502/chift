@@ -16,7 +16,7 @@ import '@/lib/gsapPlugins/physics2d';
 import { Burst } from './Burst';
 import { middleOf } from './camera';
 import styles from './Guide.module.css';
-import { SewStage, type SewStageHandle } from './SewStage';
+import { OPEN_HOLES, SewStage, type SewStageHandle } from './SewStage';
 import type { GuideStep } from './steps';
 import { useCamera } from './useCamera';
 import { currentRun } from './usePlayer';
@@ -39,12 +39,12 @@ interface GuideStageProps {
   view: StageView;
 }
 
-function OpenHoles({ pattern, size, color }: { pattern: Pattern; size?: number; color?: string }) {
+function OpenHoles({ pattern, ...look }: { pattern: Pattern; size?: number; color?: string; halo?: boolean }) {
   const chart = useChart(pattern.spec);
   return (
     chart && (
       <g transform={placeOf(pattern, chart.grid)}>
-        <HolesArt grid={chart.grid} size={size} color={color} />
+        <HolesArt grid={chart.grid} {...look} />
       </g>
     )
   );
@@ -85,7 +85,7 @@ function CardMeasures({ width, height }: { width: number; height: number }) {
 
 function Sewing({ ref, pattern, count }: { ref: Ref<SewStageHandle>; pattern: Pattern; count: number | null }) {
   const chart = useChart(pattern.spec);
-  if (!chart || count === null) return <OpenHoles pattern={pattern} size={0.2} color="#8d8480" />;
+  if (!chart || count === null) return <OpenHoles pattern={pattern} {...OPEN_HOLES} />;
   return <SewStage ref={ref} pattern={pattern} chart={chart} count={Math.min(count, chart.paths.total)} />;
 }
 
@@ -239,7 +239,7 @@ export function GuideStage({ ref, design, steps, index, done, count, view }: Gui
           {steps.map((item, i) => {
             if (item.kind !== 'sew' || !reached('holes') || step.kind === 'holes') return null;
             if (i !== index && (i < index || done[i])) return <PatternArt key={item.id} pattern={item.pattern} />;
-            if (i > index) return <OpenHoles key={item.id} pattern={item.pattern} size={0.2} color="#8d8480" />;
+            if (i > index) return <OpenHoles key={item.id} pattern={item.pattern} {...OPEN_HOLES} />;
             return <Sewing key={item.id} ref={ref} pattern={item.pattern} count={count} />;
           })}
         </g>

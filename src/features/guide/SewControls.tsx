@@ -145,9 +145,9 @@ function Controls({ pattern, chart, onFrame, onCount, view, onView }: SewControl
           onChange={goToRun}
         />
         {/* It keeps its place when everything is stitched, so nothing below it jumps. */}
-        <button type="button" className={styles.quiet} onClick={markAll} disabled={finished}>
+        <Button look="plain" className={styles.quiet} onClick={markAll} disabled={finished}>
           {t('guide.markStitched')}
-        </button>
+        </Button>
       </div>
 
       <div className={styles.options}>

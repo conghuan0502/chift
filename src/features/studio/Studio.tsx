@@ -172,7 +172,7 @@ export function Studio({ start }: { start: StudioStart }) {
 
   const step = (direction: 'undo' | 'redo') => {
     if (!changeBack(direction)) return;
-    const icon = (direction === 'undo' ? undoButton : redoButton).current?.querySelector('svg');
+    const icon = (direction === 'undo' ? undoButton : redoButton).current?.querySelector(':scope > svg:last-of-type');
     if (!icon || !canAnimate()) return;
     const turn = direction === 'undo' ? -50 : 50;
     gsap.fromTo(icon, { rotation: turn }, { rotation: 0, duration: 0.5, ease: 'back.out(2)', overwrite: true, clearProps: 'all' });

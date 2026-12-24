@@ -1,6 +1,6 @@
 'use client';
 
-import { useId } from 'react';
+import { memo, useId } from 'react';
 import { StitchArt, type StitchArtProps } from '@/features/stitch/StitchArt';
 import type { Grid } from '@/features/stitch/types';
 import { threadOf } from '@/features/stitch/threads';
@@ -51,17 +51,26 @@ export function PhotoArt({ photo, sizing }: { photo: Photo } & PictureProps) {
   const height = photoHeight(photo);
   // The size of the whole photo, at the scale where the kept part fills its place on the card.
   const whole = { width: photo.width / frame.width, height: height / frame.height };
-  const picture = {
-    href: photo.src,
-    ...whole,
-    preserveAspectRatio: 'none',
-    filter: photo.mono ? `url(#${filter})` : undefined,
-  };
+  const look = { href: photo.src, filter: photo.mono ? `url(#${filter})` : undefined };
+  const grey = (
+    <filter id={filter} colorInterpolationFilters="sRGB">
+      <feColorMatrix type="saturate" values="0" />
+    </filter>
+  );
+  // The middle of a photo needs no window around it. Drawing through one makes the page stutter the first time.
+  if (!photo.frame) {
+    const middle = { ...look, x: photo.x, y: photo.y, width: photo.width, height, preserveAspectRatio: 'xMidYMid slice' };
+    return (
+      <>
+        {grey}
+        {sizing ? <SizedImage {...middle} wholeWidth={whole.width} sizing={sizing} /> : <image {...middle} />}
+      </>
+    );
+  }
+  const picture = { ...look, ...whole, preserveAspectRatio: 'none' };
   return (
     <>
-      <filter id={filter} colorInterpolationFilters="sRGB">
-        <feColorMatrix type="saturate" values="0" />
-      </filter>
+      {grey}
       <svg
         x={photo.x}
         y={photo.y}
@@ -106,7 +115,7 @@ interface CardArtProps {
 const WHEN_NEAR: Sizing = {};
 
 /** A finished card, not editable. */
-export function CardArt({ design, label, className, reveal, sizing = WHEN_NEAR }: CardArtProps) {
+export const CardArt = memo(function CardArt({ design, label, className, reveal, sizing = WHEN_NEAR }: CardArtProps) {
   const { width, height } = cardSize(design.card);
   return (
     <svg className={className} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={label}>
@@ -117,4 +126,4 @@ export function CardArt({ design, label, className, reveal, sizing = WHEN_NEAR }
       ))}
     </svg>
   );
-}
+});

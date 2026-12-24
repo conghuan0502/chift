@@ -18,6 +18,8 @@
   height: 100%;
   overflow: clip;
   pointer-events: none;
+  /* A layer of its own, so the cards are not painted again as it is sewn. */
+  will-change: transform;
 }
 
 .thread path[data-thread] {
@@ -100,7 +102,8 @@
 }
 
 .face {
-  filter: var(--card-shadow);
+  border-radius: 2px;
+  box-shadow: var(--card-box-shadow);
 }
 
 /* White, so the thread passes behind the words instead of through them.

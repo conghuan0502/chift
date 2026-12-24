@@ -14,6 +14,9 @@ export interface StitchArtProps {
   reveal?: 'load' | 'scroll' | 'quick' | 'wait';
 }
 
+/** Seconds between two looks of a design that is being sewn. More often costs a lot on a phone, and nobody sees it. */
+const PACE = 1 / 30;
+
 /** Thread drawn in stitch units. Wrap it in a scaled group to place it. */
 export const StitchArt = memo(function StitchArt({ chart, color, progress, reveal }: StitchArtProps) {
   const root = useRef<SVGGElement>(null);
@@ -40,23 +43,42 @@ export const StitchArt = memo(function StitchArt({ chart, color, progress, revea
 
       const underPaths = group.querySelectorAll('[data-leg="under"]');
       const overPaths = group.querySelectorAll('[data-leg="over"]');
+      let drawn = -1;
       const draw = (count: number) => {
+        const whole = Math.floor(count);
+        if (whole === drawn) return;
+        drawn = whole;
         const d = latest.current.at(count);
         underPaths.forEach((path) => path.setAttribute('d', d.under));
         overPaths.forEach((path) => path.setAttribute('d', d.over));
       };
       const sewn = { count: 0 };
+      let next = 0;
       draw(0);
       if (reveal === 'wait') return () => draw(Infinity);
-      gsap.to(sewn, {
+      // Finished at once when it leaves the screen, so it does not slow down what comes after it.
+      const watcher = new IntersectionObserver((entries) => {
+        if (!entries.at(-1)?.isIntersecting) sewing.progress(1);
+      });
+      const sewing = gsap.to(sewn, {
         count: paths.total,
         duration: reveal === 'quick' ? gsap.utils.clamp(0.4, 1.3, paths.total / 500) : gsap.utils.clamp(0.5, 3.2, paths.total / 260),
         delay: reveal === 'load' ? 0.1 : 0,
         ease: 'none',
-        onUpdate: () => draw(sewn.count),
+        onStart: () => group.ownerSVGElement && watcher.observe(group.ownerSVGElement),
+        onComplete: () => watcher.disconnect(),
+        onUpdate: () => {
+          const { time } = gsap.ticker;
+          if (time < next && sewn.count < paths.total) return;
+          next = time + PACE;
+          draw(sewn.count);
+        },
         scrollTrigger: reveal === 'scroll' ? { trigger: group.ownerSVGElement, start: 'top 78%' } : undefined,
       });
-      return () => draw(Infinity);
+      return () => {
+        watcher.disconnect();
+        draw(Infinity);
+      };
     },
     { dependencies: [reveal, paths], revertOnUpdate: true },
   );

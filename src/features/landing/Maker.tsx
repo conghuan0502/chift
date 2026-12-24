@@ -4,9 +4,9 @@ import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 import { Button } from '@/components/Button';
+import { StitchedEdge } from '@/components/StitchedEdge';
 import { HEART_BOX, HEART_LEGS } from '@/features/explore/heart';
 import styles from './Maker.module.css';
-import { StitchedEdge } from './StitchedEdge';
 import { ThanksDialog } from './ThanksDialog';
 import { ThreadsLink } from './ThreadsLink';
 import { THREADS_PROFILE } from './threadsProfile';
@@ -32,8 +32,7 @@ export function Maker() {
           <h2 id="maker-title">{t('title')}</h2>
           <ThreadsLink />
         </div>
-        <Button ref={button} data-maker="button" look="light" className={styles.button} aria-haspopup="dialog" onClick={() => setOpen(true)}>
-          <StitchedEdge radius={5} className={styles.buttonEdge} />
+        <Button ref={button} data-maker="button" look="light" size="large" className={styles.button} aria-haspopup="dialog" onClick={() => setOpen(true)}>
           <svg data-maker="button-heart" className={styles.buttonHeart} viewBox={HEART_BOX} fill="none" stroke="currentColor" strokeWidth="0.36" strokeLinecap="round" aria-hidden>
             <path d={HEART} />
           </svg>

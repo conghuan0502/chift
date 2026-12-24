@@ -1,40 +1,58 @@
+'use client';
+
+import { type ComponentProps, useImperativeHandle, useRef } from 'react';
 import { Link } from '@/i18n/navigation';
-import type { ComponentProps } from 'react';
 import styles from './Button.module.css';
 import { LinkPending } from './LinkPending';
+import { StitchedEdge } from './StitchedEdge';
+import { useButtonMotion } from './useButtonMotion';
 
 type Look = 'solid' | 'outline' | 'plain' | 'light';
 
 interface Shared {
   look?: Look;
+  /** Large is for the one thing to do in a part of a page. */
+  size?: 'normal' | 'large';
   /** What it started is on its way. It keeps the focus, but does nothing when it is pressed again. */
   busy?: boolean;
 }
 
-const classes = (look: Look, busy?: boolean, className?: string) =>
-  [styles.button, styles[look], busy && 'sewing', className].filter(Boolean).join(' ');
+const classes = (look: Look, size: Shared['size'], busy?: boolean, className?: string) =>
+  [styles.button, styles[look], size === 'large' && styles.large, busy && 'sewing', className].filter(Boolean).join(' ');
 
-export function Button({ look = 'outline', busy, className, onClick, ...props }: ComponentProps<'button'> & Shared) {
+export function Button({ ref, look = 'outline', size, busy, className, onClick, children, ...props }: ComponentProps<'button'> & Shared) {
+  const button = useRef<HTMLButtonElement>(null);
+  useImperativeHandle(ref, () => button.current!);
+  useButtonMotion(button, props.disabled);
   return (
     <button
+      ref={button}
       type="button"
-      className={classes(look, busy, className)}
+      className={classes(look, size, busy, className)}
       aria-busy={busy || undefined}
       aria-disabled={busy || undefined}
       onClick={busy ? (event) => event.preventDefault() : onClick}
       {...props}
-    />
+    >
+      <StitchedEdge radius={6} className={styles.edge} />
+      {children}
+    </button>
   );
 }
 
-export function ButtonLink({ look = 'solid', busy, className, onClick, children, ...props }: ComponentProps<typeof Link> & Shared) {
+export function ButtonLink({ ref, look = 'solid', size, busy, className, onClick, children, ...props }: ComponentProps<typeof Link> & Shared) {
+  const link = useRef<HTMLAnchorElement>(null);
+  useImperativeHandle(ref, () => link.current!);
+  useButtonMotion(link);
   return (
     <Link
-      className={classes(look, busy, className)}
+      ref={link}
+      className={classes(look, size, busy, className)}
       aria-busy={busy || undefined}
       onClick={busy ? (event) => event.preventDefault() : onClick}
       {...props}
     >
+      <StitchedEdge radius={6} className={styles.edge} />
       {children}
       <LinkPending />
     </Link>

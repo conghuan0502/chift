@@ -7,7 +7,7 @@ import { SplitText } from '@/lib/gsapPlugins/splitText';
 
 const TILT = 5;
 
-/** The card lands and is sewn around, leans towards the pointer, and its link and button answer to being touched. */
+/** The card lands and is sewn around, leans towards the pointer, and its link answers to being touched. */
 export function useMakerMotion(section: RefObject<HTMLElement | null>) {
   useGSAP(
     () => {
@@ -70,10 +70,6 @@ export function useMakerMotion(section: RefObject<HTMLElement | null>) {
       };
       const onLeave = () => lean(0, 0);
 
-      const hover = gsap
-        .timeline({ paused: true })
-        .fromTo(button.querySelector('[data-edge]'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.5, ease: 'power1.inOut' })
-        .to(heart, { rotation: -14, duration: 0.3, ease: 'back.out(3)', transformOrigin: '50% 50%' }, 0);
       // A wave runs through the name while the thread is pulled through again.
       const wave = gsap
         .timeline({ paused: true })
@@ -83,26 +79,12 @@ export function useMakerMotion(section: RefObject<HTMLElement | null>) {
         if (!wave.isActive()) wave.restart();
       };
 
-      const show = () => void hover.play();
-      const hide = () => {
-        if (!button.matches(':focus-visible')) hover.reverse();
-      };
-      const onBlur = () => void hover.reverse();
-      const press = () => void gsap.to(button, { scale: 0.93, duration: 0.12, overwrite: 'auto' });
-      const release = () => void gsap.to(button, { scale: 1, duration: 0.7, ease: 'elastic.out(1.1, 0.4)', overwrite: 'auto' });
-
       const listeners = new AbortController();
       const { signal } = listeners;
       card.addEventListener('pointermove', onMove, { signal });
       card.addEventListener('pointerleave', onLeave, { signal });
       link.addEventListener('pointerenter', ripple, { signal });
       link.addEventListener('focus', ripple, { signal });
-      button.addEventListener('pointerenter', show, { signal });
-      button.addEventListener('pointerleave', hide, { signal });
-      button.addEventListener('focus', () => button.matches(':focus-visible') && show(), { signal });
-      button.addEventListener('blur', onBlur, { signal });
-      button.addEventListener('pointerdown', press, { signal });
-      for (const end of ['pointerup', 'pointerleave', 'pointercancel']) button.addEventListener(end, release, { signal });
       return () => listeners.abort();
     },
     { scope: section },

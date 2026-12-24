@@ -39,19 +39,8 @@
 .close {
   z-index: 1;
   flex: none;
-  min-height: 44px;
   margin-block: -6px;
-  padding: 0 12px;
-  border: 0;
-  background: none;
-  color: inherit;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-.close:hover {
-  color: var(--pink);
+  font-size: 14px;
 }
 
 .close:focus-visible {

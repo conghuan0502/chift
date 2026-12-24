@@ -20,8 +20,8 @@ export function Closing() {
           </svg>
         )}
       </div>
-      <h2 id="closing-title">{t('closing.title')}</h2>
-      <ButtonLink href="/studio">{t('common.designCard')}</ButtonLink>
+      <h2 data-rise id="closing-title">{t('closing.title')}</h2>
+      <ButtonLink size="large" href="/studio">{t('common.designCard')}</ButtonLink>
     </section>
   );
 }

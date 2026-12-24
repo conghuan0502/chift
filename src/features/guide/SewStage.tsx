@@ -10,6 +10,9 @@ import { threadOf } from '@/features/stitch/threads';
 import type { Chart } from '@/features/stitch/useChart';
 import { Needle } from './Needle';
 
+/** Small enough to leave the card in view, and ringed to stand out on a photo. */
+export const OPEN_HOLES = { size: 0.2, color: '#4a4244', halo: true } as const;
+
 export interface SewStageHandle {
   /** Moves the needle and the thread behind it, without a render. */
   moveTo: (position: number) => void;
@@ -52,7 +55,7 @@ export function SewStage({ ref, pattern, chart, count }: SewStageProps) {
   const finished = count >= legs.length;
   return (
     <g transform={placeOf(pattern, chart.grid)}>
-      <HolesArt grid={chart.grid} size={0.2} color="#8d8480" />
+      <HolesArt grid={chart.grid} {...OPEN_HOLES} />
       <StitchArt chart={chart} color={hex} progress={count} />
       {!finished && (
         <>

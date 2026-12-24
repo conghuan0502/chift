@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
 import { Button } from '@/components/Button';
 import { Dialog } from '@/components/Dialog';
+import { leaveWindow } from '@/components/windowMotion';
 import styles from './StudioDialogs.module.css';
 
 interface ReplaceDialogProps {
@@ -21,12 +22,12 @@ export function ReplaceDialog({ inProgress, onReplace, onClose }: ReplaceDialogP
     <Dialog ref={dialog} title={t('title')} onClose={onClose}>
       <p className={styles.text}>{t(inProgress ? 'textInProgress' : 'text')}</p>
       <div className={styles.actions}>
-        <Button onClick={() => dialog.current?.close()}>{t('keep')}</Button>
+        <Button onClick={() => leaveWindow(dialog.current)}>{t('keep')}</Button>
         <Button
           look="solid"
           onClick={() => {
             onReplace();
-            dialog.current?.close();
+            leaveWindow(dialog.current);
           }}
         >
           {t('replace')}

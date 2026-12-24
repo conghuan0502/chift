@@ -27,8 +27,8 @@ export function WordMaker() {
   return (
     <section id="letters" className={styles.section} aria-labelledby="letters-title">
       <div className={styles.top}>
-        <h2 id="letters-title">{t('wordMaker.title')}</h2>
-        <label className={styles.field}>
+        <h2 data-rise id="letters-title">{t('wordMaker.title')}</h2>
+        <label data-rise className={styles.field}>
           <span>{t('wordMaker.label')}</span>
           <input
             value={text}
@@ -51,7 +51,7 @@ export function WordMaker() {
       </div>
 
       <div className={styles.bottom}>
-        <div className={styles.letters}>
+        <div data-rise className={styles.letters}>
           <Choice<AlphabetId>
             legend={t('wordMaker.letters')}
             note={t(`names.alphabets.${alphabet}.note`)}
@@ -71,9 +71,9 @@ export function WordMaker() {
             onChange={setAlphabet}
           />
         </div>
-        <div className={styles.action}>
+        <div data-rise className={styles.action}>
           <p aria-live="polite">{chart ? t('wordMaker.stitches', { count: countStitches(chart.grid) }) : ''}</p>
-          <ButtonLink look="light" href={{ pathname: '/studio', query: { words: text.trim(), alphabet } }}>
+          <ButtonLink look="light" size="large" href={{ pathname: '/studio', query: { words: text.trim(), alphabet } }}>
             {t('wordMaker.cta')}
           </ButtonLink>
         </div>

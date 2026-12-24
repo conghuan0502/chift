@@ -1,7 +1,7 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from '@/i18n/navigation';
 import { CardArt } from '@/features/design/CardArt';
 import { ideasFor } from '@/features/design/ideas';
@@ -14,7 +14,9 @@ export function Ideas() {
   // The first idea is already the opening picture, and the wall has five places.
   const shown = ideasFor(useLocale()).slice(1, 6);
   const root = useRef<HTMLElement>(null);
-  useIdeasMotion(root);
+  /** Cards that lie on the table, which can be sewn. */
+  const [landed, setLanded] = useState<number[]>([]);
+  useIdeasMotion(root, (index) => setLanded((was) => [...was, index]));
 
   return (
     <section ref={root} id="ideas" className={styles.section} aria-labelledby="ideas-title">
@@ -33,12 +35,12 @@ export function Ideas() {
         <Link href="/explore">{t('more')}</Link>
       </div>
       <ul className={styles.wall}>
-        {shown.map(({ id, design }) => (
+        {shown.map(({ id, design }, i) => (
           <li key={id} className={styles.idea}>
             <Link href={{ pathname: '/studio', query: { idea: id } }}>
               <span data-card className={styles.card}>
                 <span className={styles.face}>
-                  <CardArt design={design} label="" reveal="scroll" />
+                  <CardArt design={design} label="" reveal={landed.includes(i) ? 'load' : 'wait'} />
                 </span>
               </span>
               <div className={styles.caption}>

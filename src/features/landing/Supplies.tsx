@@ -17,10 +17,10 @@ export function Supplies() {
         />
       </div>
       <div className={styles.text}>
-        <h2 id="supplies-title">{t('title')}</h2>
+        <h2 data-rise id="supplies-title">{t('title')}</h2>
         <dl>
           {SUPPLIES.map((item) => (
-            <div key={item}>
+            <div key={item} data-rise>
               <dt>{t(`${item}.name`)}</dt>
               <dd>{t(`${item}.why`)}</dd>
             </div>

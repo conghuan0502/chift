@@ -45,20 +45,6 @@
   font-size: clamp(32px, 3.4vw, 48px);
 }
 
-.button {
-  position: relative;
-  gap: 12px;
-  min-height: 60px;
-  padding-inline: 28px;
-  border-radius: 12px;
-  font-size: 17px;
-  touch-action: manipulation;
-}
-
-.buttonEdge {
-  --inset: 6px;
-}
-
 .buttonHeart {
   width: 22px;
   overflow: visible;

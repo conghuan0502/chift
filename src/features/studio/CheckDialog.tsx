@@ -5,6 +5,7 @@ import { useRef, useState } from 'react';
 import { Button, ButtonLink } from '@/components/Button';
 import { Dialog } from '@/components/Dialog';
 import { CheckIcon } from '@/components/icons';
+import { leaveWindow } from '@/components/windowMotion';
 import { patternName } from '@/features/design/names';
 import type { Problem } from './checks';
 import { useFeedback } from './feedback';
@@ -32,8 +33,8 @@ export function CheckDialog({ problems, onFix, onClose }: CheckDialogProps) {
         return;
       }
     }
-    dialog.current?.close();
-    onFix(problem);
+    // The page behind can only take the focus once this window is gone.
+    leaveWindow(dialog.current, () => onFix(problem));
   };
 
   return (
@@ -65,7 +66,7 @@ export function CheckDialog({ problems, onFix, onClose }: CheckDialogProps) {
         })}
       </ul>
       <div className={styles.actions}>
-        <Button onClick={() => dialog.current?.close()}>{t('checkDialog.back')}</Button>
+        <Button onClick={() => leaveWindow(dialog.current)}>{t('checkDialog.back')}</Button>
         <ButtonLink href="/studio/guide">{t('checkDialog.start')}</ButtonLink>
       </div>
     </Dialog>
