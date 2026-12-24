@@ -124,14 +124,6 @@
   outline-offset: -6px;
 }
 
-.again {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 16px;
-}
-
 /* One line, where the button says what to do. */
 @media (max-width: 860px) {
   .tour {

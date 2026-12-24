@@ -251,7 +251,7 @@
     "start": "Thiệp của bạn cỡ {width} × {height} mm, {photo, select, own {có ảnh của bạn} sample {vẫn dùng ảnh mẫu} other {không có ảnh}} và có {count} phần để thêu. Bạn xem lại lần cuối nhé, vì chọc lỗ rồi thì không dời được nữa.",
     "skip": "Bỏ qua",
     "close": "Đóng hướng dẫn",
-    "closed": "Đã đóng hướng dẫn. Bạn mở lại ở cuối thẻ “Thiệp” nhé.",
+    "closed": "Đã đóng hướng dẫn. Bấm nút dấu hỏi để mở lại nhé.",
     "reopen": "Mở lại",
     "again": "Chưa biết làm gì tiếp?",
     "show": "Hướng dẫn tôi",

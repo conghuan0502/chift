@@ -64,6 +64,12 @@ export const PutBackIcon = () => (
   </svg>
 );
 
+export const HelpIcon = () => (
+  <svg {...icon}>
+    <path d="M6.8 7.2a3.2 3.2 0 1 1 5 2.7c-1.1.8-1.8 1.3-1.8 2.6M10 15.8h.01" />
+  </svg>
+);
+
 export const CloseIcon = () => (
   <svg {...icon}>
     <path d="m5 5 10 10M15 5 5 15" />

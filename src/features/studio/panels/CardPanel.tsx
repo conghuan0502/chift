@@ -10,7 +10,6 @@ import { type IdeaId, ideasFor } from '@/features/design/ideas';
 import { LINE_COLOR_IDS, LINE_COLORS, LINE_IDS, type LineColorId, type LineId, lineColor, linesOf, visibleLineColor } from '@/features/design/lines';
 import { useDesign } from '@/features/design/store';
 import type { CardSettings, Design } from '@/features/design/types';
-import { TourAgain } from '@/features/tour/TourAgain';
 import { resizeCard } from '../actions';
 import { useFeedback } from '../feedback';
 import styles from './panels.module.css';
@@ -109,7 +108,6 @@ export function CardPanel({ onIdea }: { onIdea: (id: IdeaId, design: Design) => 
           </li>
         ))}
       </Carousel>
-      <TourAgain />
     </>
   );
 }

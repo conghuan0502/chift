@@ -17,6 +17,7 @@ import { isInProgress, isPierced, isUntouched } from '@/features/design/untouche
 import { useSavedDesign } from '@/features/design/useSavedDesign';
 import { meetTour, restartSteps } from '@/features/tour/store';
 import { Tour } from '@/features/tour/Tour';
+import { TourAgain } from '@/features/tour/TourAgain';
 import { UndoHint } from '@/features/tour/UndoHint';
 import { useTour } from '@/features/tour/useTour';
 import { useRouter } from '@/i18n/navigation';
@@ -345,6 +346,7 @@ export function Studio({ start }: { start: StudioStart }) {
         />
       )}
       {stops.length > 0 && <CheckDialog problems={stops} onFix={onFix} onClose={() => setStops([])} />}
+      {ready && <TourAgain className={styles.help} />}
       <Notice className={styles.notice} />
     </div>
   );

@@ -251,7 +251,7 @@
     "start": "Your card is {width} × {height} mm, with {photo, select, own {your photo} sample {our sample photo} other {no photo}} and {count, plural, one {# piece} other {# pieces}} to stitch. Take a last look, because you can’t move things after you pierce the holes.",
     "skip": "Skip",
     "close": "Close the tour",
-    "closed": "Tour closed. You’ll find it again at the end of the Card tab.",
+    "closed": "Tour closed. Press the question mark to see it again.",
     "reopen": "Bring it back",
     "again": "Not sure what to do next?",
     "show": "Show me around",
