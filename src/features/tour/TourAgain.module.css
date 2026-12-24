@@ -1,0 +1,42 @@
+/* Only the button can be pressed, so the card stays in reach around it. */
+.help {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.help .button {
+  --corner: 24px;
+  width: 48px;
+  min-height: 48px;
+  box-shadow: 0 2px 10px rgb(40 25 20 / 0.24);
+  pointer-events: auto;
+}
+
+.button svg:last-child {
+  width: 24px;
+  height: 24px;
+}
+
+.question {
+  position: relative;
+  padding: 9px 14px;
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.4;
+  visibility: hidden;
+}
+
+.question::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 6px);
+  right: -4px;
+  width: 12px;
+  height: 12px;
+  background: inherit;
+  rotate: 45deg;
+}

@@ -158,6 +158,12 @@
   font-size: 14px;
 }
 
+.help {
+  grid-area: canvas;
+  place-self: end;
+  margin: 0 20px 20px 0;
+}
+
 /* Over the bottom of the canvas, and above the quick actions when those are there. */
 .notice {
   grid-area: canvas;
@@ -169,7 +175,18 @@
   margin-bottom: 64px;
 }
 
+/* Side by side there is no room for both, and a message may be about that button. */
+@media (max-width: 1100px) {
+  .studio:has(.help) .notice {
+    margin-bottom: 74px;
+  }
+}
+
 @media (max-width: 860px) {
+  .help {
+    margin: 0 6px 6px 0;
+  }
+
   .notice {
     margin-bottom: 12px;
   }
