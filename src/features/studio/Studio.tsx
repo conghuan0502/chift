@@ -3,11 +3,10 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { type CSSProperties, type MouseEvent, useEffect, useLayoutEffect, useRef, useState, useTransition } from 'react';
 import { ButtonLink, IconButton } from '@/components/Button';
-import { CardIcon, DownloadIcon, PhotoIcon, RedoIcon, StitchIcon, ToolsIcon, UndoIcon } from '@/components/icons';
+import { DownloadIcon, RedoIcon, UndoIcon } from '@/components/icons';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { Notice, say } from '@/components/Notice';
 import { Opening } from '@/components/Opening';
-import { useMatches } from '@/components/useMatches';
 import { Wordmark } from '@/components/Wordmark';
 import { canAnimate, gsap, useGSAP } from '@/lib/gsap';
 import { findIdea, type IdeaId } from '@/features/design/ideas';
@@ -32,7 +31,6 @@ import { ReplaceDialog } from './ReplaceDialog';
 import { type TabId, TabNote } from './TabNote';
 import { SaveDialog } from './SaveDialog';
 import { useFileDrop } from './useFileDrop';
-import { useToolsFold } from './useToolsFold';
 import { PhotoError, type PhotoErrorCode } from './upload';
 import { CardPanel } from './panels/CardPanel';
 import { PhotoPanel } from './panels/PhotoPanel';
@@ -40,10 +38,6 @@ import { StitchPanel } from './panels/StitchPanel';
 import styles from './Studio.module.css';
 
 const TABS: TabId[] = ['card', 'photo', 'stitches'];
-const TAB_ICONS = { card: CardIcon, photo: PhotoIcon, stitches: StitchIcon };
-
-/** Which way an arrow key goes. The tabs are above each other or, on a phone, side by side. */
-const ARROWS: Record<string, number> = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
 
 /** What a link from the landing page can ask for. */
 export interface StudioStart {
@@ -78,14 +72,6 @@ export function Studio({ start }: { start: StudioStart }) {
   const [cropping, setCropping] = useState(false);
   const picker = useRef<HTMLInputElement>(null);
   const panel = useRef<HTMLDivElement>(null);
-  const tools = useRef<HTMLDivElement>(null);
-  const { open, fold } = useToolsFold(svg, tools);
-  const isNarrow = useMatches('(max-width: 860px)');
-  /** For when something in a tab is needed, so it has to be there to be seen. */
-  const showTab = (id: TabId) => {
-    fold(true);
-    setTab(id);
-  };
 
   const photo = useDesign((s) => s.photo);
   const undoable = useDesign(canUndo);
@@ -162,19 +148,12 @@ export function Studio({ start }: { start: StudioStart }) {
       await addPhotoFile(file);
       sayUndoable(t('studio.photoAdded'));
     } catch (reason) {
-      showTab('photo');
+      setTab('photo');
       setError(reason instanceof PhotoError ? reason.code : 'unknown');
     } finally {
       setOpening(false);
     }
   };
-
-  // The way through a first card is told in the tools.
-  const isTouring = tour !== null;
-  useEffect(() => {
-    if (isTouring) fold(true);
-    // Only when it starts. After that, people decide.
-  }, [isTouring]);
 
   const dropping = useFileDrop((file) => ready && !opening && void onFile(file));
   const pick = () => picker.current?.click();
@@ -206,7 +185,7 @@ export function Studio({ start }: { start: StudioStart }) {
 
   const askForWords = () => {
     useDesign.getState().select(null);
-    showTab('stitches');
+    setTab('stitches');
     requestAnimationFrame(() => document.getElementById('new-words')?.focus());
   };
 
@@ -227,7 +206,7 @@ export function Studio({ start }: { start: StudioStart }) {
   };
 
   const askForPhoto = () => {
-    showTab('photo');
+    setTab('photo');
     pick();
   };
 
@@ -236,7 +215,7 @@ export function Studio({ start }: { start: StudioStart }) {
       askForPhoto();
       return;
     }
-    showTab('stitches');
+    setTab('stitches');
     useDesign.getState().select(problem.pattern.id);
   };
 
@@ -252,7 +231,7 @@ export function Studio({ start }: { start: StudioStart }) {
   };
 
   const changeTab = (id: TabId) => {
-    showTab(id);
+    setTab(id);
     const { selection, select } = useDesign.getState();
     if (selection && (id === 'card' || (selection === 'photo') !== (id === 'photo'))) select(null);
   };
@@ -300,75 +279,49 @@ export function Studio({ start }: { start: StudioStart }) {
         <Opening className={styles.loading} label={t('studio.loading')} />
       )}
 
-      <aside className={styles.side} aria-label={t('studio.tools')} data-folded={!open || undefined}>
-        <div className={styles.rail}>
-          <div
-            role="tablist"
-            aria-label={t('studio.tools')}
-            aria-orientation={isNarrow ? 'horizontal' : 'vertical'}
-            className={styles.tabs}
-            style={{ '--tab': TABS.indexOf(tab) } as CSSProperties}
-          >
-            {TABS.map((id, index) => {
-              const Icon = TAB_ICONS[id];
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  role="tab"
-                  id={`tab-${id}`}
-                  aria-selected={tab === id}
-                  aria-controls="tool-panel"
-                  tabIndex={tab === id ? 0 : -1}
-                  className={styles.tab}
-                  onClick={() => changeTab(id)}
-                  onKeyDown={(event) => {
-                    const step = ARROWS[event.key];
-                    if (!step) return;
-                    event.preventDefault();
-                    const next = TABS[(index + step + TABS.length) % TABS.length];
-                    changeTab(next);
-                    document.getElementById(`tab-${next}`)?.focus();
-                  }}
-                >
-                  <Icon />
-                  <span className={styles.tabName}>{t(`studio.tabs.${id}`)}</span>
-                  {ready && <TabNote tab={id} problems={problems} />}
-                </button>
-              );
-            })}
-          </div>
-          <IconButton
-            look="plain"
-            className={styles.fold}
-            label={t(open ? 'studio.hideTools' : 'studio.showTools')}
-            tipSide="right"
-            aria-expanded={open}
-            aria-controls="tools"
-            onClick={() => fold(!open)}
-          >
-            <ToolsIcon />
-          </IconButton>
+      <aside className={styles.side} aria-label={t('studio.tools')}>
+        {tour && (
+          <Tour tour={tour} onPhoto={askForPhoto} opening={opening} onAddWords={askForWords} onStart={onStart} starting={checking || leaving} />
+        )}
+        <div role="tablist" aria-label={t('studio.tools')} className={styles.tabs} style={{ '--tab': TABS.indexOf(tab) } as CSSProperties}>
+          {TABS.map((id, index) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              id={`tab-${id}`}
+              aria-selected={tab === id}
+              aria-controls="tool-panel"
+              tabIndex={tab === id ? 0 : -1}
+              className={styles.tab}
+              onClick={() => changeTab(id)}
+              onKeyDown={(event) => {
+                const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+                if (!step) return;
+                const next = TABS[(index + step + TABS.length) % TABS.length];
+                changeTab(next);
+                document.getElementById(`tab-${next}`)?.focus();
+              }}
+            >
+              {t(`studio.tabs.${id}`)}
+              {ready && <TabNote tab={id} problems={problems} />}
+            </button>
+          ))}
         </div>
-        <div ref={tools} id="tools" className={styles.tools}>
-          {tour && (
-            <Tour tour={tour} onPhoto={askForPhoto} opening={opening} onAddWords={askForWords} onStart={onStart} starting={checking || leaving} />
+        <div ref={panel} role="tabpanel" id="tool-panel" aria-labelledby={`tab-${tab}`} className={styles.panel}>
+          {!saved && <p className={styles.warning}>{t('studio.notSaved')}</p>}
+          {ready && pierced && tab !== 'photo' && <p className={styles.warning}>{t('studio.pierced')}</p>}
+          {ready && tab === 'card' && <CardPanel onIdea={onIdea} />}
+          {ready && tab === 'photo' && (
+            <PhotoPanel
+              onPick={pick}
+              onCrop={() => setCropping(true)}
+              dropping={dropping}
+              opening={opening}
+              error={error && t(`photoErrors.${error}`)}
+            />
           )}
-          <div ref={panel} role="tabpanel" id="tool-panel" aria-labelledby={`tab-${tab}`} className={styles.panel}>
-            {!saved && <p className={styles.warning}>{t('studio.notSaved')}</p>}
-            {ready && pierced && tab !== 'photo' && <p className={styles.warning}>{t('studio.pierced')}</p>}
-            {ready && tab === 'card' && <CardPanel onIdea={onIdea} />}
-            {ready && tab === 'photo' && (
-              <PhotoPanel
-                onPick={pick}
-                onCrop={() => setCropping(true)}
-                dropping={dropping}
-                opening={opening}
-                error={error && t(`photoErrors.${error}`)}
-              />
-            )}
-            {ready && tab === 'stitches' && <StitchPanel problems={problems} />}
-          </div>
+          {ready && tab === 'stitches' && <StitchPanel problems={problems} />}
         </div>
       </aside>
       <input

@@ -190,8 +190,6 @@
     "title": "Make one for somebody"
   },
   "studio": {
-    "showTools": "Show tools",
-    "hideTools": "Hide tools",
     "start": "Start stitching",
     "continue": "Keep stitching",
     "needStitches": "Add some words or a shape first, then you can start stitching.",

@@ -179,13 +179,12 @@ export function Canvas({ svgRef, dropping, opening, offerPhoto, pointed = NOTHIN
     const svg = svgRef.current;
     if (!svg) return;
     const measure = () => {
-      // From the layout and not from the screen, because the drawing may still be gliding to its place.
-      const { clientWidth, clientHeight } = svg.parentElement!;
-      const scale = Math.min(clientWidth / (card.width + MARGIN_MM * 2), clientHeight / (card.height + MARGIN_MM * 2));
-      if (!scale) return;
-      setUnit(1 / scale);
-      const [width, height] = [card.width * scale, card.height * scale];
-      setRoom({ side: (clientWidth - width) / 2, below: (clientHeight - height) / 2, half: width / 2 });
+      const matrix = svg.getScreenCTM();
+      if (!matrix?.a) return;
+      setUnit(1 / matrix.a);
+      const area = svg.getBoundingClientRect();
+      const [width, height] = [card.width * matrix.a, card.height * matrix.a];
+      setRoom({ side: (area.width - width) / 2, below: (area.height - height) / 2, half: width / 2 });
     };
     const observer = new ResizeObserver(measure);
     observer.observe(svg);
@@ -216,7 +215,7 @@ export function Canvas({ svgRef, dropping, opening, offerPhoto, pointed = NOTHIN
         aria-label={t('canvasLabel')}
         role="group"
       >
-        <rect data-ui data-card className={styles.shadow} width={card.width} height={card.height} rx="0.8" />
+        <rect data-ui className={styles.shadow} width={card.width} height={card.height} rx="0.8" />
         <g className={styles.base}>
           <CardBase card={settings} />
         </g>

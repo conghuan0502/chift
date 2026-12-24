@@ -34,7 +34,8 @@
   margin-top: 6px;
 }
 
-.thank {
+/* Twice, so it wins from the button's own size in whichever order the styles load. */
+.thank.thank {
   padding-inline: 34px;
   font-size: 19px;
 }

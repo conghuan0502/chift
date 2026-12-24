@@ -132,32 +132,6 @@ export const StraightenIcon = () => (
   </svg>
 );
 
-/** The page with its tools on the left. */
-export const ToolsIcon = () => (
-  <svg {...icon}>
-    <path d="M3 4h14v12H3zM8 4v12" />
-  </svg>
-);
-
-export const CardIcon = () => (
-  <svg {...icon}>
-    <path d="M2.5 5h15v11h-15zM5.5 8.5h5M5.5 11.5h3" />
-  </svg>
-);
-
-export const PhotoIcon = () => (
-  <svg {...icon}>
-    <path d="M3 3.5h14v13H3zM3.5 14l4-4.5 3.2 3.4 2-2 3.8 3.6M12.8 7.2h.01" />
-  </svg>
-);
-
-/** Three cross stitches. */
-export const StitchIcon = () => (
-  <svg {...icon}>
-    <path d="M3.5 3.5l5 5M8.5 3.5l-5 5M11.5 3.5l5 5M16.5 3.5l-5 5M7.5 11.5l5 5M12.5 11.5l-5 5" />
-  </svg>
-);
-
 export const RowBackIcon = () => (
   <svg {...icon}>
     <path d="M5 4.5v11M15.5 4.5v11L8.5 10z" />

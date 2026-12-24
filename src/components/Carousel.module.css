@@ -20,6 +20,13 @@
   margin-right: -12px;
 }
 
+.head .turns [aria-disabled='true'],
+.head .turns [aria-disabled='true']:hover {
+  background: none;
+  opacity: 0.4;
+  cursor: default;
+}
+
 .text {
   color: var(--ink-soft);
   font-size: 14px;

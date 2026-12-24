@@ -74,7 +74,7 @@
   }
 }
 
-.button:is(:disabled, [aria-disabled='true']:not([aria-busy='true'])) {
+.button:disabled {
   opacity: 0.4;
   cursor: not-allowed;
 }
@@ -120,7 +120,7 @@
   }
 
   /* A tint of its own colour, so it works on any background. */
-  .plain:hover:not(:disabled, [aria-disabled='true']) {
+  .plain:hover:not(:disabled) {
     background: color-mix(in srgb, currentColor 9%, transparent);
   }
 }
