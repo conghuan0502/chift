@@ -3,7 +3,7 @@
 import { type RefObject, useRef, useSyncExternalStore } from 'react';
 import { isCovered, onUncovered } from '@/features/splash/cover';
 import { canAnimate, gsap, MOTION_OK, useGSAP } from '@/lib/gsap';
-import '@/lib/gsapPlugins/scrollTrigger';
+import { SCRUB } from '@/lib/gsapPlugins/scrollTrigger';
 import { openOnHover, restEnvelopes } from './envelopeMotion';
 import { playIdle, wobble } from './heroIdle';
 import { playLetters } from './letterMotion';
@@ -202,7 +202,7 @@ export function useHeroMotion(root: RefObject<HTMLElement | null>) {
 
         mm.add(`${MOTION_OK} and ${DESKTOP}`, () => {
           const [top, bottom] = gsap.utils.toArray<HTMLElement>('[data-row]');
-          const scrollTrigger = { trigger: hero, start: 'top top', end: 'bottom top', scrub: true };
+          const scrollTrigger = { trigger: hero, start: 'top top', end: 'bottom top', scrub: SCRUB };
           gsap.to(top, { xPercent: -5, ease: 'none', scrollTrigger });
           gsap.to(bottom, { xPercent: 5, ease: 'none', scrollTrigger });
           return spreadPile(pile, faces);

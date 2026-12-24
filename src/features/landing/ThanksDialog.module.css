@@ -1,31 +1,27 @@
 .popup {
-  width: min(460px, 100vw - 32px);
-  border-radius: 24px;
   background: var(--blue);
   color: #fff;
   text-align: center;
 }
 
-.popup > div {
+.popup > svg {
+  color: var(--white-thread);
+}
+
+.body {
   justify-items: center;
   gap: 18px;
-  padding: 44px 40px 26px;
 }
 
-.popup h2 {
-  font-size: 46px;
-}
-
-.popup::backdrop {
-  animation: dim 0.4s ease-out;
+/* The crosses that fly out of the button must not make it scroll. */
+@media (min-height: 560px) {
+  .popup .body {
+    overflow: hidden;
+  }
 }
 
 .popup :focus-visible {
   outline-color: #fff;
-}
-
-.edge {
-  color: var(--white-thread);
 }
 
 .message {
@@ -39,9 +35,7 @@
 }
 
 .thank {
-  min-height: 58px;
   padding-inline: 34px;
-  border-radius: 12px;
   font-size: 19px;
 }
 
@@ -83,30 +77,4 @@
 
 .problem {
   font-weight: 500;
-}
-
-.close:hover:not(:disabled) {
-  background: rgb(255 255 255 / 0.18);
-}
-
-@keyframes dim {
-  from {
-    opacity: 0;
-  }
-}
-
-@media (max-width: 460px) {
-  .popup > div {
-    padding: 38px 28px 22px;
-  }
-
-  .popup h2 {
-    font-size: 40px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .popup::backdrop {
-    animation: none;
-  }
 }

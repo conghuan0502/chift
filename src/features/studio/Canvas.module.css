@@ -260,7 +260,7 @@
   clip-path: inset(50%);
 }
 
-.bar button[data-warning] {
+.bar button[data-warning]:not(:hover) {
   border-color: var(--red);
   color: var(--red-deep);
 }

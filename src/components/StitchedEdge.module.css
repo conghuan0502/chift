@@ -1,0 +1,17 @@
+/* Twice, so rules for the icons next to it do not reach it. */
+.edge.edge {
+  position: absolute;
+  inset: var(--inset, 11px);
+  width: calc(100% - 2 * var(--inset, 11px));
+  max-width: none;
+  height: calc(100% - 2 * var(--inset, 11px));
+  overflow: visible;
+  pointer-events: none;
+}
+
+.seam {
+  stroke: currentColor;
+  stroke-width: var(--seam-width, 2);
+  stroke-linecap: round;
+  stroke-dasharray: var(--seam-dash, 8 7);
+}

@@ -1,0 +1,99 @@
+.window {
+  --inset: 11px;
+  --room: 16px;
+  --height: calc(100dvh - 32px);
+  width: min(480px, 100vw - 32px);
+  max-width: none;
+  max-height: var(--height);
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  background: #fff;
+  color: var(--ink);
+  overflow: hidden;
+}
+
+.window::backdrop {
+  background: rgb(23 21 22 / 0.6);
+  animation: dim 0.4s ease-out;
+}
+
+.window[data-leaving]::backdrop {
+  animation: clear 0.4s ease-in forwards;
+}
+
+.window h2 {
+  font-size: 40px;
+}
+
+.edge {
+  color: var(--red);
+}
+
+/* Keeps what is inside clear of the seam, also while it scrolls. */
+.frame {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  height: 100%;
+  max-height: var(--height);
+  padding: var(--room);
+}
+
+.body {
+  min-height: 0;
+  padding: 18px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.large {
+  --height: min(740px, 100dvh - 48px);
+  width: min(1120px, 100vw - 48px);
+  height: var(--height);
+}
+
+.large .body {
+  padding: 6px;
+  overflow: hidden;
+}
+
+@media (max-width: 860px) {
+  .large {
+    --height: 100dvh;
+    width: 100vw;
+    border-radius: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .window {
+    --inset: 7px;
+    --room: 11px;
+  }
+
+  .body {
+    padding: 14px;
+  }
+
+  .window h2 {
+    font-size: 32px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .window::backdrop {
+    animation: none;
+  }
+}
+
+@keyframes dim {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes clear {
+  to {
+    opacity: 0;
+  }
+}

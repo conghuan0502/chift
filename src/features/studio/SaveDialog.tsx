@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { type RefObject, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/Button';
 import { Dialog } from '@/components/Dialog';
+import { leaveWindow } from '@/components/windowMotion';
 import { cardSize } from '@/features/design/cards';
 import { useDesign } from '@/features/design/store';
 import { downloadFile, drawPicture } from './exportPicture';
@@ -65,7 +66,7 @@ export function SaveDialog({ svgRef, onClose }: { svgRef: RefObject<SVGSVGElemen
         {failed ? t('failed') : !picture ? t('preparing') : downloaded ? t('downloaded', { file: FILE_NAME }) : ''}
       </p>
       <div className={styles.actions}>
-        {canShare ? <Button onClick={share}>{t('share')}</Button> : <Button onClick={() => dialog.current?.close()}>{t('close')}</Button>}
+        {canShare ? <Button onClick={share}>{t('share')}</Button> : <Button onClick={() => leaveWindow(dialog.current)}>{t('close')}</Button>}
         {failed ? (
           <Button look="solid" onClick={() => setAttempt(attempt + 1)}>
             {t('retry')}

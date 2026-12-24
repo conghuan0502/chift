@@ -8,6 +8,7 @@ import { canAnimate, gsap, useGSAP } from '@/lib/gsap';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { dismiss, Notice, say } from '@/components/Notice';
 import { Opening } from '@/components/Opening';
+import { openWindow } from '@/components/windowMotion';
 import { Wordmark } from '@/components/Wordmark';
 import { SaveStatus } from '@/features/design/SaveStatus';
 import { useDesign, useDesignValue } from '@/features/design/store';
@@ -88,10 +89,7 @@ function GuideContent() {
 
   const shareDialog = useRef<HTMLDialogElement>(null);
   const openShare = () => {
-    const box = shareDialog.current;
-    if (!box || box.open) return;
-    box.showModal();
-    if (canAnimate()) gsap.from(box, { y: 24, autoAlpha: 0, duration: 0.4, clearProps: 'all' });
+    if (shareDialog.current) openWindow(shareDialog.current);
   };
 
   const holeSheet = useHoleSheet(design);
@@ -244,9 +242,9 @@ function GuideContent() {
                         <PageButton label={t('guide.downloadPhoto')} fileName="chift-photo-page.pdf" make={() => photoPagePdf(design.photo!, [t('guide.testLine')])} />
                       )}
                       {step.kind !== 'sew' && done[index] && (
-                        <button type="button" className={styles.quiet} onClick={() => setMade(step.id, false)}>
+                        <Button look="plain" className={styles.quiet} onClick={() => setMade(step.id, false)}>
                           {t('guide.notDone')}
-                        </button>
+                        </Button>
                       )}
                       {index === steps.length - 1 && (
                         <>

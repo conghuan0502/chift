@@ -39,22 +39,13 @@
 }
 
 /* The brightest thing on the table, in the yellow of the thread box. */
-.lead .cta {
-  position: relative;
-  min-height: 64px;
-  padding-inline: 32px;
+.lead .cta:not(:hover) {
   background: #f7cb62;
   color: var(--ink);
-  font-size: 18px;
 }
 
 .lead .cta:hover {
-  background: #fff;
-}
-
-.cta .seam {
-  --inset: 6px;
-  color: var(--red);
+  background: var(--ink);
 }
 
 .section :focus-visible {

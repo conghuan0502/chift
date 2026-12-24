@@ -4,6 +4,8 @@ import { useTranslations } from 'next-intl';
 import { useDeferredValue, useRef, useState } from 'react';
 import { Button } from '@/components/Button';
 import { Choice, Range } from '@/components/fields';
+import { Window } from '@/components/Window';
+import { leaveWindow, openWindow } from '@/components/windowMotion';
 import { CardArt } from '@/features/design/CardArt';
 import { CROP_RATIOS, frameFor, frameOf, photoHeight } from '@/features/design/cards';
 import { type CropFrame, maxZoom, zoomFrame, zoomOf } from '@/features/design/crop';
@@ -37,13 +39,9 @@ export function CropDialog({ photo, onClose }: { photo: Photo; onClose: () => vo
   const { contextSafe } = useGSAP(
     () => {
       const box = dialog.current;
-      if (!box || box.open) return;
-      box.showModal();
-      if (!canAnimate()) return;
-      gsap
-        .timeline({ defaults: { duration: 0.45 } })
-        .from('[data-stage]', { scale: 0.94, autoAlpha: 0, clearProps: 'all' })
-        .from('[data-tools] > *', { y: 14, autoAlpha: 0, stagger: 0.04, clearProps: 'all' }, 0.08);
+      if (!box) return;
+      openWindow(box);
+      if (canAnimate()) gsap.from('[data-tools] > *', { y: 14, autoAlpha: 0, duration: 0.45, delay: 0.3, stagger: 0.04, clearProps: 'all' });
     },
     { scope: dialog },
   );
@@ -84,23 +82,21 @@ export function CropDialog({ photo, onClose }: { photo: Photo; onClose: () => vo
     const { checkpoint, patchPhoto } = useDesign.getState();
     checkpoint();
     patchPhoto(cropPhoto(photo, crop, final));
-    dialog.current?.close();
+    leaveWindow(dialog.current);
   };
 
   const zoom = zoomOf(frame);
   return (
-    <dialog ref={dialog} className={styles.dialog} aria-labelledby="crop-title" onClose={onClose}>
+    <Window ref={dialog} size="large" stays aria-labelledby="crop-title" onClose={onClose}>
       <div className={styles.layout}>
         <div className={styles.table}>
-          <div data-stage className={styles.stage}>
+          <div className={styles.stage}>
             <CropFrameEditor photo={photo} frame={frame} keepShape={CROP_RATIOS[crop] !== undefined} onChange={change} />
           </div>
         </div>
         <div data-tools className={styles.tools}>
           <div>
-            <h2 id="crop-title" className={styles.title}>
-              {t('cropDialog.title')}
-            </h2>
+            <h2 id="crop-title">{t('cropDialog.title')}</h2>
             <p className={styles.help}>{t('cropDialog.help')}</p>
           </div>
           <Choice
@@ -126,13 +122,13 @@ export function CropDialog({ photo, onClose }: { photo: Photo; onClose: () => vo
             </p>
           </div>
           <div className={styles.actions}>
-            <Button onClick={() => dialog.current?.close()}>{t('cropDialog.cancel')}</Button>
+            <Button onClick={() => leaveWindow(dialog.current)}>{t('cropDialog.cancel')}</Button>
             <Button look="solid" onClick={apply}>
               {t('cropDialog.apply')}
             </Button>
           </div>
         </div>
       </div>
-    </dialog>
+    </Window>
   );
 }

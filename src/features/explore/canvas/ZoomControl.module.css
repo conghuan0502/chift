@@ -9,26 +9,12 @@
   background: #fff;
 }
 
-.zoom button {
-  display: grid;
-  place-items: center;
+.zoom .step {
   width: 44px;
-  height: 44px;
-  border: 0;
-  background: none;
-  transition: color 0.18s;
+  padding: 0;
 }
 
-.zoom button:hover:not(:disabled) {
-  color: var(--red);
-}
-
-.zoom button:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
-}
-
-.zoom button svg {
+.step svg {
   width: 16px;
   height: 16px;
   overflow: visible;

@@ -63,7 +63,7 @@ export function Hero() {
 
       <div data-intro className={styles.intro}>
         <p>{t('hero.intro')}</p>
-        <ButtonLink href="/studio">{t('common.designCard')}</ButtonLink>
+        <ButtonLink size="large" href="/studio">{t('common.designCard')}</ButtonLink>
       </div>
 
       <ul data-pile className={styles.pile} aria-label={t('hero.pileLabel')}>

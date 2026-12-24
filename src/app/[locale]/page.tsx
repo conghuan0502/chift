@@ -9,6 +9,7 @@ import { Layers } from '@/features/landing/Layers';
 import { Maker } from '@/features/landing/Maker';
 import { OneStitch } from '@/features/landing/OneStitch';
 import { Questions } from '@/features/landing/Questions';
+import { RiseOnScroll } from '@/features/landing/RiseOnScroll';
 import { SiteFooter } from '@/features/landing/SiteFooter';
 import { SiteHeader } from '@/features/landing/SiteHeader';
 import { Supplies } from '@/features/landing/Supplies';
@@ -21,7 +22,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     <>
       <Splash />
       <SiteHeader />
-      <main>
+      <RiseOnScroll>
         <Hero />
         <Layers />
         <WordMaker />
@@ -33,7 +34,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         <Questions />
         <Maker />
         <Closing />
-      </main>
+      </RiseOnScroll>
       <SiteFooter />
     </>
   );

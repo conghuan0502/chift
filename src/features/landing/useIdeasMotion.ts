@@ -1,9 +1,9 @@
 'use client';
 
 import type { RefObject } from 'react';
-import { gsap, MOTION_OK, useGSAP } from '@/lib/gsap';
+import { canAnimate, gsap, MOTION_OK, useGSAP } from '@/lib/gsap';
 import { MotionPathPlugin } from '@/lib/gsapPlugins/motionPath';
-import { ScrollTrigger } from '@/lib/gsapPlugins/scrollTrigger';
+import { SCRUB, ScrollTrigger } from '@/lib/gsapPlugins/scrollTrigger';
 import { SplitText } from '@/lib/gsapPlugins/splitText';
 import { tiltOnHover } from './tiltOnHover';
 
@@ -33,8 +33,8 @@ function revealTitle(title: HTMLElement) {
   });
 }
 
-/** Each card lands on the table at its own angle, then straightens. */
-function dealCards(cards: HTMLElement[]) {
+/** Each card lands on the table at its own angle, then straightens. It is sewn after that, because drawing on a card that moves makes it stutter. */
+function dealCards(cards: HTMLElement[], onLand: (index: number) => void) {
   cards.forEach((card, i) => {
     const side = i % 2 ? 1 : -1;
     gsap.from(card, {
@@ -45,6 +45,7 @@ function dealCards(cards: HTMLElement[]) {
       duration: 1.2,
       ease: 'back.out(1.25)',
       scrollTrigger: { trigger: card.parentElement, start: 'top 86%' },
+      onComplete: () => onLand(i),
     });
   });
 }
@@ -118,7 +119,7 @@ function sewThread(section: HTMLElement, cards: HTMLElement[]) {
         trigger: section,
         start: `top ${NEEDLE_LINE * 100}%`,
         end: `bottom ${NEEDLE_LINE * 100}%`,
-        scrub: 0.8,
+        scrub: SCRUB,
       },
     })
     .fromTo(path, { drawSVG: '0%' }, { drawSVG: '100%' }, 0)
@@ -126,7 +127,7 @@ function sewThread(section: HTMLElement, cards: HTMLElement[]) {
 }
 
 /** All motion of the ideas section. Without it the section is simply a wall of cards. */
-export function useIdeasMotion(root: RefObject<HTMLElement | null>) {
+export function useIdeasMotion(root: RefObject<HTMLElement | null>, onLand: (index: number) => void) {
   useGSAP(
     () => {
       const section = root.current;
@@ -137,10 +138,10 @@ export function useIdeasMotion(root: RefObject<HTMLElement | null>) {
 
       mm.add(MOTION_OK, () => {
         revealTitle(title);
-        dealCards(cards);
+        dealCards(cards, onLand);
 
         // The thread follows the layout, so it is laid out again when that changes.
-        // It takes a while to work out, so not before the section comes near.
+        // It takes a while to work out, so that is done in a quiet moment soon after the start, or at the latest when the section comes near.
         let thread: gsap.Context | null = null;
         let size = `${section.offsetWidth}x${section.offsetHeight}`;
         const relay = gsap.delayedCall(0.2, () => {
@@ -156,20 +157,22 @@ export function useIdeasMotion(root: RefObject<HTMLElement | null>) {
           if (thread) relay.restart(true);
         });
         observer.observe(section);
-        const near = new IntersectionObserver(
-          ([entry]) => {
-            if (!entry.isIntersecting) return;
-            near.disconnect();
-            thread = gsap.context(() => sewThread(section, cards));
-          },
-          { rootMargin: '100%' },
-        );
+        const lay = () => {
+          near.disconnect();
+          thread ??= gsap.context(() => sewThread(section, cards));
+        };
+        const near = new IntersectionObserver(([entry]) => entry.isIntersecting && lay(), { rootMargin: '100%' });
         near.observe(section);
+        // Safari has no idle callback, and waits for the section.
+        const quiet = window.requestIdleCallback?.(lay, { timeout: 2000 });
         return () => {
           observer.disconnect();
           near.disconnect();
+          if (quiet) window.cancelIdleCallback(quiet);
           relay.kill();
           thread?.revert();
+          // Motion was turned off halfway, so nothing is left to wait for.
+          if (!canAnimate()) cards.forEach((_, i) => onLand(i));
         };
       });
       mm.add(`${MOTION_OK} and (hover: hover)`, () => tiltOnHover(cards));

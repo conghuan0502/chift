@@ -19,11 +19,9 @@ export function useDealMotion(root: RefObject<HTMLElement | null>, onLand: (land
     () => {
       gsap.matchMedia().add(MOTION_OK, () => {
         const wall = root.current?.querySelector<HTMLElement>('[data-wall]');
-        const button = root.current?.querySelector<HTMLElement>('[data-cta]');
-        if (!wall || !button) return;
+        if (!wall) return;
         const cards = gsap.utils.toArray<HTMLElement>('[data-deal]');
         const angles = gsap.utils.wrap([-7, 4, -3, 6]);
-        const edge = button.querySelector('[data-edge]');
 
         /** Puts every card on the pile, whatever size the wall has now. */
         const stack = () => {
@@ -50,9 +48,6 @@ export function useDealMotion(root: RefObject<HTMLElement | null>, onLand: (land
             .set(card, { clearProps: 'transform,willChange' }, at + SECONDS)
             .add(() => onLand(i + 1), at + SECONDS);
         });
-        // Then the button is sewn down, which leads the eye to it.
-        gsap.set(edge, { strokeDashoffset: 1 });
-        deal.to(edge, { strokeDashoffset: 0, duration: 1.3, ease: 'sine.inOut' }, SECONDS);
 
         const restack = () => {
           if (deal.paused() && deal.time() === 0) stack();
@@ -61,14 +56,8 @@ export function useDealMotion(root: RefObject<HTMLElement | null>, onLand: (land
         ScrollTrigger.addEventListener('refresh', restack);
         ScrollTrigger.create({ trigger: wall, start: 'top 72%', once: true, onEnter: () => deal.play() });
 
-        const seam = gsap.fromTo(edge, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.8, ease: 'sine.inOut', paused: true, immediateRender: false });
-        const resew = () => {
-          if (deal.progress() === 1) seam.restart();
-        };
-        button.addEventListener('pointerenter', resew);
         return () => {
           ScrollTrigger.removeEventListener('refresh', restack);
-          button.removeEventListener('pointerenter', resew);
           // Motion was turned off halfway, so nothing is left to wait for.
           if (!canAnimate()) onLand(cards.length);
         };

@@ -1,4 +1,10 @@
 .button {
+  /* The seam that is sewn inside the edge. */
+  --inset: 4px;
+  --seam-width: 1.5;
+  --seam-dash: 6 5;
+  --corner: var(--radius);
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -6,7 +12,7 @@
   min-height: 44px;
   padding: 0 18px;
   border: 1px solid transparent;
-  border-radius: var(--radius);
+  border-radius: var(--corner);
   background: none;
   font-family: var(--font-sans);
   font-size: 15px;
@@ -14,17 +20,42 @@
   line-height: 1.2;
   text-decoration: none;
   white-space: nowrap;
-  transition: background-color 0.18s, border-color 0.18s, color 0.18s, scale 0.18s;
+  touch-action: manipulation;
+  transition: background-color 0.18s, border-color 0.18s, color 0.18s;
 }
 
-.button:active:not(:disabled) {
-  translate: 0 1px;
-  scale: 0.985;
+.large {
+  --inset: 6px;
+  --seam-width: 2;
+  --seam-dash: 8 7;
+  --corner: 12px;
+  gap: 12px;
+  min-height: 60px;
+  padding-inline: 28px;
+  font-size: 17px;
+}
+
+.edge rect {
+  rx: calc(var(--corner) - var(--inset));
+}
+
+/* Unpicked at rest. useButtonMotion sews it. */
+.edge [data-edge] {
+  stroke-dashoffset: 1;
+}
+
+.button:is(:disabled, [aria-disabled='true'], [aria-busy='true']) > .edge {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button:is(:hover, :focus-visible) > .edge [data-edge] {
+    stroke-dashoffset: 0;
+  }
 }
 
 .button[aria-busy='true'],
 .button:has(> .pending) {
-  position: relative;
   cursor: progress;
 }
 
@@ -54,25 +85,13 @@
   color: #fff;
 }
 
-.solid:hover:not(:disabled) {
-  background: var(--red);
-}
-
 .outline {
   border-color: #cfcac9;
   background: #fff;
 }
 
-.outline:hover:not(:disabled) {
-  border-color: var(--ink);
-}
-
 .plain {
-  padding-inline: 10px;
-}
-
-.plain:hover:not(:disabled) {
-  background: #f3f0ef;
+  padding-inline: 14px;
 }
 
 .light {
@@ -80,7 +99,22 @@
   color: var(--ink);
 }
 
-.light:hover {
-  background: var(--ink);
-  color: #fff;
+/* Only for a pointer that can leave again, or a tapped button would stay filled. */
+@media (hover: hover) {
+  .solid:hover:not(:disabled) {
+    background: var(--red);
+  }
+
+  .outline:hover:not(:disabled),
+  .light:hover:not(:disabled) {
+    --sewing: #fff;
+    border-color: var(--ink);
+    background: var(--ink);
+    color: #fff;
+  }
+
+  /* A tint of its own colour, so it works on any background. */
+  .plain:hover:not(:disabled) {
+    background: color-mix(in srgb, currentColor 9%, transparent);
+  }
 }

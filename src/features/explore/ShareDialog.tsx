@@ -3,6 +3,8 @@
 import { useTranslations } from 'next-intl';
 import { type FormEvent, type RefObject, useId, useRef, useState } from 'react';
 import { Button, ButtonLink } from '@/components/Button';
+import { Window } from '@/components/Window';
+import { leaveWindow } from '@/components/windowMotion';
 import { type LoadedPhoto, PhotoError, type PhotoErrorCode, readPhoto } from '@/features/studio/upload';
 import { NAME_LIMIT, NOTE_LIMIT } from './items';
 import styles from './ShareDialog.module.css';
@@ -66,23 +68,21 @@ export function ShareDialog({ ref, onClosed, backLabel }: ShareDialogProps) {
     setStatus('writing');
   };
 
-  const close = () => ref.current?.close();
+  const close = () => leaveWindow(ref.current);
 
   const explain = (code: Problem) =>
     code === 'full' || code === 'dailyLimit' || code === 'offline' || code === 'noPicture' ? t(`shareCard.errors.${code}`) : t(`photoErrors.${code}`);
 
   return (
-    <dialog
+    <Window
       ref={ref}
       data-flip-id="share-card"
-      className={styles.dialog}
       aria-labelledby={`${id}-title`}
       // What was typed stays when the window is closed by accident. A sent card starts over.
       onClose={() => {
         if (status === 'sent') setStatus('writing');
         onClosed?.();
       }}
-      onClick={(event) => event.target === ref.current && close()}
     >
       {status === 'sent' ? (
         <div className={styles.sent} role="status">
@@ -162,6 +162,6 @@ export function ShareDialog({ ref, onClosed, backLabel }: ShareDialogProps) {
           </Button>
         </form>
       )}
-    </dialog>
+    </Window>
   );
 }

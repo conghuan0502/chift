@@ -21,18 +21,7 @@
 
 .action {
   flex: none;
-  min-height: 44px;
-  margin-left: -6px;
-  padding: 0 18px 0 12px;
-  border: 0;
-  background: none;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-.action:hover {
-  color: var(--pink);
+  margin: 4px 6px 4px -8px;
 }
 
 .action:focus-visible {

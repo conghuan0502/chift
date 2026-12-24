@@ -10,7 +10,8 @@
   grid-template-columns: minmax(300px, 5fr) 7fr;
   align-items: center;
   gap: 24px;
-  height: calc(100dvh - 65px);
+  /* The small height of a phone screen, here and below. The other one changes as the address bar slides away, and everything would grow while scrolling. */
+  height: calc(100svh - 65px);
   padding-inline: var(--gutter);
   overflow: hidden;
 }
@@ -23,7 +24,7 @@
 .list {
   display: grid;
   gap: 18px;
-  margin-top: clamp(24px, 5dvh, 52px);
+  margin-top: clamp(24px, 5svh, 52px);
 }
 
 .item {
@@ -58,7 +59,7 @@
 
 .stack {
   position: relative;
-  width: min(74dvh * 1.2, 44vw);
+  width: min(74svh * 1.2, 44vw);
   aspect-ratio: 210 / 148;
   transform-style: preserve-3d;
 }
@@ -72,7 +73,8 @@
 }
 
 .stack > .base {
-  filter: var(--card-shadow);
+  border-radius: 2px;
+  box-shadow: var(--card-box-shadow);
 }
 
 @media (max-width: 820px) {
@@ -88,7 +90,7 @@
   }
 
   .stack {
-    width: min(38dvh * 1.2, 82vw);
+    width: min(38svh * 1.2, 82vw);
   }
 
   .text h2 {

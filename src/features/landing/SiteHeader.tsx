@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
+import { Button } from '@/components/Button';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { Wordmark } from '@/components/Wordmark';
 import { Link } from '@/i18n/navigation';
@@ -44,16 +45,16 @@ export function SiteHeader() {
 
       <div className={styles.end}>
         <LanguageSwitcher />
-        <button
+        <Button
           ref={toggle}
-          type="button"
+          look="plain"
           className={styles.toggle}
           aria-expanded={open}
           aria-controls="site-menu"
           onClick={() => setOpen((was) => !was)}
         >
           {t('nav.menu')}
-        </button>
+        </Button>
       </div>
 
       <nav ref={panel} id="site-menu" aria-label={t('nav.main')} className={styles.panel}>

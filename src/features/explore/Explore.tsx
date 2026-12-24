@@ -6,7 +6,6 @@ import { ButtonLink } from '@/components/Button';
 import { CardArt } from '@/features/design/CardArt';
 import { cardSize } from '@/features/design/cards';
 import { type ExploreId, exploreIdeasFor } from '@/features/design/ideas';
-import { StitchedEdge } from '@/features/landing/StitchedEdge';
 import styles from './Explore.module.css';
 import { ExploreDialog } from './ExploreDialog';
 import { useDealMotion } from './useDealMotion';
@@ -28,11 +27,10 @@ export function Explore() {
   return (
     <section ref={root} id="explore" className={styles.section} aria-labelledby="explore-title">
       <div className={styles.top}>
-        <h2 id="explore-title">{t('explore.title')}</h2>
-        <div className={styles.lead}>
+        <h2 data-rise id="explore-title">{t('explore.title')}</h2>
+        <div data-rise className={styles.lead}>
           <p>{t('explore.lead')}</p>
-          <ButtonLink data-cta href="/explore" className={styles.cta}>
-            <StitchedEdge radius={3} className={styles.seam} />
+          <ButtonLink size="large" href="/explore" className={styles.cta}>
             {t('explore.openPage')}
           </ButtonLink>
         </div>

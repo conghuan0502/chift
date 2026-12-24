@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
 import { Button } from '@/components/Button';
+import { openWindow } from '@/components/windowMotion';
 import { canAnimate, gsap, useGSAP } from '@/lib/gsap';
 import { Flip } from '@/lib/gsapPlugins/flip';
 import { HEART_BOX, HEART_LEGS } from './heart';
@@ -53,8 +54,10 @@ export function ShareCard() {
     const box = dialog.current;
     if (!box || box.open) return;
     const from = Flip.getState(card.current);
-    box.showModal();
-    if (!canAnimate()) return;
+    openWindow(box, { from: slot.current, enter: () => unfold(box, from) });
+  });
+
+  const unfold = contextSafe((box: HTMLDialogElement, from: Flip.FlipState) => {
     gsap.set(slot.current, { autoAlpha: 0 });
     flight.current = gsap
       .timeline({ onComplete: land })

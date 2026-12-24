@@ -3,11 +3,13 @@
 import { useTranslations } from 'next-intl';
 import { type CSSProperties, type KeyboardEvent, useRef } from 'react';
 import { Button, ButtonLink } from '@/components/Button';
+import { Window } from '@/components/Window';
+import { leaveWindow, openWindow } from '@/components/windowMotion';
 import { CardArt } from '@/features/design/CardArt';
 import { cardSize } from '@/features/design/cards';
 import type { Design } from '@/features/design/types';
 import { threadOf } from '@/features/stitch/threads';
-import { canAnimate, gsap, useGSAP } from '@/lib/gsap';
+import { gsap, useGSAP } from '@/lib/gsap';
 import { Flip } from '@/lib/gsapPlugins/flip';
 import styles from './ExploreDialog.module.css';
 import { type ExploreItem, isShared, pictureOf } from './items';
@@ -81,19 +83,28 @@ export function ExploreDialog({ items, opened, onOpen, thumbOf }: ExploreDialogP
   const t = useTranslations();
   const titleOf = useItemTitle();
   const dialog = useRef<HTMLDialogElement>(null);
+  /** The card that is shown now, which may not be the one that was opened. */
+  const shown = useRef(opened);
   const index = items.findIndex(({ id }) => id === opened);
   const item = items[index];
 
   useGSAP(
     () => {
+      shown.current = opened;
       const box = dialog.current;
       if (!box || !opened || box.open) return;
       const small = thumbOf(opened)?.querySelector('[data-flip-id]');
       const from = small && Flip.getState(small);
-      box.showModal();
-      if (!from || !canAnimate()) return;
-      Flip.from(from, { targets: box.querySelector('[data-flip-id]'), duration: 0.65, ease: 'power3.inOut', scale: true });
-      gsap.from('[data-text]', { x: 24, autoAlpha: 0, duration: 0.5, delay: 0.3, clearProps: 'all' });
+      const thumb = () => (shown.current ? thumbOf(shown.current) : null);
+      if (!from) {
+        openWindow(box, { from: thumb });
+        return;
+      }
+      const enter = () => {
+        Flip.from(from, { targets: box.querySelector('[data-flip-id]'), duration: 0.65, ease: 'power3.inOut', scale: true });
+        gsap.from('[data-text]', { x: 24, autoAlpha: 0, duration: 0.5, delay: 0.3, clearProps: 'all' });
+      };
+      openWindow(box, { from: thumb, enter });
     },
     { scope: dialog, dependencies: [opened] },
   );
@@ -112,14 +123,7 @@ export function ExploreDialog({ items, opened, onOpen, thumbOf }: ExploreDialogP
   };
 
   return (
-    <dialog
-      ref={dialog}
-      className={styles.dialog}
-      aria-labelledby="design-title"
-      onClose={onClose}
-      onKeyDown={onKeyDown}
-      onClick={(event) => event.target === dialog.current && dialog.current.close()}
-    >
+    <Window ref={dialog} size="large" className={styles.dialog} aria-labelledby="design-title" onClose={onClose} onKeyDown={onKeyDown}>
       {item && (
         <div className={styles.layout}>
           <div className={`${styles.table} squared`}>
@@ -132,12 +136,12 @@ export function ExploreDialog({ items, opened, onOpen, thumbOf }: ExploreDialogP
             </div>
           </div>
           <div className={styles.side}>
-            <Button look="plain" className={styles.close} onClick={() => dialog.current?.close()}>
+            <Button look="plain" className={styles.close} onClick={() => leaveWindow(dialog.current)}>
               {t('common.close')}
             </Button>
             <div data-text className={styles.text}>
               <div aria-live="polite">
-                <h3 id="design-title">{titleOf(item)}</h3>
+                <h2 id="design-title">{titleOf(item)}</h2>
                 {isShared(item) ? item.note && <p>{item.note}</p> : <p>{t(`ideas.items.${item.id}.note`)}</p>}
               </div>
               {!isShared(item) && <Recipe design={item.design} />}
@@ -152,6 +156,6 @@ export function ExploreDialog({ items, opened, onOpen, thumbOf }: ExploreDialogP
           </div>
         </div>
       )}
-    </dialog>
+    </Window>
   );
 }
