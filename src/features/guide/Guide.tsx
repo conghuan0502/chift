@@ -2,8 +2,8 @@
 
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Button, ButtonLink } from '@/components/Button';
-import { DownloadIcon } from '@/components/icons';
+import { Button, ButtonLink, IconButton } from '@/components/Button';
+import { DownloadIcon, PencilIcon, PrintIcon } from '@/components/icons';
 import { canAnimate, gsap, useGSAP } from '@/lib/gsap';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { dismiss, Notice, say } from '@/components/Notice';
@@ -184,14 +184,14 @@ function GuideContent() {
           </div>
           <div className={styles.actions}>
             <LanguageSwitcher />
-            <Button look="plain" className={styles.print} {...sheetButton(() => window.print())}>
-              {t('guide.printSheet')}
-            </Button>
-            <Button look="plain" title={t('guide.downloadSheet')} className={styles.download} {...sheetButton(downloadSheet)}>
+            <IconButton look="plain" label={t('guide.printSheet')} className={styles.print} {...sheetButton(() => window.print())}>
+              <PrintIcon />
+            </IconButton>
+            <IconButton look="plain" label={t('guide.downloadSheet')} {...sheetButton(downloadSheet)}>
               <DownloadIcon />
-              <span>{t('guide.downloadSheet')}</span>
-            </Button>
+            </IconButton>
             <ButtonLink look="outline" href="/studio">
+              <PencilIcon />
               {t('guide.editDesign')}
             </ButtonLink>
           </div>

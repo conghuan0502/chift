@@ -74,7 +74,7 @@
   }
 }
 
-.button:disabled {
+.button:is(:disabled, [aria-disabled='true']:not([aria-busy='true'])) {
   opacity: 0.4;
   cursor: not-allowed;
 }
@@ -99,6 +99,12 @@
   color: var(--ink);
 }
 
+.icon {
+  flex: none;
+  width: 44px;
+  padding-inline: 0;
+}
+
 /* Only for a pointer that can leave again, or a tapped button would stay filled. */
 @media (hover: hover) {
   .solid:hover:not(:disabled) {
@@ -114,7 +120,7 @@
   }
 
   /* A tint of its own colour, so it works on any background. */
-  .plain:hover:not(:disabled) {
+  .plain:hover:not(:disabled, [aria-disabled='true']) {
     background: color-mix(in srgb, currentColor 9%, transparent);
   }
 }

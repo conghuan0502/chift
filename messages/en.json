@@ -15,6 +15,10 @@
     "close": "Close",
     "roomLeft": "{count, plural, =0 {No room for more} one {# character left} other {# characters left}}"
   },
+  "carousel": {
+    "previous": "Show earlier ones",
+    "next": "Show more"
+  },
   "saveStatus": {
     "saving": "Saving…",
     "saved": "Saved in this browser",
@@ -186,6 +190,8 @@
     "title": "Make one for somebody"
   },
   "studio": {
+    "showTools": "Show tools",
+    "hideTools": "Hide tools",
     "start": "Start stitching",
     "continue": "Keep stitching",
     "needStitches": "Add some words or a shape first, then you can start stitching.",

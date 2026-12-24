@@ -15,6 +15,10 @@
     "close": "Đóng",
     "roomLeft": "{count, plural, =0 {Hết chỗ rồi} other {Còn # ký tự}}"
   },
+  "carousel": {
+    "previous": "Xem phần trước",
+    "next": "Xem thêm"
+  },
   "saveStatus": {
     "saving": "Đang lưu…",
     "saved": "Đã lưu trong trình duyệt này",
@@ -186,6 +190,8 @@
     "title": "Làm phát chứ nhể?"
   },
   "studio": {
+    "showTools": "Hiện công cụ",
+    "hideTools": "Ẩn công cụ",
     "start": "Bắt đầu thêu",
     "continue": "Thêu tiếp",
     "needStitches": "Bạn thêm chữ hoặc hình trước, rồi bắt đầu thêu nhé.",

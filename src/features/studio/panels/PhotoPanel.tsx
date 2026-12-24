@@ -1,8 +1,9 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { Button } from '@/components/Button';
+import { IconButton } from '@/components/Button';
 import { Choice, Range } from '@/components/fields';
+import { CentreIcon, ColorIcon, CropIcon, FrameIcon, MonoIcon, RemoveIcon } from '@/components/icons';
 import { cardSize, frameFor, frameOf, photoHeight } from '@/features/design/cards';
 import { useDesign } from '@/features/design/store';
 import type { PhotoCrop } from '@/features/design/types';
@@ -12,6 +13,8 @@ import { resizeFromCenter } from '../geometry';
 import styles from './panels.module.css';
 
 const CROPS: PhotoCrop[] = ['original', 'square', 'portrait', 'landscape'];
+/** A little off the real proportions, so tall and wide are easy to tell apart. The whole photo has its own. */
+const SHAPES: Partial<Record<PhotoCrop, number>> = { square: 1, portrait: 0.7, landscape: 1.42 };
 
 interface PhotoPanelProps {
   onPick: () => void;
@@ -57,6 +60,17 @@ export function PhotoPanel({ onPick, onCrop, dropping, opening, error }: PhotoPa
       </div>
       {photo && (
         <>
+          <div role="group" aria-label={tStudio('bar.label', { name: tStudio('tabs.photo') })} className={styles.row}>
+            <IconButton label={t('adjust')} aria-haspopup="dialog" onClick={onCrop}>
+              <CropIcon />
+            </IconButton>
+            <IconButton label={t('centre')} onClick={centrePhoto}>
+              <CentreIcon />
+            </IconButton>
+            <IconButton label={t('remove')} onClick={removePhoto}>
+              <RemoveIcon />
+            </IconButton>
+          </div>
           <Range
             label={t('width')}
             display={`${Math.round(photo.width)} × ${Math.round(photoHeight(photo))} mm`}
@@ -70,34 +84,30 @@ export function PhotoPanel({ onPick, onCrop, dropping, opening, error }: PhotoPa
               patchPhoto({ x: box.x, y: box.y, width: box.width });
             }}
           />
-          <div className={styles.crop}>
-            <Choice
-              legend={t('crop')}
-              note={photo.crop === 'free' ? t('crops.free') : undefined}
-              options={CROPS.map((value) => ({ value, label: t(`crops.${value}`) }))}
-              value={photo.crop}
-              onChange={setCrop}
-            />
-            <Button onClick={onCrop}>{t('adjust')}</Button>
-          </div>
+          <Choice
+            legend={t('crop')}
+            look="shapes"
+            note={photo.crop === 'free' ? t('crops.free') : undefined}
+            options={CROPS.map((value) => ({
+              value,
+              label: t(`crops.${value}`),
+              preview: <FrameIcon ratio={SHAPES[value] ?? photo.ratio} picture={value === 'original'} />,
+            }))}
+            value={photo.crop}
+            onChange={setCrop}
+          />
           <Choice
             legend={t('printIn')}
             value={photo.mono ? 'mono' : 'color'}
             options={[
-              { value: 'mono', label: t('mono') },
-              { value: 'color', label: t('color') },
+              { value: 'mono', label: t('mono'), preview: <MonoIcon /> },
+              { value: 'color', label: t('color'), preview: <ColorIcon /> },
             ]}
             onChange={(value) => {
               checkpoint();
               patchPhoto({ mono: value === 'mono' });
             }}
           />
-          <div className={styles.row}>
-            <Button onClick={centrePhoto}>{t('centre')}</Button>
-            <Button look="plain" onClick={removePhoto}>
-              {t('remove')}
-            </Button>
-          </div>
         </>
       )}
     </>

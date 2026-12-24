@@ -1,0 +1,40 @@
+.tip {
+  position: fixed;
+  inset: 0 auto auto 0;
+  width: max-content;
+  max-width: min(260px, calc(100vw - 12px));
+  margin: 0;
+  padding: 6px 10px;
+  overflow: visible;
+  border: 0;
+  border-radius: 7px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.35;
+  pointer-events: none;
+}
+
+.tip kbd {
+  margin-left: 8px;
+  color: #cfcac9;
+  font: inherit;
+  font-size: 13px;
+}
+
+.tip kbd:empty {
+  display: none;
+}
+
+/* Colours are replaced in this mode, so an edge has to set it apart. */
+@media (forced-colors: active) {
+  .tip {
+    border: 1px solid;
+  }
+}
+
+@media print {
+  .tip {
+    display: none;
+  }
+}

@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/Button';
 import { Tick } from '@/components/fields';
+import { DownloadIcon, PrintIcon, RetryIcon } from '@/components/icons';
 import { useDesign } from '@/features/design/store';
 import styles from './Guide.module.css';
 import { LINE_MEASURED } from './steps';
@@ -27,14 +28,19 @@ export function HoleSheetStep({ body: [print, pierce], sheet, failed, retry, onD
       {failed ? (
         <div className={styles.failed} role="alert">
           <p>{t('sheetFailed')}</p>
-          <Button onClick={retry}>{t('tryAgain')}</Button>
+          <Button onClick={retry}>
+            <RetryIcon />
+            {t('tryAgain')}
+          </Button>
         </div>
       ) : (
         <div className={styles.sheetActions}>
           <Button onClick={() => window.print()} busy={!sheet}>
+            <PrintIcon />
             {t('printSheet')}
           </Button>
           <Button onClick={onDownload} busy={!sheet}>
+            <DownloadIcon />
             {t('downloadSheet')}
           </Button>
         </div>

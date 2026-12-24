@@ -1,7 +1,7 @@
 .studio {
   position: relative;
   display: grid;
-  grid-template: 'header header' auto 'side canvas' minmax(0, 1fr) / 384px minmax(0, 1fr);
+  grid-template: 'header header' auto 'side canvas' minmax(0, 1fr) / auto minmax(0, 1fr);
   height: 100dvh;
 }
 
@@ -43,16 +43,51 @@
 
 .side {
   grid-area: side;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  display: flex;
   min-height: 0;
   border-right: 1px solid var(--line);
   background: #fff;
 }
 
+/* Always there, so the tools can be put away and found again. */
+.rail {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 92px;
+  padding-bottom: 12px;
+}
+
+.fold {
+  align-self: center;
+  color: var(--ink-soft);
+}
+
+.tools {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  width: 348px;
+  min-width: 0;
+  min-height: 0;
+  border-left: 1px solid var(--line);
+}
+
 /* The way through a first card comes above the tools. */
-.studio[data-tour] .side {
-  grid-template-rows: auto auto minmax(0, 1fr);
+.studio[data-tour] .tools {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+@media (min-width: 861px) {
+  .side[data-folded] .tools {
+    display: none;
+  }
+}
+
+@media (max-width: 1100px) {
+  .tools {
+    width: 316px;
+  }
 }
 
 .studio[data-tour='start'] .actions > :last-child {
@@ -76,30 +111,35 @@
 .tabs {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  padding: 0 20px;
-  border-bottom: 1px solid var(--line);
 }
 
 .tab {
   display: grid;
   align-content: center;
-  gap: 1px;
+  justify-items: center;
   min-width: 0;
-  min-height: 62px;
+  height: 88px;
   padding: 0 4px;
   border: 0;
   background: none;
   color: var(--ink-soft);
+  font-size: 15px;
   font-weight: 500;
   line-height: 1.3;
+  transition: background-color 0.18s, color 0.18s;
+}
+
+.tab svg {
+  margin-bottom: 5px;
+  transition: scale 0.25s cubic-bezier(0.3, 1.6, 0.6, 1);
 }
 
 /* What is there now, so the other tabs need not be opened to find out. */
 .tabNote {
+  max-width: 100%;
   overflow: hidden;
   color: var(--ink-soft);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 400;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -111,24 +151,35 @@
 }
 
 .tab:hover {
+  background: #f7f5f4;
   color: var(--ink);
+}
+
+.tab:active svg {
+  scale: 0.88;
+}
+
+.tab:focus-visible {
+  outline-offset: -3px;
 }
 
 /* One line that slides to the open tab. */
 .tabs::after {
   content: '';
   position: absolute;
-  bottom: -1px;
-  left: 20px;
-  width: calc((100% - 40px) / 3);
-  height: 2px;
+  top: 0;
+  right: -1px;
+  width: 2px;
+  height: calc(100% / 3);
   background: var(--ink);
-  translate: calc(var(--tab) * 100%);
+  translate: 0 calc(var(--tab) * 100%);
   transition: translate 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tabs::after {
+  .tabs::after,
+  .tab,
+  .tab svg {
     transition: none;
   }
 }
@@ -183,33 +234,65 @@
   }
 
   .side {
+    flex-direction: column;
     border-top: 1px solid var(--line);
     border-right: 0;
   }
 
+  .rail {
+    display: block;
+    width: auto;
+    padding: 0 14px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  /* The card has its own part of the screen here. */
+  .rail .fold {
+    display: none;
+  }
+
+  .tools {
+    flex: 1;
+    width: auto;
+    border-left: 0;
+  }
+
   /* The tools keep some room on a short screen, and all of this scrolls instead of the page. */
-  .studio[data-tour] .side {
-    grid-template-rows: auto auto minmax(120px, 1fr);
+  .studio[data-tour] .tools {
+    grid-template-rows: auto minmax(120px, 1fr);
     overflow-y: auto;
+  }
+
+  .tabs {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .tab {
+    grid-template-columns: auto minmax(0, auto);
+    justify-content: center;
+    justify-items: start;
+    column-gap: 8px;
+    height: 56px;
+  }
+
+  .tab svg {
+    grid-row: span 2;
+    align-self: center;
+    margin: 0;
+  }
+
+  .tabs::after {
+    top: auto;
+    right: auto;
+    bottom: -1px;
+    left: 0;
+    width: calc(100% / 3);
+    height: 2px;
+    translate: calc(var(--tab) * 100%);
   }
 
   .actions {
     gap: 0;
-  }
-
-  /* The buttons keep their names for screen readers. */
-  .label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-
-  .actions button {
-    position: relative;
-    min-width: 44px;
-    padding-inline: 0;
   }
 
   /* The header is full, so this moves to the corner of the canvas. */
@@ -246,7 +329,7 @@
   }
 
   .actions button {
-    min-width: 40px;
+    width: 40px;
   }
 
   .actions > :last-child {
@@ -265,7 +348,16 @@
   }
 
   .actions button {
-    min-width: 38px;
+    width: 38px;
+  }
+
+  .tab svg {
+    display: none;
+  }
+
+  .tab {
+    grid-template-columns: minmax(0, auto);
+    justify-items: center;
   }
 
   /* Undo is closer to the left here. */

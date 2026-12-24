@@ -70,7 +70,7 @@ export function ShapePicker({ group, onGroup }: ShapePickerProps) {
                 type="button"
                 className={styles.motif}
                 aria-label={t('stitchPanel.addMotif', { name: name.toLowerCase() })}
-                title={name}
+                data-tip={name}
                 onPointerEnter={(event) => event.pointerType === 'mouse' && setPointed(id)}
                 onPointerLeave={() => setPointed(null)}
                 onClick={() => void addMotif(id)}

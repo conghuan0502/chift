@@ -217,7 +217,11 @@
 .bar {
   position: absolute;
   display: flex;
-  gap: 6px;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid #cfcac9;
+  border-radius: calc(var(--radius) + 3px);
+  background: #fff;
 }
 
 .bar[data-place='side'] {
@@ -233,36 +237,15 @@
 }
 
 .bar[data-place='bottom'] {
-  bottom: 8px;
+  bottom: 4px;
 }
 
 .bar[data-place='top'] {
-  top: 8px;
+  top: 4px;
 }
 
-.bar button {
-  justify-content: start;
-  min-width: 44px;
-  padding-inline: 12px 16px;
-  font-size: 14px;
-}
-
-.bar:not([data-words]) button {
-  padding-inline: 11px;
-}
-
-/* The buttons keep their names for screen readers. */
-.bar:not([data-words]) button span {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-
-.bar button[data-warning]:not(:hover) {
-  border-color: var(--red);
-  color: var(--red-deep);
+.bar button[data-warning] {
+  color: var(--red);
 }
 
 @media (prefers-reduced-motion: reduce) {

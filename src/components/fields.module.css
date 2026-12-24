@@ -46,7 +46,10 @@
 
 :is(.segments, .grid) .option {
   display: grid;
+  grid-auto-flow: column;
+  place-content: center;
   place-items: center;
+  gap: 8px;
   min-height: 44px;
   padding: 4px 6px;
   border: 1px solid #cfcac9;
@@ -317,6 +320,7 @@
 }
 
 .shapes .option svg {
+  place-self: center;
   max-width: 100%;
 }
 

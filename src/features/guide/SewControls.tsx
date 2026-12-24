@@ -2,9 +2,9 @@
 
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
-import { Button } from '@/components/Button';
+import { Button, IconButton } from '@/components/Button';
 import { Choice, Range } from '@/components/fields';
-import { PauseIcon, PlayIcon } from '@/components/icons';
+import { AllDoneIcon, BackIcon, CloseUpIcon, ForwardIcon, PauseIcon, PlayIcon, RetryIcon, RowBackIcon, RowNextIcon, WholeIcon } from '@/components/icons';
 import { say } from '@/components/Notice';
 import type { Translator } from '@/i18n/translator';
 import { patternName } from '@/features/design/names';
@@ -43,7 +43,10 @@ export function SewControls(props: SewControlsProps) {
     return (
       <div className={styles.failed} role="alert">
         <p>{t('patternFailed')}</p>
-        <Button onClick={retry}>{t('tryAgain')}</Button>
+        <Button onClick={retry}>
+          <RetryIcon />
+          {t('tryAgain')}
+        </Button>
       </div>
     );
   }
@@ -108,30 +111,30 @@ function Controls({ pattern, chart, onFrame, onCount, view, onView }: SewControl
       </div>
 
       <SewingHint playing={playing} />
-      <div className={styles.player}>
-        <Button onClick={() => goToRun(finished ? runs.length - 1 : index - 1)} disabled={count === 0}>
-          {t('guide.previousRow')}
-        </Button>
-        <Button look={finished ? 'outline' : 'solid'} onClick={toggle}>
-          {playing ? <PauseIcon /> : <PlayIcon />}
-          {playing ? t('guide.pause') : finished ? t('guide.replay') : t('guide.play')}
-        </Button>
-        <Button onClick={() => goToRun(index + 1)} disabled={finished}>
-          {t('guide.nextRow')}
-        </Button>
-      </div>
-
-      <div className={`${styles.player} ${styles.moves}`}>
-        <Button onClick={() => step(-1)} disabled={count === 0}>
-          {t('guide.previousStitch')}
-        </Button>
-        <p>
+      {/* Like the buttons of a player: a row further out, a stitch closer in. */}
+      <div>
+        <div className={styles.player}>
+          <IconButton label={t('guide.previousRow')} onClick={() => goToRun(finished ? runs.length - 1 : index - 1)} disabled={count === 0}>
+            <RowBackIcon />
+          </IconButton>
+          <IconButton label={t('guide.previousStitch')} onClick={() => step(-1)} disabled={count === 0}>
+            <BackIcon />
+          </IconButton>
+          <Button look={finished ? 'outline' : 'solid'} onClick={toggle}>
+            {playing ? <PauseIcon /> : finished ? <RetryIcon /> : <PlayIcon />}
+            {playing ? t('guide.pause') : finished ? t('guide.replay') : t('guide.play')}
+          </Button>
+          <IconButton label={t('guide.nextStitch')} onClick={() => step(1)} disabled={finished}>
+            <ForwardIcon />
+          </IconButton>
+          <IconButton label={t('guide.nextRow')} onClick={() => goToRun(index + 1)} disabled={finished}>
+            <RowNextIcon />
+          </IconButton>
+        </div>
+        <p className={styles.stitch}>
           {!finished &&
             t(crossing ? 'guide.crossing' : 'guide.diagonal', { step: count - start - (crossing ? length : 0) + 1, total: length })}
         </p>
-        <Button onClick={() => step(1)} disabled={finished}>
-          {t('guide.nextStitch')}
-        </Button>
       </div>
 
       <div>
@@ -146,6 +149,7 @@ function Controls({ pattern, chart, onFrame, onCount, view, onView }: SewControl
         />
         {/* It keeps its place when everything is stitched, so nothing below it jumps. */}
         <Button look="plain" className={styles.quiet} onClick={markAll} disabled={finished}>
+          <AllDoneIcon />
           {t('guide.markStitched')}
         </Button>
       </div>
@@ -153,14 +157,14 @@ function Controls({ pattern, chart, onFrame, onCount, view, onView }: SewControl
       <div className={styles.options}>
         <Choice<StageView>
           legend={t('guide.view')}
+          look="icons"
           value={view}
           options={[
-            { value: 'close', label: t('guide.close') },
-            { value: 'card', label: t('guide.whole') },
+            { value: 'close', label: t('guide.close'), preview: <CloseUpIcon /> },
+            { value: 'card', label: t('guide.whole'), preview: <WholeIcon /> },
           ]}
           onChange={onView}
         />
-        <p className={styles.hint}>{t('guide.zoomHint')}</p>
         <Choice<Speed>
           legend={t('guide.speed')}
           value={speed}
@@ -172,6 +176,7 @@ function Controls({ pattern, chart, onFrame, onCount, view, onView }: SewControl
           onChange={setSpeed}
         />
       </div>
+      <p className={styles.hint}>{t('guide.zoomHint')}</p>
     </>
   );
 }

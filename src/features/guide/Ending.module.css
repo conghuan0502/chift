@@ -29,14 +29,6 @@
   color: var(--red);
 }
 
-.ideas {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  width: 100%;
-  margin-top: 6px;
-}
-
 .idea {
   display: grid;
   place-items: center;
