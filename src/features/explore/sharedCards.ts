@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import * as blob from '@vercel/blob';
 import sharp from 'sharp';
+import { usesBlob } from '../../lib/blob.ts';
 import { blobFiles, diskFiles, type Folder } from './cardFiles.ts';
 import { NAME_LIMIT, NOTE_LIMIT, type SharedCard } from './items.ts';
 import { takeShare } from './shareLimit.ts';
@@ -13,8 +14,6 @@ import { takeShare } from './shareLimit.ts';
  * With a Vercel Blob store connected they are kept there, which Vercel needs, as it does not let
  * the app write files. Without one they are kept on disk, one folder each, in data/cards.
  */
-export const usesBlob = Boolean(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID);
-
 const files = usesBlob
   ? blobFiles(blob)
   : diskFiles(path.join(/* turbopackIgnore: true */ process.env.CARDS_DIR ?? path.join(process.cwd(), 'data', 'cards')));

@@ -163,6 +163,13 @@
     "cardLabel": "Thiệp thêu chữ cái R và D trên ảnh đôi tay đeo nhẫn",
     "sheetLabel": "Hai chữ cái đó trên tờ mẫu lỗ"
   },
+  "stitchers": {
+    "title": "Mọi người đang thêu gì?",
+    "lead": "Vài bài đăng Chift thích trên Instagram và Threads. Bấm vào tên để xem thêm tác phẩm của họ.",
+    "on": "trên {platform}",
+    "open": "Mở bài này trên {platform}",
+    "frame": "Bài đăng của {account} trên {platform}"
+  },
   "questions": {
     "title": "Có thể bạn đang thắc mắc",
     "send": { "ask": "Chift có gửi gì cho mình không?", "answer": "Không, bạn tự tay làm hết. Bạn thiết kế thiệp tại đây, in ảnh và tờ mẫu lỗ, rồi tự chuẩn bị bìa, kim và chỉ." },
@@ -505,17 +512,53 @@
     }
   },
   "review": {
-    "title": "Duyệt thiệp",
+    "title": "Duyệt nội dung",
+    "parts": "Các phần của trang này",
     "password": "Mật khẩu",
     "wrong": "Mật khẩu không đúng.",
     "signIn": "Đăng nhập",
     "signOut": "Đăng xuất",
     "waiting": "Đang chờ",
-    "shown": "Trên trang Khám phá",
-    "none": "Không có thiệp nào.",
+    "waitingLead": "Thiệp mọi người gửi đến. Chỉ mình bạn thấy cho đến khi bạn duyệt.",
+    "waitingNone": "Không có thiệp nào đang chờ.",
+    "shown": "Trên Khám phá",
+    "shownLead": "Ai cũng thấy những thiệp này trên trang Khám phá. Thiệp bị gỡ sẽ quay lại mục Đang chờ.",
+    "shownNone": "Chưa có thiệp nào được chia sẻ trên Khám phá.",
+    "posts": "Bài đăng ở trang chủ",
+    "postsLead": "Các bài này lướt qua ở phần “Mọi người đang thêu gì?”, theo đúng thứ tự dưới đây. Thay đổi sẽ hiện ngay trên trang chủ.",
+    "postsNone": "Chưa có bài nào. Khi chưa có bài, trang chủ sẽ ẩn phần này.",
+    "postsFull": "Đã đủ {count} bài, nhiều nhất mà trang có thể hiện. Hãy bỏ bớt một bài để thêm bài khác.",
+    "seePosts": "Xem trên trang chủ",
+    "nameless": "Không để tên",
+    "full": "Mở ảnh lớn: {name}",
     "approve": "Duyệt",
+    "approved": "Thiệp đã lên trang Khám phá.",
+    "takeDown": "Gỡ khỏi Khám phá",
+    "takenDown": "Thiệp đã quay lại mục Đang chờ.",
     "remove": "Xóa",
     "confirmRemove": "Xóa vĩnh viễn",
-    "takeDown": "Gỡ khỏi trang"
+    "removed": "Đã xóa thiệp.",
+    "keep": "Giữ lại",
+    "cancel": "Hủy",
+    "failed": "Chưa lưu được. Bạn thử lại nhé.",
+    "undone": "Đã hoàn tác.",
+    "link": "Liên kết bài đăng TikTok, Instagram hoặc Threads",
+    "account": "Tên tài khoản",
+    "accountWhy": "Liên kết Instagram không cho biết bài của ai, nên bạn hãy nhập tên tài khoản.",
+    "add": "Thêm bài",
+    "added": "Bài đã có trên trang chủ.",
+    "change": "Đổi",
+    "changeLink": "Đổi liên kết",
+    "changed": "Đã thay bài.",
+    "earlier": "Chuyển lên trước",
+    "later": "Chuyển ra sau",
+    "moved": "Giờ là bài số {place} trong {count} bài.",
+    "removePost": "Bỏ bài này",
+    "postRemoved": "Đã bỏ bài khỏi trang chủ.",
+    "problem": {
+      "link": "Không tìm thấy bài đăng trong liên kết này. Hãy mở bài đó, chọn Chia sẻ rồi sao chép liên kết.",
+      "account": "Nhập tên tài khoản đúng như trên Instagram, không có dấu cách.",
+      "twice": "Bài này đã có trên trang chủ."
+    }
   }
 }

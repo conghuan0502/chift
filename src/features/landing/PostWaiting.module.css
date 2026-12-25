@@ -1,0 +1,128 @@
+/* Lies over the post until that is there. */
+.waiting {
+  --sewing-bottom: 16px;
+  --sewing-side: 24px;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+}
+
+.waiting > a {
+  padding: 12px 24px 40px;
+  text-align: center;
+}
+
+.layout {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.layout i {
+  display: block;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.sewn {
+  display: block;
+  overflow: visible;
+}
+
+/* A dark screen with a play button and the row of buttons on the right. */
+.TikTok {
+  --sewing: var(--white-thread);
+  background: #161416;
+  color: var(--white-thread);
+}
+
+.TikTok .sewn {
+  position: absolute;
+  top: 54%;
+  left: 50%;
+  width: 30%;
+  translate: -42% -50%;
+}
+
+.rail {
+  position: absolute;
+  right: 14px;
+  bottom: 0;
+  display: grid;
+  gap: 18px;
+  opacity: 0.32;
+}
+
+/* A name above a square photo. */
+.Instagram {
+  color: var(--red);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 54px;
+  padding-inline: 12px;
+  color: var(--pink);
+}
+
+.head b,
+.words b {
+  height: 9px;
+  border-radius: 5px;
+  background: currentColor;
+}
+
+.head b {
+  width: 42%;
+}
+
+.photo {
+  display: grid;
+  place-items: center;
+  max-height: calc(100% - 54px);
+  aspect-ratio: 1;
+  background: var(--pink);
+}
+
+.photo .sewn {
+  width: 46%;
+}
+
+/* A few lines of text next to a face. */
+.Threads .layout {
+  display: flex;
+  gap: 14px;
+  padding: 22px 20px;
+  color: #d5dfe6;
+}
+
+.words {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: 15px;
+  padding-top: 12px;
+}
+
+/* Running stitches. */
+.words b {
+  height: 4px;
+  border-radius: 0;
+  background: repeating-linear-gradient(90deg, var(--red) 0 13px, transparent 13px 20px);
+}
+
+.words b:first-child {
+  width: 46%;
+}
+
+.words b:last-child {
+  width: 68%;
+}

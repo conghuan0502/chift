@@ -163,6 +163,13 @@
     "cardLabel": "A card with the initials R and D stitched over a photo of two hands with rings",
     "sheetLabel": "The same initials as a sheet of dots"
   },
+  "stitchers": {
+    "title": "What people are stitching",
+    "lead": "Posts we like from Instagram and Threads. Follow a name to see more of their work.",
+    "on": "on {platform}",
+    "open": "Open this post on {platform}",
+    "frame": "Post by {account} on {platform}"
+  },
   "questions": {
     "title": "Questions before you start",
     "send": { "ask": "Will you send me anything?", "answer": "No, you make it all yourself. Design the card here, print the photo and the hole sheet, and use your own card, needle and thread." },
@@ -505,17 +512,53 @@
     }
   },
   "review": {
-    "title": "Review cards",
+    "title": "Review",
+    "parts": "Parts of this page",
     "password": "Password",
     "wrong": "That is not the password.",
     "signIn": "Sign in",
     "signOut": "Sign out",
     "waiting": "Waiting",
-    "shown": "On the Explore page",
-    "none": "No cards here.",
+    "waitingLead": "Cards people sent in. Only you can see them until you approve them.",
+    "waitingNone": "Nothing is waiting for you.",
+    "shown": "On Explore",
+    "shownLead": "Everyone can see these on the Explore page. A card you take off goes back to Waiting.",
+    "shownNone": "No shared cards on Explore yet.",
+    "posts": "Landing page posts",
+    "postsLead": "These slide by under “What people are stitching”, in this order. What you change here is on the landing page right away.",
+    "postsNone": "No posts yet. Until you add one, the landing page leaves that part out.",
+    "postsFull": "There are {count} posts, which is the most the page can hold. Remove one to add another.",
+    "seePosts": "See them on the landing page",
+    "nameless": "No name given",
+    "full": "Open in full size: {name}",
     "approve": "Approve",
-    "remove": "Remove",
+    "approved": "The card is on Explore now.",
+    "takeDown": "Take off Explore",
+    "takenDown": "The card is back in Waiting.",
+    "remove": "Delete",
     "confirmRemove": "Delete for good",
-    "takeDown": "Take off the page"
+    "removed": "The card is deleted.",
+    "keep": "Keep it",
+    "cancel": "Cancel",
+    "failed": "That could not be saved. Please try again.",
+    "undone": "Changed back.",
+    "link": "Link to a TikTok, Instagram or Threads post",
+    "account": "Account name",
+    "accountWhy": "Instagram links don’t say whose post it is, so type the name of the account.",
+    "add": "Add post",
+    "added": "The post is on the landing page.",
+    "change": "Change",
+    "changeLink": "Change link",
+    "changed": "The post is replaced.",
+    "earlier": "Move earlier",
+    "later": "Move later",
+    "moved": "Now number {place} of {count}.",
+    "removePost": "Remove post",
+    "postRemoved": "The post is off the landing page.",
+    "problem": {
+      "link": "No post was found in this link. Open the post itself, choose Share and copy the link from there.",
+      "account": "Type the account name as it is on Instagram, without spaces.",
+      "twice": "This post is already on the landing page."
+    }
   }
 }

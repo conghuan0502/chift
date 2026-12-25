@@ -42,7 +42,7 @@ function dealCards(cards: HTMLElement[], onLand: (index: number) => void) {
       x: side * 60,
       rotation: side * 9,
       autoAlpha: 0,
-      duration: 1.2,
+      duration: 0.95,
       ease: 'back.out(1.25)',
       scrollTrigger: { trigger: card.parentElement, start: 'top 86%' },
       onComplete: () => onLand(i),

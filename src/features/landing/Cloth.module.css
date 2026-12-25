@@ -1,0 +1,45 @@
+/* Only where the page moves the row, see Stitchers.module.css. */
+.cloth {
+  --lip: 64px;
+  display: none;
+  position: absolute;
+  right: 0;
+  /* On top of the next section, which starts this far above the end of this one. One pixel into it, so no blue shows in between. */
+  bottom: calc(var(--cover) - 1px);
+  left: 0;
+  width: 100%;
+  max-width: none;
+  height: var(--lip);
+  overflow: visible;
+}
+
+@media (prefers-reduced-motion: no-preference) and (min-height: 500px) {
+  .cloth {
+    display: block;
+  }
+}
+
+.green {
+  fill: var(--table);
+}
+
+/* A soft edge on what the cloth lies on. Not a filter, which would be worked out again for every stitch. */
+.shade {
+  stroke: rgb(20 45 75 / 0.05);
+  stroke-width: 22;
+}
+
+.shade + .shade {
+  stroke-width: 13;
+}
+
+.shade + .shade + .shade {
+  stroke-width: 6;
+}
+
+.seam {
+  stroke: var(--white-thread);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 13 10;
+}

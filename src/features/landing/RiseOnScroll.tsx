@@ -10,6 +10,23 @@ export function RiseOnScroll({ children }: { children: ReactNode }) {
   useGSAP(
     () => {
       gsap.matchMedia().add(MOTION_OK, () => {
+        const page = root.current!;
+        // An answer that is opened moves everything below it. GSAP only looks again by itself when the window changes size.
+        let height = page.offsetHeight;
+        const remember = () => {
+          height = page.offsetHeight;
+        };
+        const again = gsap.delayedCall(0.3, () => page.offsetHeight !== height && ScrollTrigger.refresh(true)).pause();
+        const resized = new ResizeObserver(() => page.offsetHeight !== height && again.restart(true));
+        resized.observe(page);
+        ScrollTrigger.addEventListener('refresh', remember);
+        return () => {
+          resized.disconnect();
+          ScrollTrigger.removeEventListener('refresh', remember);
+        };
+      });
+
+      gsap.matchMedia().add(MOTION_OK, () => {
         // What people already see stays where it is.
         const waiting = gsap.utils.toArray<HTMLElement>('[data-rise]').filter((item) => item.getBoundingClientRect().top > window.innerHeight);
         if (!waiting.length) return;
@@ -21,8 +38,11 @@ export function RiseOnScroll({ children }: { children: ReactNode }) {
           onEnter: (items) => {
             // After a jump down the page, what was skipped is simply there, so what is in view does not wait its turn.
             const inView = (item: Element) => item.getBoundingClientRect().bottom > 0;
-            gsap.set(items.filter((item) => !inView(item)), { clearProps: 'transform,opacity' });
-            gsap.to(items.filter(inView), { y: 0, opacity: 1, duration: 0.8, stagger: 0.08, clearProps: 'transform,opacity' });
+            const skipped = items.filter((item) => !inView(item));
+            const seen = items.filter(inView);
+            // Mostly there is only one of the two, and GSAP warns when it gets nothing to move.
+            if (skipped.length) gsap.set(skipped, { clearProps: 'transform,opacity' });
+            if (seen.length) gsap.to(seen, { y: 0, opacity: 1, duration: 0.8, stagger: 0.08, clearProps: 'transform,opacity' });
           },
         });
       });
