@@ -97,6 +97,9 @@
 
 /* What is there now, so the other tabs need not be opened to find out. */
 .tabNote {
+  /* Room for the marks on Vietnamese capitals. Without it the hook of Ả is cut into an accent. */
+  margin-top: -3px;
+  padding-top: 3px;
   overflow: hidden;
   color: var(--ink-soft);
   font-size: 13px;

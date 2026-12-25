@@ -8,6 +8,12 @@
   letter-spacing: 0;
 }
 
+/* Undoes what Vietnamese titles get for their serif. Arial Narrow has few Vietnamese letters, so others would come from another font. */
+:lang(vi) .heading {
+  font-stretch: 100%;
+  line-height: 1.5;
+}
+
 /* What is being worked on, with what can be done to all of it. */
 .editorHead {
   display: grid;
