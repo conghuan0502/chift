@@ -1,0 +1,119 @@
+.top {
+  display: grid;
+  gap: 16px;
+  margin-top: 28px;
+}
+
+.top > a {
+  justify-self: start;
+}
+
+.form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  flex: 1 1 220px;
+  min-width: 0;
+  max-width: 460px;
+}
+
+.field label {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.field input {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid #8f8987;
+  border-radius: var(--radius);
+  background: #fff;
+  font: inherit;
+}
+
+.field input::placeholder {
+  color: #767071;
+}
+
+.field input[aria-invalid] {
+  border-color: var(--red);
+}
+
+.send {
+  display: flex;
+  gap: 4px;
+}
+
+.form p {
+  flex-basis: 100%;
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+
+.form p[data-problem] {
+  color: var(--red-deep);
+}
+
+.form p:empty {
+  display: none;
+}
+
+.none {
+  margin-top: 48px;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 24px;
+}
+
+/* In the order of the landing page, all as tall as each other like there. */
+.posts {
+  --high: 460px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 44px 32px;
+  margin: 36px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.posts li {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  /* As wide as the post, and never too narrow for the buttons. */
+  width: min-content;
+  min-width: 260px;
+}
+
+/* The page behind it is white like most posts. */
+.preview {
+  justify-self: start;
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.name {
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.name a {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.actions {
+  display: flex;
+  gap: 6px;
+}
+
+.actions [aria-disabled] {
+  opacity: 0.35;
+  cursor: default;
+}

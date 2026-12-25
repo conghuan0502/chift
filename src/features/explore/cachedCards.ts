@@ -1,5 +1,6 @@
 import { unstable_cache } from 'next/cache';
-import { listSharedCards, usesBlob } from './sharedCards.ts';
+import { usesBlob } from '../../lib/blob.ts';
+import { listSharedCards } from './sharedCards.ts';
 
 export const SHARED_CARDS_TAG = 'shared-cards';
 

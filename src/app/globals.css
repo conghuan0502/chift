@@ -12,6 +12,8 @@
   /* The electric blue card, and the white thread that shows up on it. */
   --blue: #061cfb;
   --white-thread: #f7f5ee;
+  /* The green table that the cards of the Explore section lie on. */
+  --table: #476b3b;
   --radius: 10px;
   /* Around what the tour talks about. */
   --pointed: 0 0 0 1.5px var(--red), 0 0 0 6px var(--pink);

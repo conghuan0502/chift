@@ -41,10 +41,11 @@ export function useMakerMotion(section: RefObject<HTMLElement | null>) {
       gsap
         .timeline({ scrollTrigger: { trigger: root, start: 'top 74%' } })
         .from(card, { y: 80, rotation: -5, opacity: 0, duration: 0.8, ease: 'back.out(1.5)' })
-        .from('[data-maker="picture"]', { scale: 0.3, rotation: -40, opacity: 0, duration: 0.7, ease: 'back.out(1.7)' }, 0.3)
-        .from('[data-maker="text"] > *', { y: 26, opacity: 0, stagger: 0.1 }, 0.45)
-        .from(button, { y: 26, opacity: 0, duration: 0.6, ease: 'back.out(2)' }, 0.65)
-        .from(thread, { drawSVG: '0%', duration: 0.9, ease: 'power2.inOut' }, 0.95)
+        .from('[data-maker="picture"]', { scale: 0.3, rotation: -40, opacity: 0, duration: 0.7, ease: 'back.out(1.7)' }, 0.15)
+        // Soon after the card, or it lies there empty while the page is scrolled on.
+        .from('[data-maker="text"] > *', { y: 26, opacity: 0, stagger: 0.08 }, 0.15)
+        .from(button, { y: 26, opacity: 0, duration: 0.6, ease: 'back.out(2)' }, 0.3)
+        .from(thread, { drawSVG: '0%', duration: 0.9, ease: 'power2.inOut' }, 0.6)
         .set(needle, { visibility: 'visible' }, 0.5)
         .fromTo(card.querySelector('[data-edge]'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.9, ease: 'power1.inOut' }, 0.5)
         .to(sewn, { part: 1, duration: 1.9, ease: 'power1.inOut', onUpdate: follow }, 0.5)

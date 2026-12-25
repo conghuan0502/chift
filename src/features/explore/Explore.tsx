@@ -20,7 +20,7 @@ export function Explore() {
   const ideas = SHOWN.flatMap((id) => all.filter((idea) => idea.id === id));
   const [opened, setOpened] = useState<string | null>(null);
   const root = useRef<HTMLElement>(null);
-  /** Cards that have reached their place, counted from the last one. */
+  /** Cards that have nearly reached their place, counted from the last one. */
   const [landed, setLanded] = useState(0);
   useDealMotion(root, setLanded);
 

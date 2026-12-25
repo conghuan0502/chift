@@ -8,11 +8,13 @@ import { ScrollTrigger } from '@/lib/gsapPlugins/scrollTrigger';
 /** Leaves the pile gently, and takes its time to arrive. */
 const GLIDE = CustomEase.create('glide', '.4,0,.1,1');
 const SECONDS = 1.3;
+/** When a card is as good as there. The rest of the way it hardly moves, so its words need not wait for that. */
+const NEARLY = SECONDS * 0.6;
 
 /**
  * The cards wait in one pile, and are dealt out to their places when the table comes into view.
- * `onLand` gets the number of cards that have arrived. They are sewn after that, because
- * drawing stitches on a card that moves makes it stutter.
+ * `onLand` gets the number of cards that have nearly arrived. They are sewn from then on, and not sooner,
+ * because drawing stitches on a card that moves fast makes it stutter.
  */
 export function useDealMotion(root: RefObject<HTMLElement | null>, onLand: (landed: number) => void) {
   useGSAP(
@@ -46,7 +48,7 @@ export function useDealMotion(root: RefObject<HTMLElement | null>, onLand: (land
             // Straightens a little sooner than it arrives, so it slides into place flat.
             .to(card, { rotation: 0, duration: SECONDS * 0.85, ease: 'sine.inOut' }, at)
             .set(card, { clearProps: 'transform,willChange' }, at + SECONDS)
-            .add(() => onLand(i + 1), at + SECONDS);
+            .add(() => onLand(i + 1), at + NEARLY);
         });
 
         const restack = () => {
@@ -54,7 +56,7 @@ export function useDealMotion(root: RefObject<HTMLElement | null>, onLand: (land
         };
         stack();
         ScrollTrigger.addEventListener('refresh', restack);
-        ScrollTrigger.create({ trigger: wall, start: 'top 72%', once: true, onEnter: () => deal.play() });
+        ScrollTrigger.create({ trigger: wall, start: 'top 80%', once: true, onEnter: () => deal.play() });
 
         return () => {
           ScrollTrigger.removeEventListener('refresh', restack);

@@ -4,98 +4,112 @@ import { connection } from 'next/server';
 import type { Locale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Button } from '@/components/Button';
-import type { Folder } from '@/features/explore/cardFiles';
-import type { SharedCard } from '@/features/explore/items';
+import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { Notice } from '@/components/Notice';
+import { Wordmark } from '@/components/Wordmark';
 import { listCards } from '@/features/explore/sharedCards';
+import { readPosts } from '@/features/landing/postStore';
 import { reviewPassword } from '@/features/review/auth';
+import { PostList } from '@/features/review/PostList';
+import { ReviewCard } from '@/features/review/ReviewCard';
 import { isSignedIn } from '@/features/review/session';
-import { approve, remove, signOut, takeDown } from './actions';
+import { Link } from '@/i18n/navigation';
+import { signOut } from './actions';
 import styles from './Review.module.css';
 
 type Params = Promise<{ locale: string }>;
+
+const PARTS = ['waiting', 'shown', 'posts'] as const;
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const t = await getTranslations({ locale: (await params).locale as Locale, namespace: 'review' });
   return { title: t('title'), robots: { index: false, follow: false } };
 }
 
-export default async function Page({ params, searchParams }: { params: Params; searchParams: Promise<{ wrong?: string }> }) {
+export default async function Page({ params, searchParams }: { params: Params; searchParams: Promise<{ wrong?: string; show?: string }> }) {
   const locale = (await params).locale as Locale;
   setRequestLocale(locale);
   await connection();
   if (!reviewPassword()) notFound();
   const t = await getTranslations('review');
+  const { wrong, show } = await searchParams;
 
   if (!(await isSignedIn())) {
     return (
-      <main className={styles.page}>
-        <h1>{t('title')}</h1>
-        <form className={styles.signIn} method="post" action="/api/review/login">
-          <input type="hidden" name="locale" value={locale} />
-          <label htmlFor="password">{t('password')}</label>
-          <input id="password" name="password" type="password" autoComplete="current-password" required />
-          {(await searchParams).wrong && <p role="alert">{t('wrong')}</p>}
-          <Button type="submit" look="solid">
-            {t('signIn')}
-          </Button>
-        </form>
-      </main>
+      <>
+        <header className={styles.header}>
+          <Wordmark />
+          <LanguageSwitcher />
+        </header>
+        <main className={styles.signIn}>
+          <h1>{t('title')}</h1>
+          <form method="post" action="/api/review/login">
+            <input type="hidden" name="locale" value={locale} />
+            <label htmlFor="password">{t('password')}</label>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              autoComplete="current-password"
+              required
+              aria-invalid={wrong ? true : undefined}
+              aria-describedby={wrong ? 'wrong' : undefined}
+            />
+            {wrong && (
+              <p id="wrong" role="alert">
+                {t('wrong')}
+              </p>
+            )}
+            <Button type="submit" look="solid">
+              {t('signIn')}
+            </Button>
+          </form>
+        </main>
+      </>
     );
   }
 
-  const [waiting, shown] = await Promise.all([listCards('waiting'), listCards('shown')]);
-  const explore = await getTranslations('explore');
-
-  const list = (folder: Folder, cards: SharedCard[]) => (
-    <section>
-      <h2>
-        {t(folder)} ({cards.length})
-      </h2>
-      {!cards.length && <p>{t('none')}</p>}
-      <ul className={styles.cards}>
-        {cards.map(({ id, name, note }) => (
-          <li key={id}>
-            <img src={`/api/review/${folder}/${id}`} alt={note} loading="lazy" />
-            <strong>{name ? explore('madeBy', { name }) : explore('madeBySomeone')}</strong>
-            <p>{note}</p>
-            {folder === 'waiting' ? (
-              <div className={styles.actions}>
-                <form action={approve.bind(null, id)}>
-                  <Button type="submit" look="solid">
-                    {t('approve')}
-                  </Button>
-                </form>
-                {/* Opened first, so one stray tap cannot delete a card. */}
-                <details>
-                  <summary>{t('remove')}</summary>
-                  <form action={remove.bind(null, id)}>
-                    <Button type="submit">{t('confirmRemove')}</Button>
-                  </form>
-                </details>
-              </div>
-            ) : (
-              <form action={takeDown.bind(null, id)}>
-                <Button type="submit">{t('takeDown')}</Button>
-              </form>
-            )}
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
+  const [waiting, shown, posts] = await Promise.all([listCards('waiting'), listCards('shown'), readPosts()]);
+  const lists = { waiting, shown, posts };
+  const part = PARTS.find((name) => name === show) ?? 'waiting';
 
   return (
-    <main className={styles.page}>
-      <div className={styles.top}>
+    <>
+      <header className={styles.header}>
+        <Wordmark />
+        <div className={styles.end}>
+          <LanguageSwitcher />
+          <form action={signOut}>
+            <Button type="submit" look="plain">
+              {t('signOut')}
+            </Button>
+          </form>
+        </div>
+      </header>
+      <main className={styles.page}>
         <h1>{t('title')}</h1>
-        <form action={signOut}>
-          <Button type="submit" look="plain">
-            {t('signOut')}
-          </Button>
-        </form>
-      </div>
-      {list('waiting', waiting)}
-      {list('shown', shown)}
-    </main>
+        <nav aria-label={t('parts')} className={styles.parts}>
+          {PARTS.map((name) => (
+            <Link key={name} href={{ pathname: '/review', query: { show: name } }} scroll={false} aria-current={name === part || undefined} className="sewn">
+              {t(name)} <span>{lists[name].length}</span>
+            </Link>
+          ))}
+        </nav>
+        <p className={styles.lead}>{t(`${part}Lead`)}</p>
+
+        {part === 'posts' ? (
+          <PostList saved={posts} />
+        ) : lists[part].length ? (
+          <ul className={styles.cards}>
+            {lists[part].map((card) => (
+              <ReviewCard key={card.id} card={card} folder={part} />
+            ))}
+          </ul>
+        ) : (
+          <p className={styles.none}>{t(`${part}None`)}</p>
+        )}
+      </main>
+      <Notice className={styles.notice} />
+    </>
   );
 }

@@ -10,10 +10,10 @@ export const calls: string[] = [];
 /** Addresses that fail to be read, as in a brief outage. */
 export const failing = new Set<string>();
 
-export async function put(pathname: string, body: Uint8Array, options: { access: string }) {
+export async function put(pathname: string, body: Uint8Array | string, options: { access: string }) {
   calls.push(`put ${pathname}`);
   assert.equal(options.access, 'private');
-  kept.set(pathname, body);
+  kept.set(pathname, typeof body === 'string' ? new TextEncoder().encode(body) : body);
 }
 
 export async function get(pathname: string) {
