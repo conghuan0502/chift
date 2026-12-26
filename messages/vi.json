@@ -25,6 +25,14 @@
     "savedShort": "Đã lưu",
     "failed": "Chưa lưu được"
   },
+  "bookmark": {
+    "title": "Lưu Chift lại nhé",
+    "ctrl": "Bấm <key>Ctrl</key> <key>D</key> để lưu trang này vào dấu trang.",
+    "command": "Bấm <key>⌘</key> <key>D</key> để lưu trang này vào dấu trang.",
+    "share": "Mở menu Chia sẻ của trình duyệt rồi chọn thêm dấu trang.",
+    "menu": "Mở menu của trình duyệt rồi chọn thêm dấu trang.",
+    "never": "Không hiện lại nữa"
+  },
   "nav": {
     "menu": "Menu",
     "main": "Menu chính",

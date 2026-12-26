@@ -2,7 +2,8 @@
   --edge: clamp(12px, 1.2vw, 20px);
   position: sticky;
   top: 0;
-  z-index: 10;
+  /* Over the pile of the opening, and over the bookmark that comes out from behind it. */
+  z-index: 11;
   display: flex;
   align-items: center;
   justify-content: space-between;
