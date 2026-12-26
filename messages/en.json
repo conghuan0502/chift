@@ -25,6 +25,14 @@
     "savedShort": "Saved",
     "failed": "Not saved"
   },
+  "bookmark": {
+    "title": "Bookmark Chift for next time",
+    "ctrl": "Press <key>Ctrl</key> <key>D</key> to save this page in your browser.",
+    "command": "Press <key>⌘</key> <key>D</key> to save this page in your browser.",
+    "share": "Open your browser’s Share menu and choose to add a bookmark.",
+    "menu": "Open your browser’s menu and choose to add a bookmark.",
+    "never": "Don’t show this again"
+  },
   "nav": {
     "menu": "Menu",
     "main": "Main",

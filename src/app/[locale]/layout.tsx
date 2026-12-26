@@ -4,6 +4,7 @@ import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { Tooltips } from '@/components/Tooltips';
+import { BookmarkReminder } from '@/features/bookmark/BookmarkReminder';
 import { routing } from '@/i18n/routing';
 import { PreloadSerif } from '../fonts/PreloadSerif';
 import '../fonts/serif.css';
@@ -47,7 +48,10 @@ export default async function RootLayout({ children, params }: { children: React
     <html lang={locale} data-scroll-behavior="smooth">
       <body>
         <PreloadSerif locale={locale} />
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider>
+          {children}
+          <BookmarkReminder />
+        </NextIntlClientProvider>
         <Tooltips />
       </body>
     </html>

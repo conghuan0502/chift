@@ -39,6 +39,7 @@ The thanks count needs a database of its own: connect Upstash Redis under **Stor
 | `src/features/studio` | Editor: canvas, dragging and scaling, photo upload, picture export, side panels |
 | `src/features/tour` | The way through a first card: four steps above the tools, and the hints that show once |
 | `src/features/splash` | The six cards that are dealt over the homepage for new visitors, and land in their envelopes |
+| `src/features/bookmark` | The reminder to bookmark the site: when it comes up, and the toast that hangs from the header |
 | `src/features/guide` | Steps with their progress, needle player and the A4 hole sheet |
 | `src/features/landing` | Landing page, one file per section |
 | `src/components`, `src/lib` | Shared buttons, form fields, notices and GSAP setup |

@@ -1,0 +1,93 @@
+/* Under the header, which it comes out from behind, and over everything else on the page. */
+.toast {
+  --edge: clamp(12px, 1.2vw, 20px);
+  position: fixed;
+  top: 64px;
+  right: var(--edge);
+  z-index: 10;
+  width: min(416px, 100vw - 2 * var(--edge));
+}
+
+.paper {
+  --inset: 8px;
+  --seam-width: 1.6;
+  --seam-dash: 7 6;
+  position: relative;
+  padding: 26px 26px 20px 98px;
+  border-radius: 0 0 16px 16px;
+  background: #fff;
+  box-shadow: var(--card-box-shadow);
+}
+
+.edge {
+  color: var(--red);
+}
+
+.paper h2 {
+  font-size: 30px;
+}
+
+.paper p {
+  margin-top: 8px;
+  color: var(--ink-soft);
+}
+
+.paper kbd {
+  --depth: 2px;
+  display: inline-block;
+  min-width: 26px;
+  padding: 1px 7px;
+  border: 1px solid #cfcac9;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 var(--depth) 0 #cfcac9;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-top: 14px;
+  font-size: 15px;
+}
+
+/* Its top is behind the header, so no gap opens there when it swings. */
+.ribbon {
+  position: absolute;
+  top: -20px;
+  left: 30px;
+  width: 48px;
+  pointer-events: none;
+}
+
+@media (max-width: 480px) {
+  .paper {
+    padding: 24px 22px 16px 84px;
+  }
+
+  .paper h2 {
+    font-size: 27px;
+  }
+
+  .ribbon {
+    left: 22px;
+  }
+
+  /* As wide as the paper, below the ribbon. */
+  .actions {
+    margin-left: -62px;
+  }
+}
+
+/* Shadows and fills go away in this mode, so a line has to set it apart. */
+@media (forced-colors: active) {
+  .paper {
+    border: 1px solid;
+  }
+}
