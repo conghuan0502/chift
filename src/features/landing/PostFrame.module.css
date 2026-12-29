@@ -50,13 +50,8 @@
   transform-origin: 0 0;
 }
 
-/* The motion on the landing page takes it away itself, see useStitchersMotion.ts. */
+/* Gone at once, but only after a moment: a post has loaded a little before it shows anything. */
 .frame[data-loaded] [data-waiting] {
   visibility: hidden;
-}
-
-/* Back for good, also when the motion was already taking it away. Its link still leads to the post. */
-.frame[data-refused] [data-waiting] {
-  visibility: visible !important;
-  clip-path: none !important;
+  transition: visibility 0s 0.5s;
 }

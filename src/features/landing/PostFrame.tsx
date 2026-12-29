@@ -47,7 +47,6 @@ export function PostFrame({ post, load }: PostFrameProps) {
       className={styles.frame}
       data-platform={platform}
       data-loaded={(loaded && !refused) || undefined}
-      data-refused={refused || undefined}
       style={height ? ({ '--told': `${height}px` } as CSSProperties) : undefined}
     >
       {load && !refused && (
