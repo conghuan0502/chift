@@ -6,6 +6,7 @@ import { Observer } from '@/lib/gsapPlugins/observer';
 import { SCRUB, ScrollTrigger } from '@/lib/gsapPlugins/scrollTrigger';
 import { SplitText } from '@/lib/gsapPlugins/splitText';
 import { hemCloth } from './clothMotion';
+import { startCurve } from './curve';
 
 /** When the page moves the row. Otherwise it is scrolled by hand. The same condition as in Stitchers.module.css. */
 const SLIDES = '(prefers-reduced-motion: no-preference) and (min-height: 500px)';
@@ -16,43 +17,57 @@ const HIGH = 14;
 /** How far the hole in a post is below its top. Same as .hole in Stitchers.module.css. */
 const HOLE = 12;
 /** Half as high as the loop through a post, before and after the thread is pulled tight. */
-const LOOSE = 32;
+const LOOSE = 16;
 const TIGHT = 8;
 /** How far across the screen the needle ties a post on. */
 const TIES_AT = 0.72;
-/** How much lower a post is when it comes in from the side, and how far across the screen it is up. That has to be before it is tied on. */
-const BELOW = 120;
-const UP_AT = 0.92;
-/** How each post lies before it is tied on, in degrees. */
-const TILTS = [-4.5, 4, -3.5, 4.5];
+
+/** How much of the width of a post can be seen beside its place while it swings, in halves. */
+const SWAYS = 1.5;
 
 const { clamp, interpolate } = gsap.utils;
 
 /** Middles of the posts along the thread. Not moved by transforms, so posts that swing do not count. */
 const middles = (posts: HTMLElement[]) => posts.map((post) => post.offsetLeft + post.offsetWidth / 2);
 
-/** The loop through a post and how low the thread is there. A pull of 0 is loose and 1 is tight. Springing back, it can be more. */
+/** The loop through a post. A pull of 0 is loose and 1 is tight. Springing back, it can be more. */
 const loopAt = (pull: number) => Math.max(3, interpolate(LOOSE, TIGHT, pull));
-const lowAt = (pull: number) => interpolate(HIGH, PEG + HOLE - 2 * TIGHT, pull);
-/** How far a post is from where it ends up. Its hole is always in the bottom of the loop. */
-const dropAt = (pull: number) => lowAt(pull) + 2 * loopAt(pull) - HOLE - PEG;
+/** How low the thread is there. The hole in the post is always in the bottom of the loop, so a post stays where it is while the thread is pulled. */
+const lowAt = (pull: number) => PEG + HOLE - 2 * loopAt(pull);
 
-/** A thread from edge to edge, in pieces: up to a post, the loop through it, up to the next one, and so on to the end. */
+/**
+ * A thread from edge to edge, in pieces: up to a post, the loop through it, up to the next one, and so on to the end.
+ * `ends` is how much thread there is up to the end of each of them.
+ */
 function threadThrough(pegs: number[], pulls: number[], width: number) {
   let [fromX, fromY] = [-20, 0];
+  const curve = startCurve(fromX, fromY);
+  const ends: number[] = [];
   const to = (x: number, y: number) => {
     const half = (fromX + x) / 2;
-    const curve = `C${half} ${fromY} ${half} ${y} ${x} ${y}`;
+    curve.to(half, fromY, half, y, x, y);
     [fromX, fromY] = [x, y];
-    return curve;
   };
-  const pieces = pegs.flatMap((x, i) => {
-    const low = lowAt(pulls[i]);
+  pegs.forEach((x, i) => {
+    if (i) to((pegs[i - 1] + x) / 2, HIGH);
+    to(x, lowAt(pulls[i]));
+    ends.push(curve.length());
     const high = loopAt(pulls[i]);
-    const arc = `A${high * 0.8} ${high} 0 0 1 ${x}`;
-    return [(i ? to((pegs[i - 1] + x) / 2, HIGH) : `M${fromX} ${fromY}`) + to(x, low), `${arc} ${low + 2 * high}${arc} ${low}`];
+    curve.halfRound(high * 0.8, high);
+    curve.halfRound(high * 0.8, -high);
+    ends.push(curve.length());
   });
-  return [...pieces, to(width + 20, 0)];
+  to(width + 20, 0);
+  ends.push(curve.length());
+  return { curve, ends };
+}
+
+/** The same place in a thread after its loops were pulled: as far along the same piece. */
+function movedAlong(out: number, before: number[], now: number[]) {
+  const next = before.findIndex((end) => end >= out);
+  if (next < 0) return now[now.length - 1];
+  const [start, startNow] = next ? [before[next - 1], now[next - 1]] : [0, 0];
+  return startNow + ((out - start) / (before[next] - start)) * (now[next] - startNow);
 }
 
 /** Only once, or turning a phone would bring people back to where they came in. */
@@ -73,17 +88,22 @@ function followAgain(section: HTMLElement) {
 
 /** Scrolling down slides the row to the left, while a needle goes ahead of it and ties the posts to its thread. */
 export function useStitchersMotion(root: RefObject<HTMLElement | null>) {
-  /** How tight the thread is at each post. All of them hang, unless the motion has yet to tie them. */
+  /** How tight the thread is at each post. */
   const pulls = useRef<number[]>([]);
-  const lay = useRef(() => {});
+  const thread = useRef<ReturnType<typeof threadThrough>>(null);
+  /** Draws the thread. Only when the row has another size it has to look for the posts first. */
+  const lay = useRef((_measured?: { pegs: number[]; width: number }) => {});
 
   // The thread is there without motion too, and follows the size of the row.
   useLayoutEffect(() => {
     const line = root.current!.querySelector<HTMLElement>('[data-line]')!;
-    const thread = line.querySelector('[data-thread]')!;
+    const path = line.querySelector('[data-thread]')!;
     const posts = [...line.querySelectorAll<HTMLElement>('[data-post]')];
     pulls.current = posts.map(() => 1);
-    lay.current = () => thread.setAttribute('d', threadThrough(middles(posts), pulls.current, line.offsetWidth).join(''));
+    lay.current = ({ pegs, width } = { pegs: middles(posts), width: line.offsetWidth }) => {
+      thread.current = threadThrough(pegs, pulls.current, width);
+      path.setAttribute('d', thread.current.curve.path());
+    };
     lay.current();
     const observer = new ResizeObserver(() => lay.current());
     observer.observe(line);
@@ -96,7 +116,7 @@ export function useStitchersMotion(root: RefObject<HTMLElement | null>) {
         const section = root.current!;
         const stage = section.querySelector<HTMLElement>('[data-stage]')!;
         const line = stage.querySelector<HTMLElement>('[data-line]')!;
-        const thread = line.querySelector<SVGPathElement>('[data-thread]')!;
+        const path = line.querySelector<SVGPathElement>('[data-thread]')!;
         const needle = line.querySelector('[data-needle]')!;
         const posts = gsap.utils.toArray<HTMLElement>('[data-post]');
         stage.scrollLeft = 0;
@@ -109,8 +129,6 @@ export function useStitchersMotion(root: RefObject<HTMLElement | null>) {
 
         // ---- Where everything is ----
 
-        /** A copy of the thread that is not on the page. Asking the real one where a point is makes the browser lay out the page first. */
-        const probe = document.createElementNS('http://www.w3.org/2000/svg', 'path');
         /** How wide the screen is, and half of each post. */
         let wide = 0;
         let halves: number[] = [];
@@ -120,25 +138,24 @@ export function useStitchersMotion(root: RefObject<HTMLElement | null>) {
         /** How much everything below the section moves because of its new length, if that is what people are looking at. */
         let shifted = 0;
         let pegs: number[] = [];
+        let width = 0;
         let letters: number[] = [];
-        /** How much thread there is up to the start and the end of each loop, all of them loose. */
+        /** How much thread there is up to the end of each piece, and up to the start and the end of each loop, all of them loose. */
+        let ends: number[] = [];
         let loops: { start: number; end: number }[] = [];
         /** How much thread is out after so much scrolling. In between it is spread evenly. */
         let stops: { scrolled: number; out: number }[] = [];
         const measure = () => {
           wide = stage.clientWidth;
           halves = posts.map((post) => post.offsetWidth / 2);
-          travel = Math.max(0, line.offsetWidth - wide);
+          width = line.offsetWidth;
+          travel = Math.max(0, width - wide);
           pegs = middles(posts);
           const left = line.getBoundingClientRect().left;
           letters = chars.map((char) => char.getBoundingClientRect().left - left);
 
-          const pieces = threadThrough(pegs, posts.map(() => 0), line.offsetWidth);
-          const lengths = pieces.map((_, i) => {
-            probe.setAttribute('d', pieces.slice(0, i + 1).join(''));
-            return probe.getTotalLength();
-          });
-          loops = pegs.map((_, i) => ({ start: lengths[2 * i], end: lengths[2 * i + 1] }));
+          ({ ends } = threadThrough(pegs, posts.map(() => 0), width));
+          loops = pegs.map((_, i) => ({ start: ends[2 * i], end: ends[2 * i + 1] }));
 
           // The needle waits at a post until that is tied on, and then hurries to the next one.
           const tying = clamp(70, 120, wide * 0.08);
@@ -165,7 +182,7 @@ export function useStitchersMotion(root: RefObject<HTMLElement | null>) {
               { scrolled, out: loops[i].start },
               { scrolled: scrolled + tying, out: loops[i].end },
             ]),
-            { scrolled: run, out: lengths.at(-1)! },
+            { scrolled: run, out: ends[ends.length - 1] },
           ];
           section.style.setProperty('--run', `${run}px`);
         };
@@ -180,23 +197,10 @@ export function useStitchersMotion(root: RefObject<HTMLElement | null>) {
 
         // ---- Tying a post on ----
 
-        const lower = posts.map((post) => gsap.quickSetter(post, 'y', 'px') as (y: number) => void);
-        const place = () => {
-          const x = gsap.getProperty(line, 'x') as number;
-          posts.forEach((_, i) => {
-            const pull = pulls.current[i];
-            const outside = clamp(0, 1, (pegs[i] + x - UP_AT * wide) / ((1 - UP_AT) * wide + halves[i]));
-            // Once it is tied on it stays with its loop, also when the row goes back.
-            lower[i](dropAt(pull) + BELOW * outside * (1 - clamp(0, 1, pull)));
-          });
-        };
         const hang = () => {
-          lay.current();
-          probe.setAttribute('d', thread.getAttribute('d')!);
-          place();
+          lay.current({ pegs, width });
           follow();
         };
-        /** The thread, the loop and the post are one: all of them follow from how tight it is. */
         const pullOf = posts.map((_, i) => ({
           get tight() {
             return pulls.current[i];
@@ -206,15 +210,7 @@ export function useStitchersMotion(root: RefObject<HTMLElement | null>) {
           },
         }));
         pulls.current = posts.map(() => 0);
-        const tied = posts.map((post, i) => {
-          const find = gsap.utils.selector(post);
-          return gsap
-            .timeline({ paused: true })
-            .to(pullOf[i], { tight: 1, duration: 1.5, ease: 'elastic.out(1, 0.38)', onUpdate: hang }, 0)
-            .fromTo(find('[data-hang]'), { rotation: TILTS[i % TILTS.length] }, { rotation: 0, duration: 1.9, ease: 'elastic.out(1, 0.36)' }, 0)
-            // Only see-through and not hidden, so the keyboard can still get there.
-            .from(find('[data-caption]'), { y: 20, opacity: 0, clearProps: 'transform,opacity' }, 0.3);
-        });
+        const tied = pullOf.map((pull) => gsap.to(pull, { tight: 1, duration: 1.3, ease: 'elastic.out(1, 0.38)', paused: true, onUpdate: hang }));
         /** A tug at the thread: the loop gives a little and pulls tight again. */
         const tugs = pullOf.map((pull) =>
           gsap
@@ -234,23 +230,24 @@ export function useStitchersMotion(root: RefObject<HTMLElement | null>) {
           loops.forEach(({ end }, i) => {
             if (out >= end && tied[i].paused() && !tied[i].progress()) tied[i].play();
           });
+          const { curve, ends: endsNow } = thread.current!;
           // A loop that was pulled tight has less thread in it. The needle does not notice.
-          const saved = loops.reduce((sum, { start, end }, i) => (out >= end ? sum + (end - start) * (1 - loopAt(pulls.current[i]) / LOOSE) : sum), 0);
-          const at = out - saved;
-          const to = probe.getPointAtLength(Math.max(1, at));
-          const from = probe.getPointAtLength(Math.max(0, at - 1));
-          const angle = (Math.atan2(to.y - from.y, to.x - from.x) * 180) / Math.PI;
-          thread.style.strokeDasharray = `${at} 99999`;
+          const at = movedAlong(out, ends, endsNow);
+          const [x, y] = curve.at(Math.max(1, at));
+          const [fromX, fromY] = curve.at(Math.max(0, at - 1));
+          const angle = (Math.atan2(y - fromY, x - fromX) * 180) / Math.PI;
+          path.style.strokeDasharray = `${at} 99999`;
           // Set as an attribute, so it turns around the end of the thread and not around its middle.
-          needle.setAttribute('transform', `translate(${to.x} ${to.y}) rotate(${angle})`);
+          needle.setAttribute('transform', `translate(${x} ${y}) rotate(${angle})`);
           needle.setAttribute('visibility', furthest > 0 && furthest < 2 ? 'visible' : 'hidden');
           falls.forEach((fall, i) => {
-            if (to.x > letters[i] && fall.paused()) fall.play();
+            if (x > letters[i] && fall.paused()) fall.play();
           });
         };
         const reach = (reached: number) => {
           // While the page is measured, all of it is played through once. That does not count before the section is reached.
-          if (arrive?.scrollTrigger?.progress) furthest = Math.max(furthest, reached);
+          if (!arrive?.scrollTrigger?.progress || reached <= furthest) return;
+          furthest = reached;
           follow();
         };
 
@@ -262,7 +259,7 @@ export function useStitchersMotion(root: RefObject<HTMLElement | null>) {
         const remeasure = gsap
           .delayedCall(0.3, () => {
             // A resized window is measured without this.
-            if (Math.max(0, line.offsetWidth - stage.clientWidth) !== travel) ScrollTrigger.refresh(true);
+            if (line.offsetWidth !== width) ScrollTrigger.refresh(true);
           })
           .pause();
         const resized = new ResizeObserver(() => remeasure.restart(true));
@@ -284,11 +281,14 @@ export function useStitchersMotion(root: RefObject<HTMLElement | null>) {
           before = x;
           let still = Math.abs(speed) < 1;
           swings.forEach((one, i) => {
+            // What is not tied on yet does not swing.
+            if (!tied[i].progress()) return;
             // The bottom of a post stays behind when its top is moved.
             one.speed += (one.stiff * (lean(speed * 0.004) - one.angle) - 2.6 * one.speed) * seconds;
             one.angle += one.speed * seconds;
-            // What is not tied on yet does not swing.
-            turn[i](one.angle * clamp(0, 1, pulls.current[i]));
+            // Out of sight it goes on, but nothing has to be drawn.
+            const middle = pegs[i] + x;
+            if (middle > -SWAYS * halves[i] && middle < wide + SWAYS * halves[i]) turn[i](one.angle);
             if (Math.abs(one.angle) > 0.02 || Math.abs(one.speed) > 0.05) still = false;
           });
           if (still) {
@@ -319,10 +319,7 @@ export function useStitchersMotion(root: RefObject<HTMLElement | null>) {
         const row = gsap.to(line, {
           x: () => -travel,
           ease: 'none',
-          onUpdate: () => {
-            place();
-            wake();
-          },
+          onUpdate: wake,
           scrollTrigger: { trigger: section, start: 'top top', end: () => `+=${travel}`, scrub: SCRUB, invalidateOnRefresh: true },
         });
         const sew = gsap.to(sliding, {
@@ -410,7 +407,7 @@ export function useStitchersMotion(root: RefObject<HTMLElement | null>) {
           ScrollTrigger.removeEventListener('refreshInit', measure);
           ScrollTrigger.removeEventListener('refresh', catchUp);
           section.style.removeProperty('--run');
-          thread.style.removeProperty('stroke-dasharray');
+          path.style.removeProperty('stroke-dasharray');
           needle.setAttribute('visibility', 'hidden');
           pulls.current = posts.map(() => 1);
           lay.current();

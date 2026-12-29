@@ -9,26 +9,35 @@ import { embedOf, type SocialPost } from './posts';
 import styles from './Stitchers.module.css';
 import { useStitchersMotion } from './useStitchersMotion';
 
+/** Time between asking for one post and the next. */
+const NEXT_POST_MS = 120;
+
 /** What other people stitch: their own posts, tied one by one to a thread that slides by as the page is scrolled. */
 export function Stitchers({ posts }: { posts: SocialPost[] }) {
   const t = useTranslations('stitchers');
   const root = useRef<HTMLElement>(null);
-  /** The posts come from other sites, so nothing is asked of those until the section is close. */
-  const [near, setNear] = useState(false);
+  /** The posts come from other sites, so nothing is asked of those until the section is close. Then one after the other, or the page stands still for a moment. */
+  const [asked, setAsked] = useState(0);
   useStitchersMotion(root);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return;
-        setNear(true);
+        setAsked(1);
         observer.disconnect();
       },
-      { rootMargin: '150%' },
+      { rootMargin: '200%' },
     );
     observer.observe(root.current!);
     return () => observer.disconnect();
   }, []);
+
+  useEffect(() => {
+    if (!asked || asked >= posts.length) return;
+    const timer = window.setTimeout(() => setAsked(asked + 1), NEXT_POST_MS);
+    return () => window.clearTimeout(timer);
+  }, [asked, posts.length]);
 
   return (
     <section ref={root} id="stitchers" className={styles.section} aria-labelledby="stitchers-title">
@@ -48,8 +57,8 @@ export function Stitchers({ posts }: { posts: SocialPost[] }) {
             <p data-rise>{t('lead')}</p>
           </div>
           <ul className={styles.posts}>
-            {posts.map((post) => (
-              <Post key={post.url} post={post} near={near} />
+            {posts.map((post, i) => (
+              <Post key={post.url} post={post} load={i < asked} />
             ))}
           </ul>
         </div>
@@ -60,7 +69,7 @@ export function Stitchers({ posts }: { posts: SocialPost[] }) {
 }
 
 
-function Post({ post, near }: { post: SocialPost; near: boolean }) {
+function Post({ post, load }: { post: SocialPost; load: boolean }) {
   const t = useTranslations('stitchers');
   const { platform, profile } = embedOf(post);
   const account = `@${post.account}`;
@@ -69,7 +78,7 @@ function Post({ post, near }: { post: SocialPost; near: boolean }) {
     <li data-post className={styles.post}>
       <div data-sway className={styles.sway}>
         <div data-hang className={styles.hang}>
-          <PostFrame post={post} load={near} />
+          <PostFrame post={post} load={load} />
           <span className={styles.hole} aria-hidden />
         </div>
       </div>

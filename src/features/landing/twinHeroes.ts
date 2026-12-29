@@ -197,10 +197,8 @@ function partFrom(rows: string[]): HeroPart {
   const top = filled[0];
   const bottom = filled[filled.length - 1] + 1;
   return {
-    patches: letters.map((letter) => ({
-      color: THREADS[letter],
-      legs: planSequence(gridFromRows(rows.map((row) => row.replace(/./g, (square) => (square === letter ? '#' : '.'))))).legs,
-    })),
+    // How it is sewn follows in planHeroes.
+    patches: letters.map((letter) => ({ color: THREADS[letter], legs: [] })),
     box: { x: left - MARGIN, y: top - MARGIN, width: right - left + 2 * MARGIN, height: bottom - top + 2 * MARGIN },
   };
 }
@@ -210,3 +208,15 @@ export const PARTS = ['body', 'head', 'arm'] as const;
 export type PartName = (typeof PARTS)[number];
 /** The twin is the same hero, drawn the other way around. */
 export const HERO: Record<PartName, HeroPart> = { body: partFrom(BODY), head: partFrom(HEAD), arm: partFrom(ARM) };
+
+async function plan() {
+  for (const [name, rows] of Object.entries({ body: BODY, head: HEAD, arm: ARM })) {
+    for (const patch of HERO[name as PartName].patches) {
+      patch.legs = planSequence(gridFromRows(rows.map((row) => row.replace(/./g, (square) => (THREADS[square] === patch.color ? '#' : '.'))))).legs;
+      await new Promise((done) => setTimeout(done));
+    }
+  }
+}
+let planned: Promise<void> | undefined;
+/** Works out how the heroes are sewn. That takes a while, so it goes colour by colour, and the page can be scrolled in between. */
+export const planHeroes = () => (planned ??= plan());
