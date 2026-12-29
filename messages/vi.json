@@ -187,6 +187,12 @@
     "needle": { "ask": "Kim có làm hỏng ảnh không?", "answer": "Lỗ rất nhỏ và sẽ được chỉ che đi. Bạn chọc lỗ thật chậm từ mặt trước, và đừng đặt chữ lên khuôn mặt." },
     "accents": { "ask": "Có thêu được tiếng Việt có dấu không?", "answer": "Được. Bạn chọn kiểu chữ nào cũng được, trừ Trò chơi, Cổ điển và Đơn giản. Nhớ tăng độ chi tiết để dấu rõ hơn." }
   },
+  "twin": {
+    "title": "Gặp bản song sinh của mình",
+    "lead": "Cùng kim, cùng chỉ, chỉ khác mỗi trang web. Qua chào một tiếng nhé.",
+    "visit": "Ghé thăm livininart",
+    "madeBy": "Tạo bởi"
+  },
   "maker": {
     "title": "Chào bạn, mình là người làm ra Chift",
     "threads": "Tìm mình trên Threads",

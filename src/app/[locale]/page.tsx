@@ -15,6 +15,7 @@ import { SiteFooter } from '@/features/landing/SiteFooter';
 import { SiteHeader } from '@/features/landing/SiteHeader';
 import { Stitchers } from '@/features/landing/Stitchers';
 import { Supplies } from '@/features/landing/Supplies';
+import { Twin } from '@/features/landing/Twin';
 import { WordMaker } from '@/features/landing/WordMaker';
 import { Splash } from '@/features/splash/Splash';
 
@@ -36,6 +37,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         {posts.length > 0 && <Stitchers posts={posts} />}
         <Explore />
         <Questions />
+        <Twin />
         <Maker />
         <Closing />
       </RiseOnScroll>
