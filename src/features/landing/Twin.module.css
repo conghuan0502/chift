@@ -1,0 +1,200 @@
+/* Wider than the other sections, almost to the edges of the screen. */
+.section {
+  --side: clamp(12px, 2vw, 32px);
+  max-width: calc(1680px + 2 * var(--side));
+  margin-inline: auto;
+  padding: 0 var(--side) clamp(64px, 8vw, 128px);
+}
+
+.card {
+  position: relative;
+  border-radius: 24px;
+  /* The floor of the street, which goes on below the picture on a narrow screen. */
+  background: #5d6293;
+  color: #fff;
+  box-shadow: 0 1px 2px rgb(40 25 20 / 0.16), 0 16px 32px rgb(40 25 20 / 0.14);
+}
+
+.card :focus-visible {
+  outline-color: #fff;
+}
+
+.scene {
+  position: relative;
+  aspect-ratio: 1.68;
+  border-radius: inherit;
+  overflow: hidden;
+}
+
+.street {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* The van and the crates at the top, and enough floor for the words. */
+.street img {
+  object-fit: cover;
+  object-position: 50% 30%;
+  /* It follows the scroll. */
+  will-change: transform;
+}
+
+/* The heroes stand further back in the street, so the floor in front of them is free. */
+.heroes {
+  position: absolute;
+  inset: auto 0 24%;
+  width: 92%;
+  aspect-ratio: 222 / 116;
+  margin-inline: auto;
+}
+
+.heroes * {
+  position: absolute;
+}
+
+/* Only what moves. The body moves with the hero. */
+.heroes [data-hero],
+.heroes [data-part='head'],
+.heroes [data-part='arm'] {
+  will-change: transform;
+}
+
+.shadow {
+  border-radius: 50%;
+  background: rgb(29 26 56 / 0.45);
+}
+
+/* Through the needles, in front of everything but not in the way of the pointer. Its widths are in stitches. */
+.thread {
+  overflow: visible;
+  pointer-events: none;
+  stroke: #dc1f30;
+  stroke-width: 1;
+}
+
+.outline {
+  stroke: #0f0c12;
+  stroke-width: 2;
+}
+
+.twist {
+  stroke: #ff8a80;
+  stroke-width: 0.5;
+  stroke-dasharray: 0.6 1.7;
+}
+
+/* On the floor, in front of the heroes. The title, and one line below it. */
+.words {
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  column-gap: clamp(24px, 2.4vw, 40px);
+  padding: 0 clamp(32px, 3.4vw, 56px) clamp(32px, 3vw, 50px);
+}
+
+.words h2 {
+  grid-column: 1 / -1;
+}
+
+.maker a {
+  display: inline-block;
+  /* Tall enough for a finger. */
+  padding-block: 10px;
+  color: inherit;
+  text-decoration: underline dashed 1.5px;
+  text-underline-offset: 5px;
+}
+
+@media (hover: hover) {
+  .maker a:hover {
+    color: #ffe800;
+  }
+}
+
+.words h2 {
+  /* The yellow of the other site. */
+  color: #ffe800;
+  font-size: clamp(50px, 6.6vw, 112px);
+  line-height: 0.94;
+}
+
+/* Longer in Vietnamese, with marks above and below. */
+.words h2:lang(vi) {
+  font-size: clamp(40px, 5vw, 84px);
+  line-height: 1.16;
+}
+
+.words p {
+  font-size: 18px;
+}
+
+/* The whole picture. Its floor runs on into the card, and the words are there. */
+@media (max-width: 1180px) {
+  .card {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+
+  .scene {
+    aspect-ratio: 4 / 3;
+    border-radius: 24px 24px 0 0;
+  }
+
+  /* The floor of the card, over the end of the picture. A mask would have to be made again for every step of the scroll. */
+  .street::after {
+    content: '';
+    position: absolute;
+    inset: 84% 0 -1px;
+    background: linear-gradient(rgb(93 98 147 / 0), #5d6293);
+  }
+
+  .street img {
+    object-position: 50% 50%;
+  }
+
+  .heroes {
+    bottom: 1%;
+    width: 100%;
+  }
+
+  .words h2 {
+    margin-bottom: 12px;
+  }
+
+  /* Beside both lines. */
+  .visit {
+    grid-area: 2 / 2 / span 2;
+    align-self: end;
+  }
+
+  .words {
+    position: relative;
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-top: clamp(16px, 3vw, 32px);
+  }
+}
+
+@media (max-width: 760px) {
+  .heroes {
+    left: -7%;
+    width: 114%;
+  }
+
+  .words {
+    display: block;
+    padding: 16px 28px 34px;
+  }
+
+  .visit {
+    grid-area: auto;
+    margin-top: 14px;
+  }
+
+  .words p {
+    font-size: 17px;
+  }
+}

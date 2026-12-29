@@ -385,28 +385,6 @@ export function useStitchersMotion(root: RefObject<HTMLElement | null>) {
         const listeners = new AbortController();
         const { signal } = listeners;
 
-        // A post that is late takes the place of its sewn layout, which is pulled up. One that is in time is simply there.
-        const uncover = posts.map((post) => {
-          const waiting = post.querySelector('[data-waiting]');
-          return (
-            gsap
-              .timeline({ paused: true })
-              .set(waiting, { visibility: 'visible' }, 0)
-              // It has loaded a moment before it shows anything.
-              .fromTo(
-                waiting,
-                { clipPath: 'inset(0% 0% 0% 0%)' },
-                { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.8, ease: 'power3.inOut', immediateRender: false, clearProps: 'visibility,clipPath' },
-                0.5,
-              )
-          );
-        });
-        // Loading does not bubble, so it is caught on the way down.
-        const onLoad = (event: Event) => {
-          const i = posts.findIndex((post) => post.contains(event.target as Node));
-          if (i >= 0) uncover[i].restart();
-        };
-        section.addEventListener('load', onLoad, { signal, capture: true });
         posts.forEach((post, i) => {
           // A post is pushed away from the side the mouse comes in on.
           const onEnter = ({ pointerType, clientX }: PointerEvent) => {

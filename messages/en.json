@@ -187,6 +187,12 @@
     "needle": { "ask": "Will the needle ruin the photo?", "answer": "The holes are small and the thread covers them. Pierce slowly from the front, and keep the words away from faces." },
     "accents": { "ask": "Can I use letters with accents?", "answer": "Yes. For Vietnamese, use any letters except Arcade, Sampler and Plain, and raise the detail so the marks stay clear." }
   },
+  "twin": {
+    "title": "Meet my twin",
+    "lead": "Same needle, same thread, different website. Go and say hi.",
+    "visit": "Visit livininart",
+    "madeBy": "Made by"
+  },
   "maker": {
     "title": "Hi, I made Chift",
     "threads": "Find me on Threads",

@@ -69,15 +69,16 @@
 }
 
 .posts {
+  --gap: clamp(22px, 4vw, 72px);
   display: flex;
   flex: none;
-  gap: clamp(22px, 4vw, 72px);
+  gap: var(--gap);
 }
 
 .post {
   position: relative;
   flex: none;
-  /* As wide as the post itself, so a long name goes on the next line. */
+  /* As wide as the post itself, so a long name goes on the next line, see .caption. */
   width: min-content;
 }
 
@@ -140,7 +141,8 @@
 
 .caption {
   position: relative;
-  margin-top: 18px;
+  /* Most of the gap is for the name too. On a phone on its side the posts are narrow, and a long name would lose its last letter to the next line. */
+  margin: 18px calc(var(--gap) * -0.7) 0 0;
 }
 
 .caption a {
