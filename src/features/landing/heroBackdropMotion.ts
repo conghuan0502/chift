@@ -1,4 +1,5 @@
 import { gsap } from '@/lib/gsap';
+import { startCurve } from './curve';
 
 const SVG = 'http://www.w3.org/2000/svg';
 
@@ -7,6 +8,10 @@ const CELL = 14;
 
 /** Tints of the envelopes, light enough to stay behind the words. */
 const TINTS = ['#f4bccb', '#b9d6eb', '#f3d86f', '#bdd198', '#efa79f', '#e3c49d'];
+
+/** Seconds until the next stitch of a patch starts and until it is done, while it is sewn and while it is unpicked. */
+const SEWN = { next: 0.07, takes: 0.14 };
+const UNPICKED = { next: 0.03, takes: 0.14 };
 
 const PATCHES = [
   ['.x.x.', 'xxxxx', '.xxx.', '..x..'],
@@ -66,32 +71,40 @@ export function sewPatches(clock: gsap.core.Timeline, hero: HTMLElement, layer: 
     const patch = document.createElementNS(SVG, 'g');
     patch.setAttribute('transform', `translate(${room.x} ${room.y})`);
     patch.setAttribute('stroke', nextTint[count % nextTint.length]);
-    rows.forEach((row, r) =>
-      [...row].forEach((mark, c) => {
-        if (mark !== 'x') return;
+    // All of its stitches are one path. Many small ones that move by themselves are a lot of work, for something in the background.
+    const legs = rows.flatMap((row, r) =>
+      [...row].flatMap((mark, c) => {
         const [x, y, end] = [c * CELL + 3, r * CELL + 3, CELL - 6];
-        for (const d of [`M${x} ${y + end}l${end} ${-end}`, `M${x} ${y}l${end} ${end}`]) {
-          const leg = document.createElementNS(SVG, 'path');
-          leg.setAttribute('d', d);
-          patch.append(leg);
-        }
+        return mark === 'x' ? [{ x, y: y + end, right: end, down: -end }, { x, y, right: end, down: end }] : [];
       }),
     );
+    const path = document.createElementNS(SVG, 'path');
+    patch.append(path);
     layer.append(patch);
     taken.set(patch, room.box);
 
-    const legs = [...patch.children];
+    const time = { sewn: 0, unpicked: 0 };
+    const lasts = ({ next, takes }: typeof SEWN) => (legs.length - 1) * next + takes;
+    const draw = () => {
+      const partOf = (seconds: number, i: number, { next, takes }: typeof SEWN) => gsap.utils.clamp(0, 1, (seconds - i * next) / takes);
+      const shown = legs.map(({ x, y, right, down }, i) => {
+        const from = partOf(time.unpicked, i, UNPICKED);
+        const to = partOf(time.sewn, i, SEWN);
+        return to > from ? `M${x + right * from} ${y + down * from}l${right * (to - from)} ${down * (to - from)}` : '';
+      });
+      path.setAttribute('d', shown.join(''));
+    };
     clock.add(
       gsap
         .timeline({
-          defaults: { ease: 'none', duration: 0.14 },
+          defaults: { ease: 'none', onUpdate: draw },
           onComplete: () => {
             patch.remove();
             taken.delete(patch);
           },
         })
-        .fromTo(legs, { drawSVG: '0% 0%', autoAlpha: 0 }, { drawSVG: '0% 100%', autoAlpha: 1, stagger: 0.07 })
-        .to(legs, { drawSVG: '100% 100%', autoAlpha: 0, stagger: 0.03 }, `+=${gsap.utils.random(3.5, 6)}`),
+        .to(time, { sewn: lasts(SEWN), duration: lasts(SEWN) })
+        .to(time, { unpicked: lasts(UNPICKED), duration: lasts(UNPICKED) }, `+=${gsap.utils.random(3.5, 6)}`),
       clock.time(),
     );
   };
@@ -132,25 +145,27 @@ export function sendNeedle(clock: gsap.core.Timeline, hero: HTMLElement, sewing:
     const { offsetWidth: width, offsetHeight: height } = hero;
     const { top, routes } = roomFor(hero);
     const toY = (share: number) => (top ? top + (share - 0.2) * (height - top) : share * height);
-    const place = (numbers: number[]) => numbers.map((n, i) => (i % 2 ? toY(n) : n * width).toFixed(1)).join(' ');
+    const place = (numbers: number[]) => numbers.map((n, i) => (i % 2 ? toY(n) : n * width));
     const [start, ...curves] = routes[count % routes.length];
-    tail.setAttribute('d', `M${place(start)}${curves.map((curve) => `C${place(curve)}`).join('')}`);
+    const route = startCurve(...(place(start) as [number, number]));
+    curves.forEach((curve) => route.to(...(place(curve) as [number, number, number, number, number, number])));
+    tail.setAttribute('d', route.path());
     tail.setAttribute('stroke', THREADS[count % THREADS.length]);
     count++;
 
-    const length = tail.getTotalLength();
+    const length = route.length();
     const eye = { at: 0 };
     const show = () => {
       const front = Math.min(eye.at, length);
       const back = Math.max(0, eye.at - TAIL);
       tail.style.strokeDasharray = `${Math.max(0, front - back)} ${length * 2}`;
       tail.style.strokeDashoffset = `${-back}`;
-      const from = tail.getPointAtLength(front);
-      const to = tail.getPointAtLength(Math.min(length, front + NEEDLE_LENGTH));
+      const [x, y] = route.at(front);
+      const [tipX, tipY] = route.at(front + NEEDLE_LENGTH);
       // Past the end both points are the same, and the needle is out of sight.
       needle.style.visibility = front < length - 1 ? 'inherit' : 'hidden';
-      const angle = (Math.atan2(to.y - from.y, to.x - from.x) * 180) / Math.PI - 90;
-      needle.setAttribute('transform', `translate(${from.x} ${from.y}) rotate(${angle}) scale(${NEEDLE_SCALE}) translate(0 5)`);
+      const angle = (Math.atan2(tipY - y, tipX - x) * 180) / Math.PI - 90;
+      needle.setAttribute('transform', `translate(${x} ${y}) rotate(${angle}) scale(${NEEDLE_SCALE}) translate(0 5)`);
     };
     show();
     sewing.setAttribute('visibility', 'visible');

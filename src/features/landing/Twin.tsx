@@ -15,7 +15,14 @@ const TWIN_SITE = 'https://sites.google.com/view/livininart95/cross-stitch-app';
 const TWIN_MAKER = 'trinhviethung_';
 
 /** Thousands of stitches, which nobody has to download before they get here. */
-const TwinScene = dynamic(() => import('./TwinScene').then((file) => file.TwinScene), { ssr: false });
+const TwinScene = dynamic(
+  async () => {
+    const [{ TwinScene }, { planHeroes }] = await Promise.all([import('./TwinScene'), import('./twinHeroes')]);
+    await planHeroes();
+    return TwinScene;
+  },
+  { ssr: false },
+);
 
 /** The other site, presented by two heroes in a street who each point at the other one. */
 export function Twin() {

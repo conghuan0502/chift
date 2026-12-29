@@ -28,11 +28,12 @@ export function useDealMotion(root: RefObject<HTMLElement | null>, onLand: (land
         /** Puts every card on the pile, whatever size the wall has now. */
         const stack = () => {
           const table = wall.getBoundingClientRect();
+          // All of them before the first card moves, or the browser works out the page again for every card.
+          const places = cards.map((card) => card.parentElement!.getBoundingClientRect());
           cards.forEach((card, i) => {
-            const place = card.parentElement!.getBoundingClientRect();
             gsap.set(card, {
-              x: table.left + table.width / 2 - (place.left + place.width / 2),
-              y: table.top + table.height / 2 - (place.top + place.height / 2),
+              x: table.left + table.width / 2 - (places[i].left + places[i].width / 2),
+              y: table.top + table.height / 2 - (places[i].top + places[i].height / 2),
               rotation: angles(i),
               willChange: 'transform',
             });
