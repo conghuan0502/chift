@@ -1,0 +1,45 @@
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 28px;
+  margin-top: 28px;
+}
+
+.none {
+  margin-top: 48px;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 24px;
+}
+
+/* In the order of the Shops page. */
+.shops {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
+  gap: 44px 32px;
+  margin: 36px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shops li {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 12px;
+  min-width: 0;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.actions label {
+  margin-left: auto;
+}
+
+.actions [aria-disabled] {
+  opacity: 0.35;
+  cursor: default;
+}

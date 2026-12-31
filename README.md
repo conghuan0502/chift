@@ -13,9 +13,9 @@ npm run build
 
 ## Shared cards
 
-A shared card waits until the owner approves it on `/review` (or `/vi/review`). The same page also picks the TikTok, Instagram and Threads posts on the landing page. It only exists when `REVIEW_PASSWORD` is set to at least 20 characters.
+A shared card waits until the owner approves it on `/review` (or `/vi/review`). The same page also picks the TikTok, Instagram and Threads posts on the landing page, and the shops. It only exists when `REVIEW_PASSWORD` is set to at least 20 characters.
 
-On your own computer the posts are kept in `data/posts.json` and the cards in `data/cards`, and you can also approve a card by moving its folder from `waiting` to `shown`. Put `REVIEW_PASSWORD=...` in `.env.local` to use the page.
+On your own computer the posts are kept in `data/posts.json`, the shops in `data/shops.json` and the cards in `data/cards`, and you can also approve a card by moving its folder from `waiting` to `shown`. Put `REVIEW_PASSWORD=...` in `.env.local` to use the page.
 
 On Vercel, which does not let the app write files:
 
@@ -34,13 +34,14 @@ The thanks count needs a database of its own: connect Upstash Redis under **Stor
 | `src/i18n`, `src/proxy.ts` | Which languages there are and how addresses pick one |
 | `src/features/stitch` | Turns words and shapes into stitch charts, a sewing order and thread drawings |
 | `src/features/explore` | The Explore page and where shared cards are kept |
-| `src/features/review` | The review page: signing in, shared cards and the posts on the landing page |
+| `src/features/review` | The review page: signing in, shared cards, the posts on the landing page and the shops |
 | `src/features/design` | The card itself: types, sizes, ready-made ideas, saved state, `CardArt` |
 | `src/features/studio` | Editor: canvas, dragging and scaling, photo upload, picture export, side panels |
 | `src/features/tour` | The way through a first card: four steps above the tools, and the hints that show once |
 | `src/features/splash` | The six cards that are dealt over the homepage for new visitors, and land in their envelopes |
 | `src/features/bookmark` | The reminder to bookmark the site: when it comes up, and the toast that hangs from the header |
 | `src/features/guide` | Steps with their progress, needle player and the A4 hole sheet |
+| `src/features/shops` | Shops people can buy from: the section on the landing page, the Shops page and the flags |
 | `src/features/landing` | Landing page, one file per section |
 | `src/components`, `src/lib` | Shared buttons, form fields, notices and GSAP setup |
 
@@ -66,6 +67,7 @@ Everything on the card is measured in millimetres, so the screen, the guide and 
 - **Thread or card colour:** `stitch/threads.ts` and `design/cards.ts`. A card can also have a `texture`, a square picture in `public/textures`.
 - **Ready-made idea:** `design/ideas.ts`. The first one is the hero picture and the starting design.
 
-- **Posts on the landing page:** the last part of `/review`. `POSTS` in `landing/posts.ts` is what shows until something is saved there. TikTok limits how many videos each domain may show, and `localhost` is often over that limit. A video it refuses is replaced by a placeholder with a link. Look at a deployed version to be sure of what visitors see.
+- **Shops:** the last part of `/review`. `SHOPS` in `shops/shopList.ts` is what shows until something is saved there. The top of each card is Instagram's own profile frame, so a private or removed account shows an error: take that shop off. TikTok, Threads and the website can each be turned on or off. A shop that is marked as coming soon keeps its details there, and visitors only get an empty card without its name. The flags in `public/flags` and some of the signs are from [Diggicons](https://diggicons.devs.dev), which are free and need no credit.
+- **Posts on the landing page:** the third part of `/review`. `POSTS` in `landing/posts.ts` is what shows until something is saved there. TikTok limits how many videos each domain may show, and `localhost` is often over that limit. A video it refuses is replaced by a placeholder with a link. Look at a deployed version to be sure of what visitors see.
 
 Sample photos are CC0. Lettering uses open licensed fonts from Google Fonts.

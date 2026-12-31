@@ -1,0 +1,65 @@
+/* Flat and without a shadow, so the shops that are open stand out. */
+.card {
+  --drawn: 2px dashed #9a6a10;
+  height: 100%;
+  padding: 24px;
+  border: var(--drawn);
+  border-radius: 14px;
+  background: #fbdf98;
+  color: var(--ink);
+}
+
+/* The picture, the name and the six latest posts, where a shop next to it has them. */
+.pattern {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 24px;
+  padding-top: 100px;
+}
+
+.pattern::before,
+.pattern::after {
+  content: '';
+  position: absolute;
+  border: var(--drawn);
+}
+
+.pattern::before {
+  top: 14px;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+}
+
+.pattern::after {
+  top: 26px;
+  left: 76px;
+  width: 45%;
+  height: 36px;
+  border-radius: 6px;
+}
+
+.pattern i {
+  aspect-ratio: 1;
+  border: var(--drawn);
+  border-radius: 6px;
+}
+
+.soon {
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+/* On a phone they are below each other, so only the words are left. */
+@media (max-width: 560px) {
+  .card {
+    padding: 18px;
+  }
+
+  .pattern {
+    display: none;
+  }
+}

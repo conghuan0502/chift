@@ -1,0 +1,109 @@
+/* Named twice, so it wins from the width of every window in whichever order the styles load. */
+.window.window {
+  width: min(900px, 100vw - 32px);
+}
+
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 376px);
+  align-items: start;
+  gap: 24px 40px;
+}
+
+.fields {
+  display: grid;
+  gap: 14px;
+}
+
+.field {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.field label {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.field :is(input, textarea, select) {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid #8f8987;
+  border-radius: var(--radius);
+  background: #fff;
+  resize: none;
+}
+
+.field [aria-invalid] {
+  border-color: var(--red);
+}
+
+/* What shows on the card, each with its address below it while it is on. */
+.extras legend {
+  padding: 0;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.extras .field {
+  margin: 0 0 10px 34px;
+}
+
+.extra {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.extra svg {
+  flex: none;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.hint,
+.problem {
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+
+.pair + .hint {
+  margin-top: -6px;
+}
+
+.problem {
+  color: var(--red-deep);
+}
+
+/* Stays next to the fields while they scroll. */
+.preview {
+  position: sticky;
+  top: 0;
+  display: grid;
+  gap: 14px;
+  /* Room for the shadow of the card. */
+  padding: 2px 6px 10px;
+}
+
+.send {
+  display: flex;
+  gap: 4px;
+}
+
+@media (max-width: 860px) {
+  .form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .preview {
+    position: static;
+    padding-inline: 0;
+  }
+}

@@ -7,6 +7,8 @@ import { followLink } from '@/features/landing/followLink';
 import { LANDING_POSTS_TAG, writePosts } from '@/features/landing/postStore';
 import { parsePosts, type SocialPost } from '@/features/landing/posts';
 import { endSession, isSignedIn } from '@/features/review/session';
+import { parseShops, type Shop } from '@/features/shops/shopList';
+import { SHOPS_TAG, writeShops } from '@/features/shops/shopStore';
 
 /**
  * Anyone can send a request to an action, so each one checks who is asking.
@@ -30,6 +32,12 @@ export const remove = async (id: string) => change(SHARED_CARDS_TAG, () => delet
 export async function savePosts(posts: SocialPost[]) {
   const whole = parsePosts(posts);
   return whole !== null && change(LANDING_POSTS_TAG, () => writePosts(whole));
+}
+
+/** The shops on the landing page and the Shops page, all of them in their order. */
+export async function saveShops(shops: Shop[]) {
+  const whole = parseShops(shops);
+  return whole !== null && change(SHOPS_TAG, () => writeShops(whole));
 }
 
 /** The address of the post behind a short link. Null when there is none. */
