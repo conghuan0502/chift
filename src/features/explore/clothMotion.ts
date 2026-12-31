@@ -3,7 +3,7 @@ import { SCRUB } from '@/lib/gsapPlugins/scrollTrigger';
 
 /** Where the edge of the cloth lies once it is sewn. Everything here is in pixels from the top of the drawing. */
 const TAUT = 12;
-/** How much lower it hangs before that, in folds. Together less than --lip in Cloth.module.css, or the straight top of the next section shows. */
+/** How much lower it hangs before that, in folds. Together less than --lip in Cloth.module.css, or the straight top of the section shows. */
 const LOOSE = 38;
 const FOLD = 12;
 /** The cloth gives a little between two stitches that are tight. */
@@ -18,10 +18,9 @@ const NEEDLE = 74;
 const { clamp, interpolate } = gsap.utils;
 
 /**
- * Draws a cloth over the section above it. Its edge hangs loose, until a needle comes back from the right and hems it.
- * `onPass` is told which part of the screen the needle just went over, from right to left.
+ * Draws a cloth over the section above it. Its edge hangs loose, until a needle comes in from the right and hems it.
  */
-export function hemCloth(cloth: SVGSVGElement, onPass: (from: number, to: number) => void) {
+export function hemCloth(cloth: SVGSVGElement) {
   const shades = cloth.querySelectorAll('[data-shade]');
   const [green, seam] = ['green', 'seam'].map((part) => cloth.querySelector(`[data-${part}]`)!);
   const sewn = cloth.querySelector('[data-sewn]')!;
@@ -58,7 +57,7 @@ export function hemCloth(cloth: SVGSVGElement, onPass: (from: number, to: number
     return TAUT + SEAM + interpolate(a, b, along - i);
   };
 
-  /** How far the needle got. It only goes forward, like the one that ties the posts: back up the page the cloth stays hemmed. */
+  /** How far the needle got. It only goes forward, like the one that ties the posts of the Stitchers: back up the page the cloth stays hemmed. */
   let furthest = 0;
   const needleAt = () => interpolate(wide + 20, -NEEDLE - 20, furthest);
 
@@ -88,13 +87,11 @@ export function hemCloth(cloth: SVGSVGElement, onPass: (from: number, to: number
 
   const reach = (reached: number) => {
     if (reached <= furthest) return;
-    const from = needleAt();
     furthest = reached;
     const to = needleAt();
     knots.forEach(({ part }, i) => {
       if (part * wide >= to && pulls[i].paused() && !pulls[i].progress()) pulls[i].play();
     });
-    onPass(from, to);
     wake();
   };
 

@@ -10,6 +10,8 @@ interface DialogProps {
   ref: RefObject<HTMLDialogElement | null>;
   title: string;
   onClose: () => void;
+  /** A press outside does nothing, for work that is easily lost. */
+  stays?: boolean;
   className?: string;
   bodyClassName?: string;
   /** What it grows out of, when that is not the button that was just pressed. */
@@ -18,7 +20,7 @@ interface DialogProps {
 }
 
 /** A small window over the page. It opens when it is rendered. */
-export function Dialog({ ref, title, onClose, className, bodyClassName, origin, children }: DialogProps) {
+export function Dialog({ ref, title, onClose, stays, className, bodyClassName, origin, children }: DialogProps) {
   const id = useId();
   useGSAP(
     () => {
@@ -27,7 +29,7 @@ export function Dialog({ ref, title, onClose, className, bodyClassName, origin, 
     { scope: ref },
   );
   return (
-    <Window ref={ref} className={className} bodyClassName={[styles.content, bodyClassName].filter(Boolean).join(' ')} aria-labelledby={id} onClose={onClose}>
+    <Window ref={ref} stays={stays} className={className} bodyClassName={[styles.content, bodyClassName].filter(Boolean).join(' ')} aria-labelledby={id} onClose={onClose}>
       <h2 id={id}>{title}</h2>
       {children}
     </Window>

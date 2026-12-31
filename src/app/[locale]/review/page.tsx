@@ -13,13 +13,22 @@ import { reviewPassword } from '@/features/review/auth';
 import { PostList } from '@/features/review/PostList';
 import { ReviewCard } from '@/features/review/ReviewCard';
 import { isSignedIn } from '@/features/review/session';
+import { ShopList } from '@/features/review/ShopList';
+import { type Country, countryNames } from '@/features/shops/countries';
+import { readShops } from '@/features/shops/shopStore';
 import { Link } from '@/i18n/navigation';
 import { signOut } from './actions';
 import styles from './Review.module.css';
 
 type Params = Promise<{ locale: string }>;
 
-const PARTS = ['waiting', 'shown', 'posts'] as const;
+const PARTS = ['waiting', 'shown', 'posts', 'shops'] as const;
+
+/** By name, the way the language sorts them. */
+function countriesByName(locale: Locale) {
+  const { compare } = new Intl.Collator(locale);
+  return Object.fromEntries(Object.entries(countryNames(locale)).sort(([, a], [, b]) => compare(a, b))) as Record<Country, string>;
+}
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const t = await getTranslations({ locale: (await params).locale as Locale, namespace: 'review' });
@@ -69,8 +78,8 @@ export default async function Page({ params, searchParams }: { params: Params; s
     );
   }
 
-  const [waiting, shown, posts] = await Promise.all([listCards('waiting'), listCards('shown'), readPosts()]);
-  const lists = { waiting, shown, posts };
+  const [waiting, shown, posts, shops] = await Promise.all([listCards('waiting'), listCards('shown'), readPosts(), readShops()]);
+  const lists = { waiting, shown, posts, shops };
   const part = PARTS.find((name) => name === show) ?? 'waiting';
 
   return (
@@ -99,6 +108,8 @@ export default async function Page({ params, searchParams }: { params: Params; s
 
         {part === 'posts' ? (
           <PostList saved={posts} />
+        ) : part === 'shops' ? (
+          <ShopList saved={shops} countries={countriesByName(locale)} />
         ) : lists[part].length ? (
           <ul className={styles.cards}>
             {lists[part].map((card) => (

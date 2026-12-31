@@ -1,0 +1,93 @@
+/* Open, as it is without motion. */
+.awning {
+  /* Always odd, so both sides end in red. */
+  --stripes: 19;
+  --rail: 14px;
+  /* The same as OPEN in awningMotion.ts, which changes it. */
+  --tilt: 48deg;
+  /* How far the cloth reaches out, and how long its flaps are. */
+  --deep: clamp(120px, 15vw, 230px);
+  --flap: clamp(34px, 4vw, 60px);
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--awning);
+  pointer-events: none;
+}
+
+/* What it hangs from. */
+.rail {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--rail);
+  background: linear-gradient(#fff 55%, #e4dfdb);
+  box-shadow: 0 1px 3px rgb(70 20 10 / 0.35);
+}
+
+/* Tilted towards you around its top, and seen from that height, so it opens downwards. */
+.roof {
+  position: absolute;
+  inset: calc(var(--rail) - 2px) 0 auto;
+  height: var(--deep);
+  background:
+    linear-gradient(rgb(60 10 10 / 0.16), transparent 45%),
+    repeating-linear-gradient(90deg, var(--red) 0 calc(100% / var(--stripes)), #fff 0 calc(200% / var(--stripes)));
+  transform: perspective(1200px) rotateX(var(--tilt));
+  transform-origin: 50% 0;
+}
+
+/* Goes down along the cloth, and hangs straight from the front of it. Not inside it in 3D: browsers lose pieces of so many layers. */
+.edge {
+  position: absolute;
+  inset: calc(var(--rail) - 2px) 0 auto;
+  display: flex;
+  height: var(--flap);
+  transform: perspective(1200px) rotateX(var(--tilt)) translateY(calc(var(--deep) - 1px)) rotateX(calc(-1 * var(--tilt)));
+  transform-origin: 50% 0;
+}
+
+.flap {
+  --cloth: var(--red);
+  --thread: #fff;
+  flex: 1;
+  border-radius: 0 0 50% 50% / 0 0 62% 62%;
+  /* A row of stitches where it is sewn on. */
+  background:
+    repeating-linear-gradient(90deg, transparent 0 4px, var(--thread) 0 12px, transparent 0 16px) 50% 7px / 80% 2px no-repeat,
+    linear-gradient(rgb(60 10 10 / 0.2), transparent 60%),
+    var(--cloth);
+  transform-origin: 50% 0;
+}
+
+.flap:nth-child(even) {
+  --cloth: #fff;
+  --thread: var(--red);
+}
+
+/* On the wall behind it. */
+.shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgb(120 66 0 / 0.42) 55%, transparent);
+  transform-origin: 50% 0;
+}
+
+@media (max-width: 1180px) {
+  .awning {
+    --stripes: 13;
+  }
+
+  .flap:nth-child(n + 14) {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .awning {
+    --stripes: 7;
+    --rail: 11px;
+  }
+
+  .flap:nth-child(n + 8) {
+    display: none;
+  }
+}

@@ -17,11 +17,14 @@ import { Stitchers } from '@/features/landing/Stitchers';
 import { Supplies } from '@/features/landing/Supplies';
 import { Twin } from '@/features/landing/Twin';
 import { WordMaker } from '@/features/landing/WordMaker';
+import { Shops } from '@/features/shops/Shops';
+import { shownShops } from '@/features/shops/shopStore';
 import { Splash } from '@/features/splash/Splash';
 
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
-  setRequestLocale((await params).locale as Locale);
-  const posts = await landingPosts();
+  const locale = (await params).locale as Locale;
+  setRequestLocale(locale);
+  const [posts, { open, soon }] = await Promise.all([landingPosts(), shownShops(locale)]);
   return (
     <>
       <Splash />
@@ -35,6 +38,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         <Supplies />
         <HoleSheet />
         {posts.length > 0 && <Stitchers posts={posts} />}
+        {open.length + soon > 0 && <Shops shops={open} soon={soon} />}
         <Explore />
         <Questions />
         <Twin />

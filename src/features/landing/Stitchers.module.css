@@ -1,6 +1,6 @@
 /* Sky blue, which no other section has. The red thread, white posts and warm wood all stand out on it. */
 .section {
-  /* Bare page before the green table of the Explore section, so the two do not run into each other. With motion that is drawn over this one, see below. */
+  /* Bare page before the next section, so the two do not run into each other. With motion that comes over this one, see below. */
   margin-bottom: clamp(64px, 8vw, 128px);
   background: #c3dcee;
   overflow: clip;

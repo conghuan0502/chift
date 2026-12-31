@@ -5,7 +5,6 @@ import { gsap, useGSAP } from '@/lib/gsap';
 import { Observer } from '@/lib/gsapPlugins/observer';
 import { SCRUB, ScrollTrigger } from '@/lib/gsapPlugins/scrollTrigger';
 import { SplitText } from '@/lib/gsapPlugins/splitText';
-import { hemCloth } from './clothMotion';
 import { startCurve } from './curve';
 
 /** When the page moves the row. Otherwise it is scrolled by hand. The same condition as in Stitchers.module.css. */
@@ -338,18 +337,6 @@ export function useStitchersMotion(root: RefObject<HTMLElement | null>) {
         };
         ScrollTrigger.addEventListener('refresh', catchUp);
 
-        // ---- On to the next section ----
-
-        // The needle comes back to hem the green cloth, and brushes the posts on its way.
-        const leaveCloth = hemCloth(section.querySelector('[data-cloth]')!, (from, to) => {
-          const x = gsap.getProperty(line, 'x') as number;
-          pegs.forEach((peg, i) => {
-            if (peg + x > from || peg + x <= to) return;
-            swings[i].speed += 15;
-            wake();
-          });
-        });
-
         // ---- Hands and keys ----
 
         // A finger that pushes the row itself scrolls the page by as much. A post keeps the touches that start on it, except those up and down.
@@ -402,7 +389,6 @@ export function useStitchersMotion(root: RefObject<HTMLElement | null>) {
         return () => {
           listeners.abort();
           resized.disconnect();
-          leaveCloth();
           gsap.ticker.remove(swing);
           ScrollTrigger.removeEventListener('refreshInit', measure);
           ScrollTrigger.removeEventListener('refresh', catchUp);

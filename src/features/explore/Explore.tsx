@@ -6,6 +6,9 @@ import { ButtonLink } from '@/components/Button';
 import { CardArt } from '@/features/design/CardArt';
 import { cardSize } from '@/features/design/cards';
 import { type ExploreId, exploreIdeasFor } from '@/features/design/ideas';
+import { gsap, MOTION_OK, useGSAP } from '@/lib/gsap';
+import { Cloth } from './Cloth';
+import { hemCloth } from './clothMotion';
 import styles from './Explore.module.css';
 import { ExploreDialog } from './ExploreDialog';
 import { useDealMotion } from './useDealMotion';
@@ -22,10 +25,17 @@ export function Explore() {
   const root = useRef<HTMLElement>(null);
   /** Cards that have nearly reached their place, counted from the last one. */
   const [landed, setLanded] = useState(0);
+  useGSAP(
+    () => {
+      gsap.matchMedia().add(MOTION_OK, () => hemCloth(root.current!.querySelector('[data-cloth]')!));
+    },
+    { scope: root },
+  );
   useDealMotion(root, setLanded);
 
   return (
     <section ref={root} id="explore" className={styles.section} aria-labelledby="explore-title">
+      <Cloth />
       <div className={styles.top}>
         <h2 data-rise id="explore-title">{t('explore.title')}</h2>
         <div data-rise className={styles.lead}>

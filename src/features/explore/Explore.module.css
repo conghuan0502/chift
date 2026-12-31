@@ -5,8 +5,9 @@
   padding: clamp(72px, 8vw, 128px) var(--gutter);
   background: var(--table);
   color: #fff;
-  /* The pile starts turned, and may reach past the edge on a phone. */
-  overflow: clip;
+  /* The pile starts turned, and may reach past the edge on a phone. Only sideways, because the cloth lies over the section above. */
+  position: relative;
+  overflow-x: clip;
   scroll-margin-top: 64px;
 }
 

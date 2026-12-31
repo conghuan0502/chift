@@ -3,7 +3,6 @@
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { Needle } from '@/features/guide/Needle';
-import { Cloth } from './Cloth';
 import { PostFrame } from './PostFrame';
 import { embedOf, type SocialPost } from './posts';
 import styles from './Stitchers.module.css';
@@ -63,7 +62,6 @@ export function Stitchers({ posts }: { posts: SocialPost[] }) {
           </ul>
         </div>
       </div>
-      <Cloth />
     </section>
   );
 }

@@ -1,0 +1,13 @@
+.flag {
+  display: block;
+  flex: none;
+  width: 72px;
+  height: auto;
+  aspect-ratio: 22 / 16;
+}
+
+/* Where the flag will be. */
+span.flag {
+  border-radius: 14.5%/20%;
+  background: #efecea;
+}

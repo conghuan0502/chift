@@ -1,43 +1,23 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { type FormEvent, startTransition, useEffect, useId, useRef, useState, useTransition } from 'react';
+import { type FormEvent, useEffect, useId, useRef, useState, useTransition } from 'react';
 import { findPost, savePosts } from '@/app/[locale]/review/actions';
 import { Button, IconButton } from '@/components/Button';
 import { BackIcon, ForwardIcon, PencilIcon, RemoveIcon } from '@/components/icons';
-import { say } from '@/components/Notice';
 import { PostFrame } from '@/features/landing/PostFrame';
 import { embedOf, MOST_POSTS, type PostProblem, problemsOf, readLink, type SocialPost, tidyAccount } from '@/features/landing/posts';
 import { Link } from '@/i18n/navigation';
 import styles from './PostList.module.css';
+import { moved, useSavedList } from './useSavedList';
 
 /** The posts on the landing page. Every change is saved at once, and can be taken back. */
 export function PostList({ saved }: { saved: SocialPost[] }) {
   const t = useTranslations('review');
-  const common = useTranslations('common');
-  const [posts, setPosts] = useState(saved);
-  /** What the site has, to go back to when saving fails. */
-  const kept = useRef(saved);
+  const [posts, save] = useSavedList(saved, savePosts);
   const [changing, setChanging] = useState<string | null>(null);
 
-  const save = (next: SocialPost[], said: string, before?: SocialPost[]) => {
-    setPosts(next);
-    startTransition(async () => {
-      if (!(await savePosts(next).catch(() => false))) {
-        setPosts(kept.current);
-        say({ text: t('failed') });
-        return;
-      }
-      kept.current = next;
-      say({ text: said, action: before && { label: common('undo'), onAct: () => save(before, t('undone')) } });
-    });
-  };
-
-  const move = (from: number, to: number) => {
-    const next = [...posts];
-    next.splice(to, 0, ...next.splice(from, 1));
-    save(next, t('moved', { place: to + 1, count: next.length }), posts);
-  };
+  const move = (from: number, to: number) => save(moved(posts, from, to), t('moved', { place: to + 1, count: posts.length }), posts);
 
   return (
     <>
@@ -128,7 +108,6 @@ interface LinkFormProps {
 /** Takes a link as it is copied from an app. Asks for the account only when the link does not say it. */
 function LinkForm({ others, submit, focus, onDone, onCancel }: LinkFormProps) {
   const t = useTranslations('review');
-  const common = useTranslations('common');
   const id = useId();
   const [link, setLink] = useState('');
   const [account, setAccount] = useState('');

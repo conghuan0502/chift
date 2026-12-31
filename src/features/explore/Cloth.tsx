@@ -2,7 +2,7 @@ import { useId } from 'react';
 import { Needle } from '@/features/guide/Needle';
 import styles from './Cloth.module.css';
 
-/** The edge of the green table of the Explore section, which is drawn over the section before it. See clothMotion.ts. */
+/** The edge of the green table of the Explore section, which lies over the end of the section before it. See clothMotion.ts. */
 export function Cloth() {
   const id = useId();
   return (

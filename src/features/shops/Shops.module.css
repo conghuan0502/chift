@@ -1,0 +1,106 @@
+/* The yellow of the thread box, which no other section has. White cards and every flag stand out on it. */
+.section {
+  /* How much of the top the awning takes. */
+  --awning: clamp(150px, 17vw, 260px);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+  gap: 40px clamp(40px, 5vw, 88px);
+  /* Bare page before the green table of the Explore section. With motion the cloth on that lies over this one, see below. */
+  margin-bottom: clamp(64px, 8vw, 128px);
+  padding: calc(var(--awning) + clamp(48px, 6vw, 96px)) var(--gutter) clamp(110px, 11vw, 170px);
+  background: #f7cb62;
+  /* Cards come in turned. */
+  overflow: clip;
+  scroll-margin-top: 64px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .section {
+    margin-bottom: 0;
+    /* On the posts it comes over. */
+    box-shadow: 0 0 36px rgb(20 45 75 / 0.3);
+  }
+}
+
+.section :focus-visible {
+  outline-color: var(--ink);
+}
+
+/* Stays while the shops go by. */
+.top {
+  position: sticky;
+  top: calc(64px + 8vh);
+  display: grid;
+  justify-items: start;
+  align-self: start;
+  gap: 28px;
+}
+
+.top h2 {
+  font-size: clamp(44px, 6vw, 100px);
+}
+
+.top h2:lang(vi) {
+  font-size: clamp(40px, 5vw, 80px);
+}
+
+.top p {
+  max-width: 400px;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 23px;
+  line-height: 1.4;
+}
+
+.shops {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: clamp(24px, 2.4vw, 36px);
+}
+
+/* Instagram needs 326px for a profile, so there is one column before that runs out. */
+@media (min-width: 1181px) {
+  .shops li:nth-child(even) {
+    margin-top: 110px;
+    margin-bottom: -110px;
+  }
+
+  .shops {
+    padding-bottom: 110px;
+  }
+}
+
+@media (max-width: 1180px) {
+  .section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .top {
+    position: static;
+    gap: 22px;
+  }
+}
+
+/* Two are enough to scroll past on a phone. The rest is on the Shops page. */
+@media (max-width: 760px) {
+  .section {
+    padding-inline: 16px;
+  }
+
+  .top {
+    padding-inline: 4px;
+  }
+
+  .top h2 {
+    font-size: 13vw;
+  }
+
+  .shops {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .shops li:nth-child(n + 3) {
+    display: none;
+  }
+}
